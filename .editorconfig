@@ -4,7 +4,15 @@
 # http://editorconfig.org/
 #
 
-# CMake
-[{CMake*,*.cmake,*.cmake.in}]
+root = true
+
+[*]
+tab_width = 8
+charset = utf-8
+trim_trailing_whitespace = true
+insert_final_newline = true
+
+# YAML
+[*.yml]
 indent_style = space
-indent_size = 4
+indent_size = 2
