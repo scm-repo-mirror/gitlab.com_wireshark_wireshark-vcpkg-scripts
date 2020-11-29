@@ -40,3 +40,5 @@ __PORT_NAME__: The name of the port, e.g. brotli or libpcap.
 __PORT_VCPKG_COMMIT__: Vcpkg [doesn't let us specify a version number](https://github.com/microsoft/vcpkg/issues/1681), so we need to specify a commit that a) includes our desired package version and b) builds successfully.
 
 __PKG_VERSION__: A version number for the generated .zip files. You should use the library's version number followed by a package revision, e.g. if the library's version number is "1.9.1" use "1.9.1-1".
+
+- Comment and uncomment the includes in the top-level .gitlab-ci.yml as needed.
