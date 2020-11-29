@@ -1,0 +1,9 @@
+# Build snappy from https://github.com/microsoft/vcpkg/tree/master/ports/snappy
+
+variables:
+  PORT_NAME: snappy
+  PORT_VCPKG_COMMIT: "09a647a"
+  PKG_VERSION: "1.1.8-1"
+
+snappy:
+  extends: .build-vcpkg-single

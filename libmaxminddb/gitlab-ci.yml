@@ -1,0 +1,9 @@
+# Build libmaxminddb from https://github.com/microsoft/vcpkg/tree/master/ports/libmaxminddb
+
+variables:
+  PORT_NAME: libmaxminddb
+  PORT_VCPKG_COMMIT: "7339aea"
+  PKG_VERSION: "1.4.3-1"
+
+libmaxminddb:
+  extends: .build-vcpkg-single

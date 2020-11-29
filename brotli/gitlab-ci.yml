@@ -1,0 +1,9 @@
+# Build brotli from https://github.com/microsoft/vcpkg/tree/master/ports/brotli
+
+variables:
+  PORT_NAME: brotli
+  PORT_VCPKG_COMMIT: "7a05bde"
+  PKG_VERSION: "1.0.9-1"
+
+brotli:
+  extends: .build-vcpkg-single

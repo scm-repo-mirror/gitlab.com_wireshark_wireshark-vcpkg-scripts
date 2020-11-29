@@ -1,0 +1,52 @@
+# Build and export vcpkg packages
+
+stages:
+  - build
+
+.build-vcpkg: &build-vcpkg
+  stage: build
+  tags:
+    - shared-windows
+    - windows
+    - windows-1809
+  before_script:
+    # - Get-Location
+    # https://gitlab.com/gitlab-org/ci-cd/shared-runners/images/gcp/windows-containers/blob/master/cookbooks/preinstalled-software/README.md
+    # - Get-ChildItem Env:* | Sort-Object Name | Select-Object -Property Name,Value
+    # - Get-ChildItem -path "C:\Program Files","C:\Program Files (x86)","$env:ALLUSERSPROFILE\Chocolatey\bin"
+    - choco install -y cmake git
+    # - Get-ChildItem -path "C:\Program Files","C:\Program Files (x86)","$env:ALLUSERSPROFILE\Chocolatey\bin"
+    - $env:Path += ";$env:ALLUSERSPROFILE\Chocolatey\bin;C:\Program Files\CMake\bin;C:Program Files (x86)\NuGet;C:\Program Files\7-Zip"
+    - Set-Location "C:\Vcpkg"
+    - git fetch
+
+# Template for building a single package. The following variables must be set:
+# - PORT_NAME: The name of the port, e.g. libpcap.
+# - PORT_VCPKG_COMMIT: Any commit that a) includes the desired version and b) works.
+#   https://github.com/microsoft/vcpkg/issues/1681
+# - PKG_VERSION: A version number for the generated .zip files, usually of the form
+#   major.minor.micro-pkgrev, e.g. "1.9.1-1".
+.build-vcpkg-single:
+  extends: .build-vcpkg
+  script:
+    # before_script leaves us in "C:\Vcpkg"
+    - git checkout -b ${PORT_NAME} $PORT_VCPKG_COMMIT
+    - .\bootstrap-vcpkg.bat
+    - Set-Location -verbose $env:CI_PROJECT_DIR
+    - vcpkg integrate install
+    - vcpkg remove ${PORT_NAME}:x86-windows ${PORT_NAME}:x64-windows
+    - vcpkg install ${PORT_NAME}:x86-windows ${PORT_NAME}:x64-windows
+    - vcpkg export ${PORT_NAME}:x86-windows --output=$PORT_NAME-$PKG_VERSION-win32ws --zip
+    - vcpkg export ${PORT_NAME}:x64-windows --output=$PORT_NAME-$PKG_VERSION-win64ws --zip
+    - Move-Item -verbose -path C:\Vcpkg\$PORT_NAME-*.zip -destination .
+    - Get-ChildItem -path ${PORT_NAME}-*.zip | Get-Filehash -algorithm SHA256
+  artifacts:
+    paths:
+      - ${PORT_NAME}-*.zip
+
+# Only uncomment the packages you want to build.
+include:
+  - local: 'brotli/gitlab-ci.yml'
+  - local: 'libmaxminddb/gitlab-ci.yml'
+  - local: 'lz4/gitlab-ci.yml'
+  - local: 'snappy/gitlab-ci.yml'
