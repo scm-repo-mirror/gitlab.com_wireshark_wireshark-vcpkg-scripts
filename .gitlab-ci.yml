@@ -53,5 +53,8 @@ include:
   # - local: 'lz4/gitlab-ci.yml'
   # - local: 'snappy/gitlab-ci.yml'
 
-default:
-  when: never
+dummy:
+  stage: build
+  when: manual
+  script:
+    - echo "GitLab CI complains if we don't have any jobs defined."
