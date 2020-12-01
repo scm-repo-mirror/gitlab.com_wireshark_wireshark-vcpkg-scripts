@@ -1,0 +1,8 @@
+# Build c-ares from https://github.com/microsoft/vcpkg/tree/master/ports/c-ares
+
+c-ares:
+  variables:
+    PORT_NAME: ${CI_JOB_NAME}
+    PORT_VCPKG_COMMIT: "8ab16db"
+    PKG_VERSION: "1.17.1-1"
+  extends: .build-vcpkg-single

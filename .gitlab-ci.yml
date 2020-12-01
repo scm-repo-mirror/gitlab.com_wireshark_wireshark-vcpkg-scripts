@@ -46,10 +46,11 @@ stages:
 
 # Only uncomment the packages you want to build.
 include:
-  #- local: 'brotli/gitlab-ci.yml'
-  #- local: 'libmaxminddb/gitlab-ci.yml'
+  # - local: 'brotli/gitlab-ci.yml'
+  - local: 'c-ares/gitlab-ci.yml'
+  # - local: 'libmaxminddb/gitlab-ci.yml'
   # - local: 'libssh/gitlab-ci.yml'
-  #- local: 'lz4/gitlab-ci.yml'
+  # - local: 'lz4/gitlab-ci.yml'
   # - local: 'snappy/gitlab-ci.yml'
 
 default:
