@@ -62,7 +62,7 @@ vcpkg-export:
     PKG_VERSION: "20200608-1"
   extends: .build-vcpkg
   rules:
-      when: manual
+      - when: manual
   script:
     # before_script leaves us in "C:\Vcpkg"
     - git checkout -b ${PORT_NAME} $PORT_VCPKG_COMMIT
