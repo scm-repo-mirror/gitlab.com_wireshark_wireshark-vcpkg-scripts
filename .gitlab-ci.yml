@@ -63,6 +63,7 @@ include:
     PKG_VERSION: "20200608-1"
   extends: .build-vcpkg
   cache:
+    key: vcpkg-export
     paths:
       - vcpkg-archives
 
@@ -89,8 +90,8 @@ vcpkg-export-libiconv:
     - vcpkg remove @x86Ports @x64Ports
     - vcpkg install @x86Ports @x64Ports
     - Set-Location -verbose $env:CI_PROJECT_DIR
-    - 7z a -t7z libiconv-archives.7z $env:LocalAppData\vcpkg\archives
-    - 7z l libiconv-archives.7z
+    # - 7z a -t7z libiconv-archives.7z $env:LocalAppData\vcpkg\archives
+    # - 7z l libiconv-archives.7z
 
 vcpkg-export-gettext:
   stage: build-vcpkg-gettext
@@ -110,8 +111,8 @@ vcpkg-export-gettext:
     - vcpkg remove @x86Ports @x64Ports
     - vcpkg install @x86Ports @x64Ports
     - Set-Location -verbose $env:CI_PROJECT_DIR
-    - 7z a -t7z gettext-archives.7z $env:LocalAppData\vcpkg\archives
-    - 7z l gettext-archives.7z
+    # - 7z a -t7z gettext-archives.7z $env:LocalAppData\vcpkg\archives
+    # - 7z l gettext-archives.7z
   needs: [ vcpkg-export-libiconv ]
 
 vcpkg-export:
