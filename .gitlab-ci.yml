@@ -82,7 +82,7 @@ vcpkg-export-libiconv:
     - vcpkg remove @x86Ports @x64Ports
     - vcpkg install @x86Ports @x64Ports
     - Set-Location -verbose $env:CI_PROJECT_DIR
-    - 7z a -t7z libiconv-archives.7z $env:AppData\vcpkg\archives
+    - 7z a -t7z libiconv-archives.7z $env:LocalAppData\vcpkg\archives
   artifacts:
     paths:
       - libiconv-archives.7z
@@ -106,7 +106,7 @@ vcpkg-export-gettext:
     - vcpkg remove @x86Ports @x64Ports
     - vcpkg install @x86Ports @x64Ports
     - Set-Location -verbose $env:CI_PROJECT_DIR
-    - 7z a -t7z gettext-archives.7z $env:AppData\vcpkg\archives
+    - 7z a -t7z gettext-archives.7z $env:LocalAppData\vcpkg\archives
   artifacts:
     paths:
       - gettext-archives.7z
