@@ -1,9 +1,17 @@
 # Build and export vcpkg packages
 
+variables:
+  VCPKG_DEFAULT_BINARY_CACHE: "${CI_PROJECT_DIR}\\vcpkg-archives"
+
 stages:
   - build-vcpkg-libiconv
   - build-vcpkg-gettext
   - build
+
+cache:
+  key: vcpkg-export
+  paths:
+    - vcpkg-archives
 
 .build-vcpkg: &build-vcpkg
   stage: build
