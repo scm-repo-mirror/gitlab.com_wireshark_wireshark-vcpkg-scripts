@@ -97,7 +97,7 @@ vcpkg-export-gettext:
     - git checkout -b ${PORT_NAME} $PORT_VCPKG_COMMIT
     - .\bootstrap-vcpkg.bat
     - vcpkg integrate install
-    - 7z x -aos -oarchives $env:CI_PROJECT_DIR\libiconv-archives.7z
+    - 7z x -aos -oC:\Vcpkg $env:CI_PROJECT_DIR\libiconv-archives.7z
     - $ports = @('gettext')
     - $x86Ports = @()
     - $x64Ports = @()
@@ -121,7 +121,7 @@ vcpkg-export:
     - git checkout -b ${PORT_NAME} $PORT_VCPKG_COMMIT
     - .\bootstrap-vcpkg.bat
     - vcpkg integrate install
-    - 7z x -aos -oarchives $env:CI_PROJECT_DIR\gettext-archives.7z
+    - 7z x -aos -oC:\Vcpkg $env:CI_PROJECT_DIR\gettext-archives.7z
     - $ports = @('glib', 'libxml2', 'zlib')
     - $x86Ports = @()
     - $x64Ports = @()
