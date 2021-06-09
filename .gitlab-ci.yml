@@ -62,6 +62,9 @@ include:
     PORT_VCPKG_COMMIT: "38d2893b3"
     PKG_VERSION: "20200608-1"
   extends: .build-vcpkg
+  cache:
+    paths:
+      - vcpkg-archives
 
 # Base bundle containing GLib, libxml2, and zlib
 vcpkg-export-libiconv:
@@ -71,6 +74,10 @@ vcpkg-export-libiconv:
       - when: manual
   script:
     # before_script leaves us in "C:\Vcpkg"
+    # Initialize our binary cache
+    - $env:VCPKG_DEFAULT_BINARY_CACHE = "$env:CI_PROJECT_DIR\vcpkg-archives"
+    - New-Item -Force -Path "$env:VCPKG_DEFAULT_BINARY_CACHE" -ItemType Directory
+    - Get-ChildItem -Path "$env:VCPKG_DEFAULT_BINARY_CACHE" | Remove-Item -Recurse -Force
     - git checkout -b ${PORT_NAME} $PORT_VCPKG_COMMIT
     - .\bootstrap-vcpkg.bat
     - vcpkg integrate install
@@ -83,19 +90,18 @@ vcpkg-export-libiconv:
     - vcpkg install @x86Ports @x64Ports
     - Set-Location -verbose $env:CI_PROJECT_DIR
     - 7z a -t7z libiconv-archives.7z $env:LocalAppData\vcpkg\archives
-  artifacts:
-    paths:
-      - libiconv-archives.7z
+    - 7z l libiconv-archives.7z
 
 vcpkg-export-gettext:
   stage: build-vcpkg-gettext
   extends: .build-vcpkg-export
   script:
     # before_script leaves us in "C:\Vcpkg"
+    - $env:VCPKG_DEFAULT_BINARY_CACHE = "$env:CI_PROJECT_DIR\vcpkg-archives"
     - git checkout -b ${PORT_NAME} $PORT_VCPKG_COMMIT
     - .\bootstrap-vcpkg.bat
     - vcpkg integrate install
-    - 7z x -aos -oC:\Vcpkg $env:CI_PROJECT_DIR\libiconv-archives.7z
+    # - 7z x -aos -oC:\Vcpkg $env:CI_PROJECT_DIR\libiconv-archives.7z
     - $ports = @('gettext')
     - $x86Ports = @()
     - $x64Ports = @()
@@ -105,19 +111,18 @@ vcpkg-export-gettext:
     - vcpkg install @x86Ports @x64Ports
     - Set-Location -verbose $env:CI_PROJECT_DIR
     - 7z a -t7z gettext-archives.7z $env:LocalAppData\vcpkg\archives
-  artifacts:
-    paths:
-      - gettext-archives.7z
+    - 7z l gettext-archives.7z
   needs: [ vcpkg-export-libiconv ]
 
 vcpkg-export:
   extends: .build-vcpkg-export
   script:
     # before_script leaves us in "C:\Vcpkg"
+    - $env:VCPKG_DEFAULT_BINARY_CACHE = "$env:CI_PROJECT_DIR\vcpkg-archives"
     - git checkout -b ${PORT_NAME} $PORT_VCPKG_COMMIT
     - .\bootstrap-vcpkg.bat
     - vcpkg integrate install
-    - 7z x -aos -oC:\Vcpkg $env:CI_PROJECT_DIR\gettext-archives.7z
+    # - 7z x -aos -oC:\Vcpkg $env:CI_PROJECT_DIR\gettext-archives.7z
     - $ports = @('glib', 'libxml2', 'zlib')
     - $x86Ports = @()
     - $x64Ports = @()
