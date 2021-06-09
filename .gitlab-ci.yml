@@ -90,8 +90,6 @@ vcpkg-export-libiconv:
 vcpkg-export-gettext:
   stage: build-vcpkg-gettext
   extends: .build-vcpkg-export
-  rules:
-      - when: manual
   script:
     # before_script leaves us in "C:\Vcpkg"
     - git checkout -b ${PORT_NAME} $PORT_VCPKG_COMMIT
@@ -114,8 +112,6 @@ vcpkg-export-gettext:
 
 vcpkg-export:
   extends: .build-vcpkg-export
-  rules:
-      - when: manual
   script:
     # before_script leaves us in "C:\Vcpkg"
     - git checkout -b ${PORT_NAME} $PORT_VCPKG_COMMIT
