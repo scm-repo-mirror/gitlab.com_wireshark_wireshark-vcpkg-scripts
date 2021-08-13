@@ -10,5 +10,5 @@ c-ares:
     changes:
       - c-ares
     when: always
-  - if: '$CI_PIPELINE_SOURCE == "push"'
-    when: manual
+  # - if: '$CI_PIPELINE_SOURCE == "push"'
+  #   when: manual
