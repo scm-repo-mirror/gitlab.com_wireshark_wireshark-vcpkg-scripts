@@ -7,8 +7,8 @@ c-ares:
   extends: .build-vcpkg-single
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  - if: '$CI_PIPELINE_SOURCE == "push"'
     changes:
       - c-ares
     when: always
-  # - if: '$CI_PIPELINE_SOURCE == "push"'
-  #   when: manual
