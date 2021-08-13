@@ -2,7 +2,13 @@
 
 c-ares:
   variables:
-    PORT_NAME: ${CI_JOB_NAME}
-    PORT_VCPKG_COMMIT: "8ab16db"
-    PKG_VERSION: "1.17.1-1"
+    PORT_VCPKG_COMMIT: "01e2abdfb"
+    PKG_VERSION: "1.17.2-1"
   extends: .build-vcpkg-single
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    changes:
+      - c-ares
+    when: always
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
