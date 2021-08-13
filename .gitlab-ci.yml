@@ -30,6 +30,7 @@ cache:
     - $env:Path += ";$env:ALLUSERSPROFILE\Chocolatey\bin;C:\Program Files\CMake\bin;C:Program Files (x86)\NuGet;C:\Program Files\7-Zip"
     - Set-Location "C:\Vcpkg"
     - git fetch
+  needs: []
 
 # Template for building a single package. The following variables must be set:
 # - PORT_NAME: The name of the port, e.g. libpcap.
