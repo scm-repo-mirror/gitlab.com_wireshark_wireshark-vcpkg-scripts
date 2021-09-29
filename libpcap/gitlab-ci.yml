@@ -1,4 +1,4 @@
-# Build c-ares from https://github.com/microsoft/vcpkg/tree/master/ports/c-ares
+# Build libpcap from https://github.com/microsoft/vcpkg/tree/master/ports/libpcap
 
 libpcap:
   variables:

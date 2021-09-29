@@ -2,7 +2,13 @@
 
 nghttp2:
   variables:
-    PORT_NAME: ${CI_JOB_NAME}
     PORT_VCPKG_COMMIT: "018c0fa15"
     PKG_VERSION: "1.44.0-1"
   extends: .build-vcpkg-single
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    changes:
+      - nghttp2
+    when: always
