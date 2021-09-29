@@ -3,6 +3,6 @@
 snappy:
   variables:
     PORT_NAME: ${CI_JOB_NAME}
-    PORT_VCPKG_COMMIT: "2020.11-1"
-    PKG_VERSION: "1.1.8-1"
+    PORT_VCPKG_COMMIT: "bcdda2e5a"
+    PKG_VERSION: "1.1.9-1"
   extends: .build-vcpkg-single

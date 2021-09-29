@@ -3,6 +3,6 @@
 nghttp2:
   variables:
     PORT_NAME: ${CI_JOB_NAME}
-    PORT_VCPKG_COMMIT: "09f0dc0"
-    PKG_VERSION: "1.42.0-1"
+    PORT_VCPKG_COMMIT: "018c0fa15"
+    PKG_VERSION: "1.44.0-1"
   extends: .build-vcpkg-single
