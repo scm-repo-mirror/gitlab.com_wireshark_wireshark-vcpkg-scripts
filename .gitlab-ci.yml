@@ -61,6 +61,7 @@ include:
   # - local: 'brotli/gitlab-ci.yml'
   - local: 'c-ares/gitlab-ci.yml'
   # - local: 'libmaxminddb/gitlab-ci.yml'
+  - local: 'libpcap/gitlab-ci.yml'
   # - local: 'libssh/gitlab-ci.yml'
   # - local: 'lz4/gitlab-ci.yml'
   # - local: 'nghttp2/gitlab-ci.yml'
