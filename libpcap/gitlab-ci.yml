@@ -1,0 +1,14 @@
+# Build c-ares from https://github.com/microsoft/vcpkg/tree/master/ports/c-ares
+
+libpcap:
+  variables:
+    PORT_VCPKG_COMMIT: "5b2ac1fed"
+    PKG_VERSION: "1.10.1-1"
+  extends: .build-vcpkg-single
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    changes:
+      - libpcap
+    when: always
