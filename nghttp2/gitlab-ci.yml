@@ -12,3 +12,4 @@ nghttp2:
     changes:
       - nghttp2
     when: always
+  needs: []

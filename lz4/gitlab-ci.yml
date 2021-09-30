@@ -12,3 +12,4 @@ lz4:
     changes:
       - lz4
     when: always
+  needs: []

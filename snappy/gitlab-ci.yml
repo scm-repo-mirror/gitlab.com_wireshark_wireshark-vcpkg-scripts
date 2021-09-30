@@ -12,3 +12,4 @@ snappy:
     changes:
       - snappy
     when: always
+  needs: []
