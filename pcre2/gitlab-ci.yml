@@ -1,0 +1,15 @@
+# Build pcre2 from https://github.com/microsoft/vcpkg/tree/master/ports/pcre2
+
+pcre2:
+  variables:
+    PORT_VCPKG_COMMIT: "70033dbb3"
+    PKG_VERSION: "10.39"
+  extends: .build-vcpkg-single
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    changes:
+      - pcre2
+    when: always
+  needs: []
