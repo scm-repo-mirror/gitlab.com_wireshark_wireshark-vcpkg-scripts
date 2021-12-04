@@ -1,0 +1,15 @@
+# Build zstd from https://github.com/microsoft/vcpkg/tree/master/ports/zstd
+
+zstd:
+  variables:
+    PORT_VCPKG_COMMIT: "63e935d96"
+    PKG_VERSION: "1.5.0-1"
+  extends: .build-vcpkg-single
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    changes:
+      - zstd
+    when: always
+  needs: []

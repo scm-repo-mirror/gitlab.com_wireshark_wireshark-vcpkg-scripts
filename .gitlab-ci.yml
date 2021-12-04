@@ -67,4 +67,5 @@ include:
   - local: 'nghttp2/gitlab-ci.yml'
   - local: 'pcre2/gitlab-ci.yml'
   - local: 'snappy/gitlab-ci.yml'
+  - local: 'zstd/gitlab-ci.yml'
   - local: 'vcpkg-export/gitlab-ci.yml'
