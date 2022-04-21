@@ -53,3 +53,26 @@ for PKG in gettext glib libxml2 ; do
 
     printf "%-15s %10s %10s%s\n" "$PKG" "$OUR_VER" "$VCPKG_VER" "$APPEND"
 done
+
+printf "\n"
+printf "Repository versions\n"
+
+PKG=brotli
+REPO_VER=$(curl --silent https://api.github.com/repos/google/brotli/releases/latest | jq --raw-output .tag_name)
+printf "%-15s %15s\n" "$PKG" "$REPO_VER"
+
+PKG=c-ares
+REPO_VER=$(curl --silent https://api.github.com/repos/c-ares/c-ares/releases/latest | jq --raw-output .tag_name)
+printf "%-15s %15s\n" "$PKG" "$REPO_VER"
+
+PKG=libmaxminddb
+REPO_VER=$(curl --silent https://api.github.com/repos/maxmind/libmaxminddb/releases/latest | jq --raw-output .tag_name)
+printf "%-15s %15s\n" "$PKG" "$REPO_VER"
+
+PKG=lz4
+REPO_VER=$(curl --silent https://api.github.com/repos/lz4/lz4/releases/latest | jq --raw-output .tag_name)
+printf "%-15s %15s\n" "$PKG" "$REPO_VER"
+
+PKG=nghttp2
+REPO_VER=$(curl --silent https://api.github.com/repos/nghttp2/nghttp2/releases/latest | jq --raw-output .tag_name)
+printf "%-15s %15s\n" "$PKG" "$REPO_VER"
