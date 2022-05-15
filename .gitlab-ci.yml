@@ -3,7 +3,7 @@
 variables:
   VCPKG_DEFAULT_BINARY_CACHE: "${CI_PROJECT_DIR}\\vcpkg-archives"
   PORT_NAME: ${CI_JOB_NAME}
-  MINIMUM_CMAKE_VERSION: 3.13.0
+  MINIMUM_CMAKE_VERSION: $MINIMUM_CMAKE_VERSION
 
 stages:
   - build-vcpkg-libiconv
@@ -53,12 +53,10 @@ cache:
     - vcpkg export ${PORT_NAME}:x86-windows --output=$PORT_NAME-$PKG_VERSION-win32ws --zip
     - vcpkg export ${PORT_NAME}:x64-windows --output=$PORT_NAME-$PKG_VERSION-win64ws --zip
     - Move-Item -verbose -path C:\Vcpkg\$PORT_NAME-*.zip -destination .
-    - curl.exe --remote-name-all --location https://github.com/Kitware/CMake/releases/download/v$MINIMUM_CMAKE_VERSION/cmake-$MINIMUM_CMAKE_VERSION-win64-x64.zip
+    - curl.exe --silent --remote-name-all --location https://github.com/Kitware/CMake/releases/download/v$MINIMUM_CMAKE_VERSION/cmake-$MINIMUM_CMAKE_VERSION-win64-x64.zip
     - cmake -E tar xf cmake-$MINIMUM_CMAKE_VERSION-win64-x64.zip
-    - ls
-    - ls .\cmake-3.13.0-win64-x64
-    - .\cmake-3.13.0-win64-x64\bin\cmake.exe -E tar xf $PORT_NAME-$PKG_VERSION-win32ws.zip
-    - .\cmake-MINIMUM_CMAKE_VERSION-win64-x64\bin\cmake.exe -E tar xf $PORT_NAME-$PKG_VERSION-win64ws.zip
+    - Invoke-Expression "cmake-$MINIMUM_CMAKE_VERSION-win64-x64\bin\cmake.exe -E tar xf $PORT_NAME-$PKG_VERSION-win32ws.zip"
+    - Invoke-Expression "cmake-$MINIMUM_CMAKE_VERSION-win64-x64\bin\cmake.exe -E tar xf $PORT_NAME-$PKG_VERSION-win64ws.zip"
     - Get-ChildItem -path ${PORT_NAME}-*.zip | Get-Filehash -algorithm SHA256
   artifacts:
     paths:
