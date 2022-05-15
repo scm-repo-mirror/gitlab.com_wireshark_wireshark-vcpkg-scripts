@@ -43,7 +43,7 @@ cache:
   extends: .build-vcpkg
   script:
     # before_script leaves us in "C:\Vcpkg"
-    - New-Item -ItemType "directory" -Path "$VCPKG_DEFAULT_BINARY_CACHE"
+    - New-Item -Force -ItemType "directory" -Path "$VCPKG_DEFAULT_BINARY_CACHE"
     - git checkout -b ${PORT_NAME} $PORT_VCPKG_COMMIT
     - .\bootstrap-vcpkg.bat
     - Set-Location -verbose $env:CI_PROJECT_DIR
