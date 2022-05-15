@@ -56,8 +56,9 @@ cache:
     - curl.exe --remote-name-all --location https://github.com/Kitware/CMake/releases/download/v$MINIMUM_CMAKE_VERSION/cmake-$MINIMUM_CMAKE_VERSION-win64-x64.zip
     - cmake -E tar xf cmake-$MINIMUM_CMAKE_VERSION-win64-x64.zip
     - ls
-    - .\cmake-${MINIMUM_CMAKE_VERSION}-win64-x64\bin\cmake.exe -E tar xf $PORT_NAME-$PKG_VERSION-win32ws.zip
-    - .\cmake-${MINIMUM_CMAKE_VERSION}-win64-x64\bin\cmake.exe -E tar xf $PORT_NAME-$PKG_VERSION-win64ws.zip
+    - ls .\cmake-3.13.0-win64-x64
+    - .\cmake-3.13.0-win64-x64\bin\cmake.exe -E tar xf $PORT_NAME-$PKG_VERSION-win32ws.zip
+    - .\cmake-MINIMUM_CMAKE_VERSION-win64-x64\bin\cmake.exe -E tar xf $PORT_NAME-$PKG_VERSION-win64ws.zip
     - Get-ChildItem -path ${PORT_NAME}-*.zip | Get-Filehash -algorithm SHA256
   artifacts:
     paths:
