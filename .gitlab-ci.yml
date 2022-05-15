@@ -51,6 +51,10 @@ cache:
     - vcpkg export ${PORT_NAME}:x86-windows --output=$PORT_NAME-$PKG_VERSION-win32ws --zip
     - vcpkg export ${PORT_NAME}:x64-windows --output=$PORT_NAME-$PKG_VERSION-win64ws --zip
     - Move-Item -verbose -path C:\Vcpkg\$PORT_NAME-*.zip -destination .
+    - curl.exe --remote-name-all --location https://github.com/Kitware/CMake/releases/download/v3.13.0/cmake-3.13.0-win64-x64.zip
+    - cmake -E tar xf cmake-3.13.0-win64-x64.zip
+    - cmake-3.13.0-win64-x64\bin\cmake -E tar xf $PORT_NAME-$PKG_VERSION-win32ws.zip
+    - cmake-3.13.0-win64-x64\bin\cmake -E tar xf $PORT_NAME-$PKG_VERSION-win64ws.zip
     - Get-ChildItem -path ${PORT_NAME}-*.zip | Get-Filehash -algorithm SHA256
   artifacts:
     paths:
