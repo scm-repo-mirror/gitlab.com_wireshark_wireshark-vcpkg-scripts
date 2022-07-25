@@ -5,9 +5,7 @@ Wireshark depends on a number of
 They come pre-packaged on Linux, but we have to build them ourselves on Windows.
 
 These scripts are used to build some of the packages at
-https://anonsvn.wireshark.org/wireshark-win64-libs/trunk/packages/
-and
-https://anonsvn.wireshark.org/wireshark-win32-libs/trunk/packages/,
+https://dev-libs.wireshark.org/windows/packages/
 which are required to build Wireshark.
 They in turn are downloaded by
 [win-setup.ps1](https://gitlab.com/wireshark/wireshark/-/blob/master/tools/win-setup.ps1)
