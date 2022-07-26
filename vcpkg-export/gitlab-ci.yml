@@ -5,8 +5,8 @@
 .build-vcpkg-export:
   variables:
     PORT_NAME: ${CI_JOB_NAME}
-    PORT_VCPKG_COMMIT: "38d2893b3"
-    PKG_VERSION: "20210609-1"
+    PORT_VCPKG_COMMIT: "2022.07.25"
+    PKG_VERSION: "20220726-1"
   extends: .build-vcpkg
 
 vcpkg-export-libiconv:
