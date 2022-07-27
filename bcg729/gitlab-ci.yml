@@ -10,6 +10,6 @@ bcg729:
     when: manual
   - if: '$CI_PIPELINE_SOURCE == "push"'
     changes:
-      - c-ares
+      - bcg729:
     when: always
   needs: []

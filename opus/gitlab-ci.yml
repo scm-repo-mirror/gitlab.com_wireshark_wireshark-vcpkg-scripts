@@ -10,6 +10,6 @@ opus:
     when: manual
   - if: '$CI_PIPELINE_SOURCE == "push"'
     changes:
-      - c-ares
+      - opus
     when: always
   needs: []

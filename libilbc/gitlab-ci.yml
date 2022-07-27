@@ -10,6 +10,6 @@ libilbc:
     when: manual
   - if: '$CI_PIPELINE_SOURCE == "push"'
     changes:
-      - c-ares
+      - libilbc
     when: always
   needs: []
