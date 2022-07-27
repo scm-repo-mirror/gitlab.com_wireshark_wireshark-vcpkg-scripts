@@ -2,8 +2,8 @@
 
 pcre2:
   variables:
-    PORT_VCPKG_COMMIT: "70033dbb3"
-    PKG_VERSION: "10.39-1"
+    PORT_VCPKG_COMMIT: "2022.07.25"
+    PKG_VERSION: "10.40-1"
   extends: .build-vcpkg-single
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
