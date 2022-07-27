@@ -1,0 +1,8 @@
+# Build opus from https://github.com/microsoft/vcpkg/tree/master/ports/opus
+
+opus:
+  variables:
+    PORT_NAME: ${CI_JOB_NAME}
+    PORT_VCPKG_COMMIT: "2022.07.25"
+    PKG_VERSION: "1.3.1-1"
+  extends: .build-vcpkg-single

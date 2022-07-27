@@ -1,0 +1,8 @@
+# Build libilbc from https://github.com/microsoft/vcpkg/tree/master/ports/libilbc
+
+libilbc:
+  variables:
+    PORT_NAME: ${CI_JOB_NAME}
+    PORT_VCPKG_COMMIT: "2022.07.25"
+    PKG_VERSION: "3.0.4-1"
+  extends: .build-vcpkg-single
