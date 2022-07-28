@@ -23,7 +23,7 @@ mkdir libfoo
 - Copy an existing GitLab CI file to the new directory and add it to the repository and update it as needed.
   See "Updating A Package" below for variable definitions.
 ```
-cp brotli/gitlab-ci.yml libfoo
+cp c-ares/gitlab-ci.yml libfoo
 git add libfoo/gitlab-ci.yml
 ```
 
@@ -33,7 +33,8 @@ git add libfoo/gitlab-ci.yml
 
 - Update your package's version and git commit in its gitlab-ci.yml file.
 
-__PORT_NAME__: The name of the port, e.g. brotli or libpcap.
+__PORT_NAME__: The name of the port, e.g. c-ares or libpcap.
+Usually not needed.
 
 __PORT_VCPKG_COMMIT__: Vcpkg [doesn't let us specify a version number](https://github.com/microsoft/vcpkg/issues/1681), so we need to specify a commit that a) includes our desired package version and b) builds successfully.
 
