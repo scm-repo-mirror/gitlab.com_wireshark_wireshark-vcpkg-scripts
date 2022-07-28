@@ -40,3 +40,8 @@ __PORT_VCPKG_COMMIT__: Vcpkg [doesn't let us specify a version number](https://g
 __PKG_VERSION__: A version number for the generated .zip files. You should use the library's version number followed by a package revision, e.g. if the library's version number is "1.9.1" use "1.9.1-1".
 
 - Comment and uncomment the includes in the top-level .gitlab-ci.yml as needed.
+
+# Building A Package
+
+To build a package, go to the [pipelines page](https://gitlab.com/wireshark/wireshark-vcpkg-scripts/-/pipelines) and build the desired job.
+Test your package, and if it works add it to the [development libraries](https://gitlab.com/wireshark/wireshark-development-libraries) repository.
