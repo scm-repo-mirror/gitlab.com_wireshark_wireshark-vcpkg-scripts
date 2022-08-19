@@ -13,6 +13,7 @@ libgcrypt:
       - libgcrypt
     when: always
   script:
+    - DEBIAN_FRONTEND=noninteractive apt-get update
     - DEBIAN_FRONTEND=noninteractive apt-get --yes install curl p7zip-full
     - mkdir build
     - cd build
