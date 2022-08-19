@@ -1,4 +1,4 @@
-# Package libgcrypt from https://packages.debian.org/bookworm/libgcrypt-mingw-w64-dev
+# Repackage libgcrypt from https://packages.debian.org/bookworm/libgcrypt-mingw-w64-dev
 
 libgcrypt:
   image: debian:stable
@@ -22,7 +22,7 @@ libgcrypt:
     - rm data.tar.*
     - ar x libgcrypt-mingw-w64-dev_${PKG_VERSION}_all.deb
     - tar -xf data.tar.*
-    - # Try to match vcpkg's layout.
+    # Try to match vcpkg's layout.
     - mkdir -p libgcrypt-${PKG_VERSION}-win64ws/installed/x64-windows
     - cp ../README.wireshark libgcrypt-${PKG_VERSION}-win64ws/
     - mv usr/share libgcrypt-${PKG_VERSION}-win64ws/installed
