@@ -14,7 +14,7 @@ libgcrypt:
     when: always
   script:
     - DEBIAN_FRONTEND=noninteractive apt-get update
-    - DEBIAN_FRONTEND=noninteractive apt-get --yes install binutils curl p7zip-full
+    - DEBIAN_FRONTEND=noninteractive apt-get --yes install binutils curl p7zip-full xz
     - mkdir build
     - cd build
     - curl -JLO https://ftp.debian.org/debian/pool/main/libg/libgpg-error/libgpg-error-mingw-w64-dev_1.45-2_all.deb
