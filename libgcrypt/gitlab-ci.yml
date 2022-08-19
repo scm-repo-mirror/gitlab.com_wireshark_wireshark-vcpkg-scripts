@@ -2,6 +2,7 @@
 
 libgcrypt:
   image: debian:stable
+  stage: build
   variables:
     PKG_VERSION: "${PKG_VERSION}"
   rules:
