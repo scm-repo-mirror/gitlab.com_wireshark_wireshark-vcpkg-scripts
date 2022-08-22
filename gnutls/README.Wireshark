@@ -1,0 +1,6 @@
+Downloaded from the GnuTLS web site: https://gnutls.org/download.html
+
+Other comments:
+- Files were moved to the vcpkg layout (installed/x64-windows/{bin,include,lib})
+- lib/*.dll.a files were moved to lib/*.lib
+- the .dll files were stripped (strip bin/*.dll)

@@ -1,0 +1,38 @@
+# Repackage libgcrypt from https://packages.debian.org/bookworm/libgcrypt-mingw-w64-dev
+
+libgcrypt:
+  image: debian:stable
+  stage: build
+  variables:
+    PKG_VERSION: "3.7.7"
+    WS_REVISION: "1"
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    changes:
+      - libgcrypt
+    when: always
+  script:
+    - DEBIAN_FRONTEND=noninteractive apt-get update
+    - DEBIAN_FRONTEND=noninteractive apt-get --yes install binutils curl p7zip-full
+    - mkdir build
+    - cd build
+    - curl -JLO https://www.gnupg.org/ftp/gcrypt/gnutls/v3.7/gnutls-${PKG_VERSION}-w64.zip
+    - 7z x gnutls-${PKG_VERSION}-w64.zip
+    # Try to match vcpkg's layout.
+    - mkdir -p gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws/installed/x64-windows
+    - cp ../gnutls/README.Wireshark gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws/
+    - mkdir -p gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws/installed/x64-windows/include
+    - mv win64-build/lib/includes gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws/installed/x64-windows/include/gnutls
+    - mv win64-build/lib/{bin,lib} gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws/installed/x64-windows/
+    - mv gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws/installed/x64-windows/lib/libgnutls.dll.a gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws/installed/x64-windows/lib/libgnutls.lib
+    - mv gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws/installed/x64-windows/lib/libgnutlsxx.dll.a gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws/installed/x64-windows/lib/libgnutlsxx.lib
+    - strip gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws/installed/x64-windows/bin/*.dll
+    - 7z a -tzip ../gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws.zip gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws
+  # gnutls 3.7.7 links with "libbrotlidec", "libbrotlienc", and "libzstd". The Windows package doesn't include
+  # these, and we use vcpkg's lib-prefix-less "brotlidec" and "zstd".
+  # artifacts:
+  #   paths:
+  #     - ${PORT_NAME}-*.zip
+  needs: []
