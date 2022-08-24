@@ -2,8 +2,8 @@
 
 nghttp2:
   variables:
-    PORT_VCPKG_COMMIT: "2022.07.25"
-    PKG_VERSION: "1.46.0-1"
+    PORT_VCPKG_COMMIT: "2022.08.24"
+    PKG_VERSION: "1.49.0-1"
   extends: .build-vcpkg-single
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
