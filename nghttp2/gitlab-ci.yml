@@ -2,7 +2,7 @@
 
 nghttp2:
   variables:
-    PORT_VCPKG_COMMIT: "2022.08.24"
+    PORT_VCPKG_COMMIT: "1ccf92726f82abc657933eecce02d0745cf18bb5"
     PKG_VERSION: "1.49.0-1"
   extends: .build-vcpkg-single
   rules:
