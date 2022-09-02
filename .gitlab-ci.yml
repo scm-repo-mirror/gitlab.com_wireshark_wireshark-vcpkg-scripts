@@ -75,6 +75,7 @@ include:
   # - local: 'libssh/gitlab-ci.yml'
   - local: 'lz4/gitlab-ci.yml'
   - local: 'nghttp2/gitlab-ci.yml'
+  - local: 'nghttp3/gitlab-ci.yml'
   - local: 'opus/gitlab-ci.yml'
   - local: 'pcre2/gitlab-ci.yml'
   - local: 'snappy/gitlab-ci.yml'
