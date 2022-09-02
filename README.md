@@ -27,20 +27,22 @@ cp c-ares/gitlab-ci.yml libfoo
 git add libfoo/gitlab-ci.yml
 ```
 
-- Include the new gitlab-ci.yml in the top-level .gitlab-ci.yml.
+- Include the new `gitlab-ci.yml` in the top-level `.gitlab-ci.yml`.
 
 # Updating A Package
 
-- Update your package's version and git commit in its gitlab-ci.yml file.
+- Update the `CURRENT_VCPKG_TAG` variable in the top-level `.gitlab-ci.yml` file if needed.
+
+- Update your package's version and git commit in its `gitlab-ci.yml` file.
 
 __PORT_NAME__: The name of the port, e.g. c-ares or libpcap.
 Usually not needed.
 
-__PORT_VCPKG_COMMIT__: Vcpkg [doesn't let us specify a version number](https://github.com/microsoft/vcpkg/issues/1681), so we need to specify a commit that a) includes our desired package version and b) builds successfully.
+__PORT_VCPKG_COMMIT__: This should preferably be `${CURRENT_VCPKG_TAG}` as defined in the top-level `.gitlab-ci.yml`, but can be a specific commit hash if needed.
 
 __PKG_VERSION__: A version number for the generated .zip files. You should use the library's version number followed by a package revision, e.g. if the library's version number is "1.9.1" use "1.9.1-1".
 
-- Comment and uncomment the includes in the top-level .gitlab-ci.yml as needed.
+- Comment and uncomment the includes in the top-level `.gitlab-ci.yml` as needed.
 
 # Building A Package
 

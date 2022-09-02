@@ -5,7 +5,7 @@
 .build-vcpkg-export:
   variables:
     PORT_NAME: ${CI_JOB_NAME}
-    PORT_VCPKG_COMMIT: "2022.07.25"
+    PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
     PKG_VERSION: "20220726-1"
   extends: .build-vcpkg
 

@@ -1,0 +1,15 @@
+# Build shiftmedia-libgnutls from https://github.com/microsoft/vcpkg/tree/master/ports/shiftmedia-libgnutls
+
+shiftmedia-libgnutls:
+  variables:
+    PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
+    PKG_VERSION: "3.7.6-1"
+  extends: .build-vcpkg-single
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    changes:
+      - shiftmedia-libgnutls
+    when: always
+  needs: [ vcpkg-export-gettext ]
