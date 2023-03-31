@@ -12,6 +12,9 @@
 vcpkg-export-prereqs:
   stage: build-export-prereqs
   extends: .build-vcpkg-export
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
   script:
     # before_script leaves us in "C:\Vcpkg"
     - git checkout -b ${PORT_NAME} $PORT_VCPKG_COMMIT
