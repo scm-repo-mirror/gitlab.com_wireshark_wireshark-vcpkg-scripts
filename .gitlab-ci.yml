@@ -8,11 +8,10 @@ variables:
   # shifting sands of MSYS2 package versions means that we'll
   # probably have to use a recent commit hash.
   # fd766eba2 fixes https://github.com/microsoft/vcpkg/pull/28919
-  CURRENT_VCPKG_TAG: "fd766eba2"
+  CURRENT_VCPKG_TAG: "2023.02.24"
 
 stages:
-  - build-vcpkg-libiconv
-  - build-vcpkg-gettext
+  - build-export-prereqs
   - build
 
 cache:
@@ -67,7 +66,6 @@ cache:
     paths:
       - ${PORT_NAME}-*.zip
 
-# Only uncomment the packages you want to build.
 include:
   # - local: 'brotli/gitlab-ci.yml'
   - local: 'bcg729/gitlab-ci.yml'

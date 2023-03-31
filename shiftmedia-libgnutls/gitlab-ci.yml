@@ -12,4 +12,4 @@ shiftmedia-libgnutls:
     changes:
       - shiftmedia-libgnutls
     when: always
-  needs: [ vcpkg-export-gettext ]
+  needs: [ vcpkg-export-prereqs ]

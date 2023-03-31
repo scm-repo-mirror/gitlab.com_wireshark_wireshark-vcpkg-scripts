@@ -6,23 +6,18 @@
   variables:
     PORT_NAME: ${CI_JOB_NAME}
     PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
-    PKG_VERSION: "20220726-1"
+    PKG_VERSION: "20230331-1"
   extends: .build-vcpkg
 
-vcpkg-export-libiconv:
-  stage: build-vcpkg-libiconv
+vcpkg-export-prereqs:
+  stage: build-export-prereqs
   extends: .build-vcpkg-export
-  rules:
-  - if: '$CI_PIPELINE_SOURCE == "push"'
-    when: manual
   script:
     # before_script leaves us in "C:\Vcpkg"
-    # Initialize our binary cache
-    - New-Item -Force -Path "$env:VCPKG_DEFAULT_BINARY_CACHE" -ItemType Directory
     - git checkout -b ${PORT_NAME} $PORT_VCPKG_COMMIT
     - .\bootstrap-vcpkg.bat
     - vcpkg integrate install
-    - $ports = @('libiconv')
+    - $ports = @('iconv', 'gettext')
     - $x86Ports = @()
     - $x64Ports = @()
     - ForEach ($port in $ports) { $x86Ports += "$($port):x86-windows" }
@@ -30,24 +25,6 @@ vcpkg-export-libiconv:
     - vcpkg remove @x86Ports @x64Ports
     - vcpkg install @x86Ports @x64Ports
     - Set-Location -verbose $env:CI_PROJECT_DIR
-
-vcpkg-export-gettext:
-  stage: build-vcpkg-gettext
-  extends: .build-vcpkg-export
-  script:
-    # before_script leaves us in "C:\Vcpkg"
-    - git checkout -b ${PORT_NAME} $PORT_VCPKG_COMMIT
-    - .\bootstrap-vcpkg.bat
-    - vcpkg integrate install
-    - $ports = @('gettext')
-    - $x86Ports = @()
-    - $x64Ports = @()
-    - ForEach ($port in $ports) { $x86Ports += "$($port):x86-windows" }
-    - ForEach ($port in $ports) { $x64Ports += "$($port):x64-windows" }
-    - vcpkg remove @x86Ports @x64Ports
-    - vcpkg install @x86Ports @x64Ports
-    - Set-Location -verbose $env:CI_PROJECT_DIR
-  needs: [ vcpkg-export-libiconv ]
 
 vcpkg-export:
   extends: .build-vcpkg-export
@@ -73,4 +50,4 @@ vcpkg-export:
   artifacts:
     paths:
       - ${PORT_NAME}-*.zip
-  needs: [ vcpkg-export-gettext ]
+  needs: [ vcpkg-export-prereqs ]
