@@ -20,7 +20,7 @@ vcpkg-export-prereqs:
     - git checkout -b ${PORT_NAME} $PORT_VCPKG_COMMIT
     - .\bootstrap-vcpkg.bat
     - vcpkg integrate install
-    - $ports = @('iconv', 'gettext')
+    - $ports = @('libiconv', 'gettext')
     - $x86Ports = @()
     - $x64Ports = @()
     - ForEach ($port in $ports) { $x86Ports += "$($port):x86-windows" }
