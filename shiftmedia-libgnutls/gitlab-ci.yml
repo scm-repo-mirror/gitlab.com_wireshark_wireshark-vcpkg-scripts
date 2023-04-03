@@ -1,7 +1,7 @@
 # Build shiftmedia-libgnutls from https://github.com/microsoft/vcpkg/tree/master/ports/shiftmedia-libgnutls
 
 shiftmedia-libgnutls-prereqs-1:
-  stage: build-other-prereqs-1
+  stage: build-other-prereqs
   extends: .build-vcpkg-export
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
@@ -22,7 +22,7 @@ shiftmedia-libgnutls-prereqs-1:
   needs: [ vcpkg-export-prereqs ]
 
 shiftmedia-libgnutls-prereqs-2:
-  stage: build-other-prereqs-2
+  stage: build-other-prereqs
   extends: .build-vcpkg-export
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
@@ -40,7 +40,7 @@ shiftmedia-libgnutls-prereqs-2:
     - vcpkg remove @x86Ports @x64Ports
     - vcpkg install @x86Ports @x64Ports
     - Set-Location -verbose $env:CI_PROJECT_DIR
-  needs: [ shiftmedia-libgnutls-prereqs-1 ]
+  needs: [ vcpkg-export-prereqs ]
 
 shiftmedia-libgnutls:
   variables:
@@ -54,4 +54,4 @@ shiftmedia-libgnutls:
     changes:
       - shiftmedia-libgnutls
     when: always
-  needs: [ shiftmedia-libgnutls-prereqs-2 ]
+  needs: [ shiftmedia-libgnutls-prereqs-2, shiftmedia-libgnutls-prereqs-2 ]

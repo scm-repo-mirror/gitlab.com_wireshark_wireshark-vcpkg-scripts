@@ -15,8 +15,7 @@ variables:
 
 stages:
   - build-export-prereqs
-  - build-other-prereqs-1
-  - build-other-prereqs-2
+  - build-other-prereqs
   - build
 
 cache:
