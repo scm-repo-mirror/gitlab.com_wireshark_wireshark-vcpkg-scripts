@@ -11,7 +11,7 @@ shiftmedia-libgnutls-prereqs:
     - git checkout -b ${PORT_NAME} $PORT_VCPKG_COMMIT
     - .\bootstrap-vcpkg.bat
     - vcpkg integrate install
-    - $ports = @('gmp')
+    - $ports = @('gmp', 'libidn2', 'libtasn1')
     - $x86Ports = @()
     - $x64Ports = @()
     - ForEach ($port in $ports) { $x86Ports += "$($port):x86-windows" }
