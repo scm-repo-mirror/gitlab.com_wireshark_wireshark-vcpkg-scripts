@@ -34,6 +34,18 @@ libgcrypt:
     - mv libgcrypt-${PKG_VERSION}-win64ws/installed/x64-windows/lib/libgpg-error.dll.a libgcrypt-${PKG_VERSION}-win64ws/installed/x64-windows/lib/libgpg-error.lib
     - strip libgcrypt-${PKG_VERSION}-win64ws/installed/x64-windows/bin/*.dll
     - 7z a -tzip ../libgcrypt-${PKG_VERSION}-win64ws.zip libgcrypt-${PKG_VERSION}-win64ws
+    # Arm64:
+    # - curl -JLO https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libgpg-error-1.47-1-any.pkg.tar.zst
+    # - curl -JLO https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libgcrypt-1.10.2-1-any.pkg.tar.zst
+    # - zstd -dcf mingw-w64-clang-aarch64-libgpg-error-1.47-1-any.pkg.tar.zst| tar -xf -
+    # - zstd -dcf mingw-w64-clang-aarch64-libgcrypt-1.10.2-1-any.pkg.tar.zst | tar -xf -
+    # - mkdir -p libgcrypt-${PKG_VERSION}-win64ws/installed/x64-windows/
+    # - mv clangarm64/{bin,include,lib,share} libgcrypt-1.10.2-1-win64armws/installed/arm64-windows/
+    # - sed -i -e 's,typedef long ssize_t;,/* typedef long ssize_t; */,' libgcrypt-1.10.2-1-win64armws/installed/arm64-windows/include/gcrypt.h
+    # - mv libgcrypt-1.10.2-1-win64armws/installed/arm64-windows/lib/libgcrypt.dll.a libgcrypt-1.10.2-1-win64armws/installed/arm64-windows/lib/libgcrypt.lib
+    # - mv libgcrypt-1.10.2-1-win64armws/installed/arm64-windows/lib/libgpg-error.dll.a libgcrypt-1.10.2-1-win64armws/installed/arm64-windows/lib/libgpg-error.lib
+    # - strip libgcrypt-1.10.2-1-win64armws/installed/arm64-windows/bin/*.dll
+
   artifacts:
     paths:
       - ${PORT_NAME}-*.zip
