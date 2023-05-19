@@ -2,7 +2,7 @@
 # Adapted from https://git.lekensteyn.nl/peter/wireshark-notes/tree/windows-libs/make-libgcrypt-libs-zip.sh
 
 libgcrypt:
-  image: alpine:latest
+  image: debian:stable
   stage: build
   variables:
     PKG_VERSION: "1.10.1-2"
@@ -15,7 +15,8 @@ libgcrypt:
       - libgcrypt
   script:
     - version=1.10.2-2
-    - apk --update add binutils curl zstd
+    - DEBIAN_FRONTEND=noninteractive apt-get update
+    - DEBIAN_FRONTEND=noninteractive apt-get --yes install binutils curl p7zip-full xz-utils
     # Use MSYS2's CLANG64 and CLANGARM64 since they support the architectures we need and they link with the UCRT
     # https://www.msys2.org/docs/environments/
     - |
