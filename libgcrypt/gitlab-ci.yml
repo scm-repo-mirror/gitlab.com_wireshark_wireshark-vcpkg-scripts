@@ -46,10 +46,10 @@ libgcrypt:
           *) continue ;;
         esac
         rm -rf "$destdir" "$destdir.zip"
-        mkdir --mode=755 "$destdir" "$destdir/bin"
+        mkdir --mode=755 "$destdir" "$destdir/bin" "$destdir/lib"
         cp -va "$prefix/include" "$destdir/"
-        cp -va "$prefix/lib/libgcrypt.dll.a" "$destdir/bin/libgcrypt-20.lib"
-        cp -va "$prefix/lib/libgpg-error.dll.a" "$destdir/bin/libgpg-error-0.lib"
+        cp -va "$prefix/lib/libgcrypt.dll.a" "$destdir/lib/libgcrypt-20.lib"
+        cp -va "$prefix/lib/libgpg-error.dll.a" "$destdir/lib/libgpg-error-0.lib"
         cp -va "$prefix/bin/"*.dll "$destdir/bin/"
         # Not needed?
         # https://github.com/msys2/MINGW-packages/blob/master/mingw-w64-libgcrypt/PKGBUILD
