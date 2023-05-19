@@ -64,6 +64,7 @@ libgcrypt:
         } | sed 's/$/\r/' > "$destdir/README.Wireshark"
         # Create zip, but without extra info such as timestamp and uid/gid (-X)
         zip -Xr "$destdir.zip" "$destdir"
+      done
     - ls -l libgcrypt-*-ws.zip
     - sha256sum libgcrypt-*-ws.zip
   artifacts:
