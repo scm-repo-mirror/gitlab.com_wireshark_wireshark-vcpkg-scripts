@@ -16,7 +16,7 @@ libgcrypt:
   script:
     - version=1.10.2-2
     - DEBIAN_FRONTEND=noninteractive apt-get update
-    - DEBIAN_FRONTEND=noninteractive apt-get --yes install binutils curl p7zip-full xz-utils
+    - DEBIAN_FRONTEND=noninteractive apt-get --yes install binutils curl p7zip-full zstd
     # Use MSYS2's CLANG64 and CLANGARM64 since they support the architectures we need and they link with the UCRT
     # https://www.msys2.org/docs/environments/
     - |
