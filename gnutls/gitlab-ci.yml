@@ -24,7 +24,6 @@ gnutls:
     - |
       arm64_urls=(
         https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-gmp-6.2.1-5-any.pkg.tar.zst
-        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libidn2-2.3.4-1-any.pkg.tar.zst
         https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libtasn1-4.19.0-1-any.pkg.tar.zst
         https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libwinpthread-git-10.0.0.r258.g530c58e17-1-any.pkg.tar.zst
         https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-nettle-3.8.1-1-any.pkg.tar.zst
@@ -33,7 +32,6 @@ gnutls:
 
       x64_urls=(
         https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-gmp-6.2.1-5-any.pkg.tar.zst
-        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libidn2-2.3.4-1-any.pkg.tar.zst
         https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libtasn1-4.19.0-1-any.pkg.tar.zst
         https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libwinpthread-git-10.0.0.r258.g530c58e17-1-any.pkg.tar.zst
         https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-nettle-3.8.1-1-any.pkg.tar.zst
@@ -43,13 +41,11 @@ gnutls:
     - |
       sha256sum --check <<SHA256
       b51b55c93c1aa74d136fde70a8f0886a68208bdc003134389c038de7294c2308  mingw-w64-clang-aarch64-gmp-6.2.1-5-any.pkg.tar.zst
-      24474e6804202bbf0c5a3246cac391860c37a4a65bc51b38dc46fd08f82d7b7a  mingw-w64-clang-aarch64-libidn2-2.3.4-1-any.pkg.tar.zst
       51901ab7a127b9de0a251ce083abffabd4cf01e93e3683e6e8eb75b3cf8a0d96  mingw-w64-clang-aarch64-libtasn1-4.19.0-1-any.pkg.tar.zst
       1b8487fa064f74ec26ba218c5528803b8de30092964c39a50552341f313eb1b6  mingw-w64-clang-aarch64-libwinpthread-git-10.0.0.r258.g530c58e17-1-any.pkg.tar.zst
       0c719dbf38ba4c0104402adb8b873dd483048150f6cbf2ae75293a30894f4f75  mingw-w64-clang-aarch64-nettle-3.8.1-1-any.pkg.tar.zst
       f29c51f75d0de9cf075d80d08ff42591d15216b6399267b41e732985b62dd209  mingw-w64-clang-aarch64-p11-kit-0.24.1-5-any.pkg.tar.zst
       50ec391c27ab140447da8eca0fddb401bd8a54441bed0be94dde9ae61bff6afb  mingw-w64-clang-x86_64-gmp-6.2.1-5-any.pkg.tar.zst
-      e8222cc7fa5de4fb055d6b2327d0e8377dfd3ad3ed9776ba4e23e6463355bb80  mingw-w64-clang-x86_64-libidn2-2.3.4-1-any.pkg.tar.zst
       92c13837bfdcbc3a8929ca966ca4f2175727428980a5f904544670de654da5a6  mingw-w64-clang-x86_64-libtasn1-4.19.0-1-any.pkg.tar.zst
       db6ba14cd2f6ea8c7a142ba40d0c2ce5d8de8ef6eb85b5921ea8414b65809537  mingw-w64-clang-x86_64-libwinpthread-git-10.0.0.r258.g530c58e17-1-any.pkg.tar.zst
       060fa8c50c528bf6db0db201f7e20c093ee116be1afcfd3220921794aedf5416  mingw-w64-clang-x86_64-nettle-3.8.1-1-any.pkg.tar.zst
@@ -93,6 +89,7 @@ gnutls:
           CXX=${tool_prefix}clang++ \
           LDFLAGS="-L$msys2_dir/lib" \
           --with-included-unistring \
+          --without-idn \
           --enable-shared --disable-static \
           --disable-cxx \
           --disable-doc \
@@ -105,10 +102,16 @@ gnutls:
         make -j $(( $(getconf _NPROCESSORS_ONLN) + 1 ))
         make install
         cd ..
-        ls "$destdir"
-        ls "$destdir/lib"
         mv "$destdir/lib/libgnutls.dll.a" "$destdir/lib/libgnutls-30.lib"
         cp "$msys2_dir"/bin/*.dll "$destdir/bin"
+        {
+          echo "Downloaded from https://gnutls.org/download.html and built with dependencies from MSYS2:"
+          printf "%s\n" "${urls[@]}"
+          printf "\nOther comments:\n"
+          echo "- gnutls was compiled with the --with-included-unistring, --without-idn, and --enable-openssl-compatibility flags"
+          echo "- lib/*.dll.a files were moved to bin/*.lib (including a version number based on the lib/*.dll file)"
+        } | sed 's/$/\r/' > "$destdir/README.Wireshark"
+        # Create zip, but without extra info such as timestamp and uid/gid (-X)
         zip -Xr "$destdir.zip" "$destdir"
       done
       set +x
