@@ -55,6 +55,8 @@ gnutls:
       060fa8c50c528bf6db0db201f7e20c093ee116be1afcfd3220921794aedf5416  mingw-w64-clang-x86_64-nettle-3.8.1-1-any.pkg.tar.zst
       34452496a73957dd0612363b0bda7b709748e58ab7d33151dd5cf42b21e99664  mingw-w64-clang-x86_64-p11-kit-0.24.1-5-any.pkg.tar.zst
       SHA256
+    - for zst in mingw-w64-clang-*.tar.zst ; do zstdcat $zst | tar -xf - ; done
+    - mv clang64 clangarm64 /
     - export WANT_AUTOMAKE="latest autoreconf -fiv -I m4"
     - |
       set -x
