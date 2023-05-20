@@ -1,10 +1,13 @@
-# Repackage libgcrypt from https://packages.debian.org/bookworm/libgcrypt-mingw-w64-dev
+# Build our own gnutls library. gnutls.org supplies x64 binaries but not Arm64.
+# MSYS2 links with a lot of extra stuff.
 
 libgcrypt:
-  image: debian:stable
+  # It would be nice to be able to use a more official image, but Martin Storsjö's
+  # repository is listed at https://www.mingw-w64.org/downloads/
+  image: mstorsjo/llvm-mingw
   stage: build
   variables:
-    PKG_VERSION: "3.7.7"
+    PKG_VERSION: "3.7.9"
     WS_REVISION: "1"
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
@@ -15,24 +18,96 @@ libgcrypt:
     when: always
   script:
     - DEBIAN_FRONTEND=noninteractive apt-get update
-    - DEBIAN_FRONTEND=noninteractive apt-get --yes install binutils curl p7zip-full
-    - mkdir build
-    - cd build
-    - curl -JLO https://www.gnupg.org/ftp/gcrypt/gnutls/v3.7/gnutls-${PKG_VERSION}-w64.zip
-    - 7z x gnutls-${PKG_VERSION}-w64.zip
-    # Try to match vcpkg's layout.
-    - mkdir -p gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws/installed/x64-windows
-    - cp ../gnutls/README.Wireshark gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws/
-    - mkdir -p gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws/installed/x64-windows/include
-    - mv win64-build/lib/includes gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws/installed/x64-windows/include/gnutls
-    - mv win64-build/lib/{bin,lib} gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws/installed/x64-windows/
-    - mv gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws/installed/x64-windows/lib/libgnutls.dll.a gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws/installed/x64-windows/lib/libgnutls.lib
-    - mv gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws/installed/x64-windows/lib/libgnutlsxx.dll.a gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws/installed/x64-windows/lib/libgnutlsxx.lib
-    - strip gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws/installed/x64-windows/bin/*.dll
-    - 7z a -tzip ../gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws.zip gnutls-${PKG_VERSION}-${WS_REVISION}-win64ws
-  # gnutls 3.7.7 links with "libbrotlidec", "libbrotlienc", and "libzstd". The Windows package doesn't include
-  # these, and we use vcpkg's lib-prefix-less "brotlidec" and "zstd".
-  # artifacts:
-  #   paths:
-  #     - ${PORT_NAME}-*.zip
+    - DEBIAN_FRONTEND=noninteractive apt-get --yes install zstd
+    - curl -JLO https://www.gnupg.org/ftp/gcrypt/gnutls/v3.7/gnutls-${PKG_VERSION}.tar.xz
+    - |
+      arm64_urls=(
+        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-gmp-6.2.1-5-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libidn2-2.3.4-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libtasn1-4.19.0-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libwinpthread-git-10.0.0.r258.g530c58e17-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-nettle-3.8.1-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-p11-kit-0.24.1-5-any.pkg.tar.zst
+      )
+
+      x64_urls=(
+        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-gmp-6.2.1-5-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libidn2-2.3.4-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libtasn1-4.19.0-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libwinpthread-git-10.0.0.r258.g530c58e17-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-nettle-3.8.1-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-p11-kit-0.24.1-5-any.pkg.tar.zst
+      )
+    - for url in "${arm64_urls[@]}" "${x64_urls[@]}" ; do curl -JLO $url ; done
+    - |
+      sha256sum --check <<SHA256
+      b51b55c93c1aa74d136fde70a8f0886a68208bdc003134389c038de7294c2308  mingw-w64-clang-aarch64-gmp-6.2.1-5-any.pkg.tar.zst
+      24474e6804202bbf0c5a3246cac391860c37a4a65bc51b38dc46fd08f82d7b7a  mingw-w64-clang-aarch64-libidn2-2.3.4-1-any.pkg.tar.zst
+      51901ab7a127b9de0a251ce083abffabd4cf01e93e3683e6e8eb75b3cf8a0d96  mingw-w64-clang-aarch64-libtasn1-4.19.0-1-any.pkg.tar.zst
+      1b8487fa064f74ec26ba218c5528803b8de30092964c39a50552341f313eb1b6  mingw-w64-clang-aarch64-libwinpthread-git-10.0.0.r258.g530c58e17-1-any.pkg.tar.zst
+      0c719dbf38ba4c0104402adb8b873dd483048150f6cbf2ae75293a30894f4f75  mingw-w64-clang-aarch64-nettle-3.8.1-1-any.pkg.tar.zst
+      f29c51f75d0de9cf075d80d08ff42591d15216b6399267b41e732985b62dd209  mingw-w64-clang-aarch64-p11-kit-0.24.1-5-any.pkg.tar.zst
+      50ec391c27ab140447da8eca0fddb401bd8a54441bed0be94dde9ae61bff6afb  mingw-w64-clang-x86_64-gmp-6.2.1-5-any.pkg.tar.zst
+      e8222cc7fa5de4fb055d6b2327d0e8377dfd3ad3ed9776ba4e23e6463355bb80  mingw-w64-clang-x86_64-libidn2-2.3.4-1-any.pkg.tar.zst
+      92c13837bfdcbc3a8929ca966ca4f2175727428980a5f904544670de654da5a6  mingw-w64-clang-x86_64-libtasn1-4.19.0-1-any.pkg.tar.zst
+      db6ba14cd2f6ea8c7a142ba40d0c2ce5d8de8ef6eb85b5921ea8414b65809537  mingw-w64-clang-x86_64-libwinpthread-git-10.0.0.r258.g530c58e17-1-any.pkg.tar.zst
+      060fa8c50c528bf6db0db201f7e20c093ee116be1afcfd3220921794aedf5416  mingw-w64-clang-x86_64-nettle-3.8.1-1-any.pkg.tar.zst
+      34452496a73957dd0612363b0bda7b709748e58ab7d33151dd5cf42b21e99664  mingw-w64-clang-x86_64-p11-kit-0.24.1-5-any.pkg.tar.zst
+      SHA256
+    - export WANT_AUTOMAKE="latest autoreconf -fiv -I m4"
+    - |
+      set -x
+      for arch in arm64 x64 ; do
+        extra_config=()
+        case $arch in
+          arm64)
+            host_triplet=aarch64-w64-mingw32
+            msys2_dir=/clangarm64
+            urls=$arm64_urls
+            extra_config+=(--disable-hardware-acceleration)
+            export PKG_CONFIG_PATH=/clangarm64/lib/pkgconfig
+            ;;
+          x64)
+            host_triplet=x86_64-w64-mingw32
+            msys2_dir=/clang64
+            urls=$x64_urls
+            export PKG_CONFIG_PATH=/clang64/lib/pkgconfig
+            ;;
+        esac
+        tool_prefix=/opt/llvm-mingw/bin/${host_triplet}-
+        tool_dir=/opt/llvm-mingw/${host_triplet}
+        destdir=gnutls-${PKG_VERSION}-${WS_REVISION}-${arch}-mingw-dynamic-ws
+        rm -rf "$destdir"*
+        mkdir "$destdir"
+        rm -rf gnutls-$PKG_VERSION
+        tar -xf gnutls-$PKG_VERSION.tar.xz
+        cd gnutls-$PKG_VERSION
+        ./configure \
+          CC=${tool_prefix}clang \
+          CFLAGS="-I$msys2_dir/include -D_POSIX_C_SOURCE -Wno-int-conversion" \
+          CXXFLAGS="-D_POSIX_C_SOURCE -Wno-int-conversion" \
+          CXX=${tool_prefix}clang++ \
+          LDFLAGS="-L$msys2_dir/lib" \
+          --with-included-unistring \
+          --enable-shared --disable-static \
+          --disable-cxx \
+          --disable-doc \
+          --enable-openssl-compatibility \
+          --disable-libdane \
+          --disable-tests \
+          "${extra_config[@]}" \
+          --host=$host_triplet \
+          --prefix=/build/$destdir
+        make -j $(( $(getconf _NPROCESSORS_ONLN) + 1 ))
+        make install
+        cd ..
+        mv "$destdir/lib/libgnutls.dll.a" "$destdir/lib/libgnutls-30.lib"
+        cp "$msys2_dir"/bin/*.dll "$destdir/bin"
+        zip -Xr "$destdir.zip" "$destdir"
+      done
+      set +x
+    - sha256sum gnutls*.zip
+  artifacts:
+    paths:
+      - ${PORT_NAME}-*.zip
   needs: []
