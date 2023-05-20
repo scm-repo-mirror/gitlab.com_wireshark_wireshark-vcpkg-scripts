@@ -58,6 +58,7 @@ gnutls:
     - for zst in mingw-w64-clang-*.tar.zst ; do zstdcat $zst | tar -xf - ; done
     - mv clang64 clangarm64 /
     - export WANT_AUTOMAKE="latest autoreconf -fiv -I m4"
+    - build_prefix=$( pwd )
     - |
       set -x
       for arch in arm64 x64 ; do
@@ -100,10 +101,12 @@ gnutls:
           --disable-tests \
           "${extra_config[@]}" \
           --host=$host_triplet \
-          --prefix=/build/$destdir
+          --prefix=$build_prefix/$destdir
         make -j $(( $(getconf _NPROCESSORS_ONLN) + 1 ))
         make install
         cd ..
+        ls "$destdir"
+        ls "$destdir/lib"
         mv "$destdir/lib/libgnutls.dll.a" "$destdir/lib/libgnutls-30.lib"
         cp "$msys2_dir"/bin/*.dll "$destdir/bin"
         zip -Xr "$destdir.zip" "$destdir"

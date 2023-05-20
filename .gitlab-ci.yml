@@ -85,7 +85,7 @@ include:
   - local: 'nghttp3/gitlab-ci.yml'
   - local: 'opus/gitlab-ci.yml'
   - local: 'pcre2/gitlab-ci.yml'
-  - local: 'shiftmedia-libgnutls/gitlab-ci.yml'
+  #- local: 'shiftmedia-libgnutls/gitlab-ci.yml'
   - local: 'snappy/gitlab-ci.yml'
   - local: 'speexdsp/gitlab-ci.yml'
   - local: 'zstd/gitlab-ci.yml'
