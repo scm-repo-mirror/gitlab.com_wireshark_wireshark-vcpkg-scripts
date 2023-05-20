@@ -1,7 +1,7 @@
 # Build our own gnutls library. gnutls.org supplies x64 binaries but not Arm64.
 # MSYS2 links with a lot of extra stuff.
 
-libgcrypt:
+gnutls:
   # It would be nice to be able to use a more official image, but Martin Storsjö's
   # repository is listed at https://www.mingw-w64.org/downloads/
   image: mstorsjo/llvm-mingw
@@ -12,9 +12,10 @@ libgcrypt:
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
     when: manual
+    allow_failure: true
   - if: '$CI_PIPELINE_SOURCE == "push"'
     changes:
-      - libgcrypt
+      - gnutls
     when: always
   script:
     - DEBIAN_FRONTEND=noninteractive apt-get update
