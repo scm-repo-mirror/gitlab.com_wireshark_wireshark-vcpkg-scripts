@@ -1,18 +1,115 @@
-# Build libssh from https://github.com/microsoft/vcpkg/tree/master/ports/libssh
+# Build our own gnutls library. Vcpkg links with OpenSSL and MSYS2 doesn't ship a binary.
 
 libssh:
+  # It would be nice to be able to use a more official image, but Martin Storsjö's
+  # repository is listed at https://www.mingw-w64.org/downloads/
+  image: mstorsjo/llvm-mingw
+  stage: build
   variables:
-    PORT_VCPKG_COMMIT: "ee0584f05"
-    PKG_VERSION: "0.9.6-1"
-  extends: .build-vcpkg-single
+    PKG_VERSION: "0.10.5"
+    WS_REVISION: "1"
   rules:
-  # Currently disabled since it builds with mbedtls by default.
-  # https://github.com/microsoft/vcpkg/blob/master/ports/libssh/CONTROL
-  - when: never
-  # - if: '$CI_PIPELINE_SOURCE == "push"'
-  #   when: manual
-  # - if: '$CI_PIPELINE_SOURCE == "push"'
-  #   changes:
-  #     - libssh
-  #   when: always
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+    allow_failure: true
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    changes:
+      - libssh
+    when: always
+  script:
+    - DEBIAN_FRONTEND=noninteractive apt-get update
+    - DEBIAN_FRONTEND=noninteractive apt-get --yes install zstd
+    - curl -JLO https://www.libssh.org/files/0.10/libssh-0.10.5.tar.xz
+    - |
+      arm64_urls=(
+        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libgcrypt-1.10.2-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libgpg-error-1.47-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-zlib-1.2.13-3-any.pkg.tar.zst
+      )
+
+      x64_urls=(
+        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libgcrypt-1.10.2-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libgpg-error-1.47-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-zlib-1.2.13-3-any.pkg.tar.zst
+      )
+    - for url in "${arm64_urls[@]}" "${x64_urls[@]}" ; do curl -JLO $url ; done
+    - |
+      sha256sum --check <<SHA256
+      2a97f11a572dc79a4f3fb453fe76edacaaf6bcb36551792d4c16448341244b76  mingw-w64-clang-aarch64-libgcrypt-1.10.2-1-any.pkg.tar.zst
+      985510e047826c6b2f6ffe22b18ced9413e105c2e8d15eafeb77197b2b1c68ba  mingw-w64-clang-aarch64-libgpg-error-1.47-1-any.pkg.tar.zst
+      ce7b14876a9539f2b59ef6289f000ded229e7f0c5e92fc5f906d4de3d29c85e3  mingw-w64-clang-aarch64-zlib-1.2.13-3-any.pkg.tar.zst
+      1b16e38bb3e5aef8a9f3018f2e92db52f5aa6ef4775441926a6fb2661549bf27  mingw-w64-clang-x86_64-libgcrypt-1.10.2-1-any.pkg.tar.zst
+      fc834534dc540f2fe28f97d9fe0b8bbfce19db9f82dd08e206ae60bd3d893b6f  mingw-w64-clang-x86_64-libgpg-error-1.47-1-any.pkg.tar.zst
+      3f1c3f605f75230b4f42acc375050536f837a066f7dd97db2212932386145afe  mingw-w64-clang-x86_64-zlib-1.2.13-3-any.pkg.tar.zst
+      SHA256
+    - for zst in mingw-w64-clang-*.tar.zst ; do zstdcat $zst | tar -xf - ; done
+    - mv clang64 clangarm64 /
+    - build_prefix=$( pwd )
+    - |
+      set -x
+      for arch in arm64 x64 ; do
+        case $arch in
+          arm64)
+            host_triplet=aarch64-w64-mingw32
+            msys2_dir=/clangarm64
+            urls=$arm64_urls
+            export PKG_CONFIG_PATH=/clangarm64/lib/pkgconfig
+            ;;
+          x64)
+            host_triplet=x86_64-w64-mingw32
+            msys2_dir=/clang64
+            urls=$x64_urls
+            export PKG_CONFIG_PATH=/clang64/lib/pkgconfig
+            ;;
+        esac
+        tool_prefix=/opt/llvm-mingw/bin/${host_triplet}-
+        tool_dir=/opt/llvm-mingw/${host_triplet}
+        destdir=libssh-${PKG_VERSION}-${WS_REVISION}-${arch}-mingw-dynamic-ws
+        rm -rf "$destdir"*
+        mkdir "$destdir"
+
+        rm -rf libssh-$PKG_VERSION
+        tar -xf libssh-$PKG_VERSION.tar.xz
+        cd libssh-$PKG_VERSION
+        # Fix
+        # /build/libssh-0.10.5/src/libgcrypt.c:903:20: error: incompatible function pointer types initializing 'void (*)(struct ssh_cipher_struct *, void *, void *, size_t)' (aka 'void (*)(struct ssh_cipher_struct *, void *, void *, unsigned long long)') with an expression of type 'void (struct ssh_cipher_struct *, void *, void *, unsigned long)' [-Wincompatible-function-pointer-types]
+        sed -i -e 's/out, unsigned long len/out, size_t len/g' src/libgcrypt.c
+        mkdir build
+        cd build
+        export CC=${tool_prefix}clang
+        export CFLAGS="-I$msys2_dir/include"
+        export LDFLAGS="-L$msys2_dir/lib"
+        cmake \
+          -DWITH_EXAMPLES=OFF \
+          -DUNIT_TESTING=OFF \
+          -DCLIENT_TESTING=OFF \
+          -DSERVER_TESTING=OFF \
+          -DWITH_GCRYPT=ON \
+          -DWITH_NACL=OFF \
+          -DWITH_GSSAPI=OFF \
+          -DWITH_SYMBOL_VERSIONING=OFF \
+          -DCMAKE_TOOLCHAIN_FILE=../../libssh/${host_triplet}-tc.cmake \
+          -DCMAKE_PREFIX_PATH=$msys2_dir \
+          -DCMAKE_INSTALL_PREFIX="$build_prefix/$destdir" \
+          ..
+        make -j $(( $(getconf _NPROCESSORS_ONLN) + 1 ))
+        make install
+        cd ../..
+        mv "$destdir/lib/libssh.dll.a" "$destdir/lib/libssh.lib"
+        # cp "$msys2_dir"/bin/*.dll "$destdir/bin"
+        {
+          echo "Downloaded from https://www.libssh.org/ and built with dependencies from MSYS2:"
+          printf "%s\n" "${urls[@]}"
+          printf "\nOther comments:\n"
+          echo "- libssh was compiled with the WITH_GCRYPT=ON and WITH_SYMBOL_VERSIONING=OFF flags"
+          echo "- lib/*.dll.a files were moved to bin/*.lib (including a version number based on the lib/*.dll file)"
+        } | sed 's/$/\r/' > "$destdir/README.Wireshark"
+        # Create zip, but without extra info such as timestamp and uid/gid (-X)
+        zip -Xr "$destdir.zip" "$destdir"
+      done
+      set +x
+    - sha256sum libssh*.zip
+  artifacts:
+    paths:
+      - ${PORT_NAME}-*.zip
   needs: []
