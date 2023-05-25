@@ -1,0 +1,73 @@
+# Build our own gnutls library. Vcpkg links with OpenSSL and MSYS2 doesn't ship a binary.
+
+libsmi:
+  # It would be nice to be able to use a more official image, but Martin Storsjö's
+  # repository is listed at https://www.mingw-w64.org/downloads/
+  image: mstorsjo/llvm-mingw
+  stage: build
+  variables:
+    PKG_VERSION: "2021-01-15"
+    WS_REVISION: "1"
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+    allow_failure: true
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    changes:
+      - libsmi
+    when: always
+  script:
+    - DEBIAN_FRONTEND=noninteractive apt-get update
+    - DEBIAN_FRONTEND=noninteractive apt-get --yes install bison flex libtool libtool-bin
+    - build_prefix=$( pwd )
+    - |
+      set -x
+      for arch in arm64 x64 ; do
+        case $arch in
+          arm64)
+            host_triplet=aarch64-w64-mingw32
+            ;;
+          x64)
+            host_triplet=x86_64-w64-mingw32
+            ;;
+        esac
+        tool_prefix=/opt/llvm-mingw/bin/${host_triplet}-
+        tool_dir=/opt/llvm-mingw/${host_triplet}
+        destdir=libsmi-${PKG_VERSION}-${WS_REVISION}-${arch}-windows-ws
+        rm -rf "$destdir"*
+        mkdir "$destdir"
+        rm -rf libsmi libsmi-$PKG_VERSION
+        git clone https://gitlab.ibr.cs.tu-bs.de/nm/libsmi.git
+        mv libsmi libsmi-$PKG_VERSION
+        cd libsmi-$PKG_VERSION
+        git checkout "master@{$PKG_VERSION}"
+
+        ./autogen.sh \
+          CC=${tool_prefix}gcc \
+          CFLAGS="-std=gnu89 -Wno-int-conversion" \
+          --enable-shared \
+          --disable-static \
+          --host=$host_triplet \
+          --prefix=$build_prefix/$destdir
+        # https://stackoverflow.com/a/69219756/82195
+        sed -i -e 's/allow_undefined_flag=".*/allow_undefined_flag="yes"/' libtool
+        make
+        make install
+        cd ..
+        mv "$destdir/lib/libsmi.dll.a" "$destdir/lib/libsmi-2.lib"
+        mkdir "$destdir/share/mibs/site"
+        {
+          echo "Downloaded from https://gitlab.ibr.cs.tu-bs.de/nm/libsmi.git and built with MSYS2."
+          printf "%s\n" "${urls[@]}"
+          printf "\nOther comments:\n"
+          echo "- lib/*.dll.a files were moved to bin/*.lib (including a version number based on the lib/*.dll file)"
+        } | sed 's/$/\r/' > "$destdir/README.Wireshark"
+        # Create zip, but without extra info such as timestamp and uid/gid (-X)
+        zip -Xr "$destdir.zip" "$destdir"
+      done
+      set +x
+    - sha256sum ${PORT_NAME}-*.zip
+  artifacts:
+    paths:
+      - ${PORT_NAME}-*.zip
+  needs: []

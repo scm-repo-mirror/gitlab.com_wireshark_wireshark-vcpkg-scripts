@@ -79,6 +79,7 @@ include:
   - local: 'libilbc/gitlab-ci.yml'
   # - local: 'libmaxminddb/gitlab-ci.yml'
   - local: 'libpcap/gitlab-ci.yml'
+  - local: 'libsmi/gitlab-ci.yml'
   - local: 'libssh/gitlab-ci.yml'
   - local: 'lz4/gitlab-ci.yml'
   - local: 'nghttp2/gitlab-ci.yml'
