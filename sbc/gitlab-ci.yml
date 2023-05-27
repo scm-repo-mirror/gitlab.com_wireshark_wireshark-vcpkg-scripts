@@ -40,6 +40,10 @@ sbc:
         rm -rf "$destdir"*
         mkdir "$destdir"
 
+        rm -rf sbc sbc-$PKG_VERSION
+        tar -xf sbc-$PKG_VERSION.tar.xz
+        cd sbc-$PKG_VERSION
+
         sed -i '/^#include <limits.h>$/a #include <stdint.h>' sbc/sbc.c
         sed -i -e 's/-Wl,--version-script=$(top_srcdir)//' Makefile.*
         ./configure \
