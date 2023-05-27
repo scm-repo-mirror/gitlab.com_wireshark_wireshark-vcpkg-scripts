@@ -27,7 +27,6 @@ spandsp:
       cc053ac67e8ac4bb992f258fd94f275a7872df959f6a87763965feabfdcc9465  spandsp-${PKG_VERSION}.tar.gz
       SHA256
     - |
-      set -x
       cat > remove-sources.grep <<FIN
         fax.c
         fax_modems.c
@@ -44,7 +43,8 @@ spandsp:
         t38_non_ecm_buffer
         t38_terminal.c
       FIN
-
+    - |
+      set -x
       for arch in arm64 x64 ; do
         case $arch in
           arm64)
@@ -73,13 +73,13 @@ spandsp:
           grep --invert --file=../remove-sources.grep $mf > $mf.tmp
           mv $mf.tmp $mf
         done
-        sed -i -e '/^#define _SPANDSP_H_$/ a\
-      #define __inline__ inline' src/spandsp.h.in
+      #   sed -i -e '/^#define _SPANDSP_H_$/ a\
+      # #define __inline__ inline' src/spandsp.h.in
         sed -i -e '/^#include <tiffio.h>$/d' src/spandsp.h.in
         sed -i -e 's/^#if defined(SPANDSP_EXPOSE_INTERNAL_STRUCTURES)$/#if 0/' src/spandsp.h.in
-        sed -i -e '/#elif defined(_M_X64)/ i#elif defined(_M_ARM64)\
-      #define lfastrint lrint\
-      #define lfastrintf lrintf' src/spandsp/fast_convert.h
+      #   sed -i -e '/#elif defined(_M_X64)/ i#elif defined(_M_ARM64)\
+      # #define lfastrint lrint\
+      # #define lfastrintf lrintf' src/spandsp/fast_convert.h
         sed -i -re 's/(#warning.*)/\/* \1 *\//g' src/spandsp/fast_convert.h
         sed -i -e 's/#if defined(_M_IX86)  ||  defined(_M_X64)/#if defined(_M_IX86)  ||  defined(_M_X64) || defined(_M_ARM64)/' src/spandsp/telephony.h
         sed -i -e 's/__inline__/inline/g' $( grep -rl __inline__ src | grep "\.h$" )
