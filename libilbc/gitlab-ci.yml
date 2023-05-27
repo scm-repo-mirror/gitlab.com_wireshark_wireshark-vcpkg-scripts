@@ -47,7 +47,7 @@ libilbc:
           CC=/opt/llvm-mingw/bin/${host_triplet}-clang \
           --enable-shared --disable-static \
           --host=$host_triplet \
-          --prefix=/build/$destdir
+          --prefix=$build_prefix/$destdir
         make
         make install
         cd ..

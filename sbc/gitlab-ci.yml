@@ -23,7 +23,7 @@ sbc:
     - curl -JLO https://www.kernel.org/pub/linux/bluetooth/sbc-${PKG_VERSION}.tar.xz
     - |
       sha256sum --check <<SHA256
-      8f12368e1dbbf55e14536520473cfb338c84b392939cc9b64298360fd4a07992  sbc-${PKG_VERSION}.tar.bz2
+      8f12368e1dbbf55e14536520473cfb338c84b392939cc9b64298360fd4a07992  sbc-${PKG_VERSION}.tar.xz
       SHA256
     - |
       set -x
@@ -49,7 +49,7 @@ sbc:
           --disable-tools \
           --disable-tester \
           --host=$host_triplet \
-          --prefix=/build/$destdir
+          --prefix=$build_prefix/$destdir
         make
         make install
         cd ..

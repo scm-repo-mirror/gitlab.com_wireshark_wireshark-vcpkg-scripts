@@ -19,7 +19,7 @@ spandsp:
   script:
     - build_prefix=$( pwd )
     - DEBIAN_FRONTEND=noninteractive apt-get update
-    - DEBIAN_FRONTEND=noninteractive apt-get --yes install install libtool libtool-bin libltdl-dev
+    - DEBIAN_FRONTEND=noninteractive apt-get --yes install libtool libtool-bin libltdl-dev
     # soft-switch.org has an invalid certificate. Follow Homebrew's lead:
     - curl -JLO --insecure https://www.soft-switch.org/downloads/spandsp/spandsp-${PKG_VERSION}.tar.gz
     - |
