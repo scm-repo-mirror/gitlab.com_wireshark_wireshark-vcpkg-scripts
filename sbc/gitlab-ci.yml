@@ -57,7 +57,7 @@ sbc:
         make
         make install
         cd ..
-        mv "$destdir/lib/libsbc.dll.a" "$destdir/lib/sbc-1.lib"
+        mv "$destdir/lib/libsbc.dll.a" "$destdir/lib/libsbc-1.lib"
         {
           echo "Downloaded from https://www.kernel.org/pub/linux/bluetooth/ and built using MinGW-w64"
           printf "\nOther comments:\n"
