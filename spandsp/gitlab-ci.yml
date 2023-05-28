@@ -75,12 +75,10 @@ spandsp:
         done
         sed -i -e '/^#define _SPANDSP_H_$/ a\
       #define __inline__ inline' src/spandsp.h.in
-        sed -i -e '/^#include <tiffio.h>$/d' src/spandsp.h.in
         sed -i -e 's/^#if defined(SPANDSP_EXPOSE_INTERNAL_STRUCTURES)$/#if 0/' src/spandsp.h.in
         sed -i -e '/#elif defined(_M_X64)/ i#elif defined(_M_ARM64)\
       #define lfastrint lrint\
       #define lfastrintf lrintf' src/spandsp/fast_convert.h
-        sed -i -re 's/(#warning.*)/\/* \1 *\//g' src/spandsp/fast_convert.h
         sed -i -e 's/#if defined(_M_IX86)  ||  defined(_M_X64)/#if defined(_M_IX86)  ||  defined(_M_X64) || defined(_M_ARM64)/' src/spandsp/telephony.h
         sed -i -e 's/__inline__/inline/g' $( grep -rl __inline__ src | grep "\.h$" )
 
@@ -99,6 +97,7 @@ spandsp:
         make
         make install
         cd ..
+        sed -i -e '/^#include <spandsp/fast_convert.h>$/d' "$destdir/spandsp.h"
         mv "$destdir/lib/libspandsp.dll.a" "$destdir/lib/libspandsp-2.lib"
         {
           echo "Downloaded from https://www.soft-switch.org/downloads/spandsp/ and built using MinGW-w64"
