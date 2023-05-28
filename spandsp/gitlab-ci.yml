@@ -97,7 +97,7 @@ spandsp:
         make
         make install
         cd ..
-        sed -i -e '/^#include <spandsp/fast_convert.h>$/d' "$destdir/include/spandsp.h"
+        sed -i -e '/^#include <spandsp.fast_convert.h>$/d' "$destdir/include/spandsp.h"
         mv "$destdir/lib/libspandsp.dll.a" "$destdir/lib/libspandsp-2.lib"
         {
           echo "Downloaded from https://www.soft-switch.org/downloads/spandsp/ and built using MinGW-w64"
