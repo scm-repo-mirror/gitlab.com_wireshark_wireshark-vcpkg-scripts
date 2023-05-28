@@ -7,7 +7,7 @@ libilbc:
   stage: build
   variables:
     PKG_VERSION: "2.0.2"
-    WS_REVISION: "1"
+    WS_REVISION: "4"
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
     when: manual
