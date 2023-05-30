@@ -7,7 +7,7 @@ spandsp:
   stage: build
   variables:
     PKG_VERSION: "0.0.6"
-    WS_REVISION: "4"
+    WS_REVISION: "5"
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
     when: manual
@@ -97,8 +97,8 @@ spandsp:
         make install
         cd ..
         sed -i -e '/^#define _SPANDSP_H_$/ a\
-      #define lfastrint lrint
-      #define lfastrintf lrintf
+      #define lfastrint lrint\
+      #define lfastrintf lrintf\
       ' "$destdir/include/spandsp.h"
         sed -i -e '/^#include <spandsp.fast_convert.h>$/d' "$destdir/include/spandsp.h"
         mv "$destdir/lib/libspandsp.dll.a" "$destdir/lib/libspandsp-2.lib"
