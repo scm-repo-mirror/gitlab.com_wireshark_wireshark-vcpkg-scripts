@@ -2,8 +2,8 @@
 
 nghttp3:
   variables:
-    PORT_VCPKG_COMMIT: "4dacd997a589a9ed67a5d74ed580056ad0341775"
-    PKG_VERSION: "0.7.0-1"
+    PORT_VCPKG_COMMIT: "2023.08.09"
+    PKG_VERSION: "0.14.0-1"
   extends: .build-vcpkg-single
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
