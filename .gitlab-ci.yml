@@ -36,7 +36,7 @@ cache:
     # - Get-ChildItem -path "C:\Program Files","C:\Program Files (x86)","$env:ALLUSERSPROFILE\Chocolatey\bin"
     - choco install -y cmake git
     # This includes Arm64 build tools and libraries.
-    - choco install -y choco install visualstudio2019buildtools --params "--add Microsoft.VisualStudio.Component.VC.Tools.ARM64 --add Microsoft.VisualStudio.Component.VC.v141.ARM64"
+    - choco install -y --force visualstudio2019buildtools --params "--add Microsoft.VisualStudio.Component.VC.Tools.ARM64 --add Microsoft.VisualStudio.Component.VC.v141.ARM64"
     # - Get-ChildItem -path "C:\Program Files","C:\Program Files (x86)","$env:ALLUSERSPROFILE\Chocolatey\bin"
     - $env:Path += ";$env:ALLUSERSPROFILE\Chocolatey\bin;C:\Program Files\CMake\bin;C:Program Files (x86)\NuGet;C:\Program Files\7-Zip"
     - Set-Location "C:\Vcpkg"
