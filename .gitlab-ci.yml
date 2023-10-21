@@ -26,9 +26,7 @@ cache:
 .build-vcpkg: &build-vcpkg
   stage: build
   tags:
-    - shared-windows
-    - windows
-    - windows-1809
+    - wireshark-windows-thirdparty
   before_script:
     # - Get-Location
     # https://gitlab.com/gitlab-org/ci-cd/shared-runners/images/gcp/windows-containers/blob/master/cookbooks/preinstalled-software/README.md
