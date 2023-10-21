@@ -11,7 +11,7 @@ variables:
   # hash.
   # fd766eba2 fixes https://github.com/microsoft/vcpkg/pull/28919
   # 69efe9cc2 fixes https://github.com/microsoft/vcpkg/pull/30546
-  CURRENT_VCPKG_TAG: "2023.08.09"
+  CURRENT_VCPKG_TAG: "2023.10.19"
 
 stages:
   - build-export-prereqs
@@ -37,6 +37,7 @@ cache:
     - git clone https://github.com/Microsoft/vcpkg.git
     - Set-Location "C:\Vcpkg"
     - .\bootstrap-vcpkg.bat
+    - vcpkg integrate install
     # - git fetch
   needs: []
 
@@ -53,7 +54,6 @@ cache:
     - New-Item -Force -ItemType "directory" -Path "$VCPKG_DEFAULT_BINARY_CACHE"
     - git checkout -b ${PORT_NAME} $PORT_VCPKG_COMMIT
     - Set-Location -verbose $env:CI_PROJECT_DIR
-    - vcpkg integrate install
     - vcpkg remove ${PORT_NAME}:arm64-windows ${PORT_NAME}:x64-windows
     - vcpkg install ${PORT_NAME}:arm64-windows ${PORT_NAME}:x64-windows
     - vcpkg export ${PORT_NAME}:arm64-windows --output=$PORT_NAME-$PKG_VERSION-arm64-windows-ws --zip
