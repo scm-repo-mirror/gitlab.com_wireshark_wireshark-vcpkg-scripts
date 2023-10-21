@@ -32,13 +32,11 @@ cache:
     # https://gitlab.com/gitlab-org/ci-cd/shared-runners/images/gcp/windows-containers/blob/master/cookbooks/preinstalled-software/README.md
     # - Get-ChildItem Env:* | Sort-Object Name | Select-Object -Property Name,Value
     # - Get-ChildItem -path "C:\Program Files","C:\Program Files (x86)","$env:ALLUSERSPROFILE\Chocolatey\bin"
-    - choco install -y cmake git
-    # This includes Arm64 build tools and libraries.
-    - choco install -y --force visualstudio2019buildtools --params "--add Microsoft.VisualStudio.Component.VC.Tools.ARM64 --add Microsoft.VisualStudio.Component.VC.v141.ARM64"
-    # - Get-ChildItem -path "C:\Program Files","C:\Program Files (x86)","$env:ALLUSERSPROFILE\Chocolatey\bin"
-    - $env:Path += ";$env:ALLUSERSPROFILE\Chocolatey\bin;C:\Program Files\CMake\bin;C:Program Files (x86)\NuGet;C:\Program Files\7-Zip"
+    - $env:Path += ";$env:ALLUSERSPROFILE\Chocolatey\bin;C:\Program Files\CMake\bin;C:Program Files (x86)\NuGet;C:\Program Files\7-Zip;C:\Vcpkg"
+    - git clone https://github.com/Microsoft/vcpkg.git
     - Set-Location "C:\Vcpkg"
-    - git fetch
+    - .\vcpkg\bootstrap-vcpkg.bat
+    # - git fetch
   needs: []
 
 # Template for building a single package. The following variables must be set:
@@ -53,7 +51,6 @@ cache:
     # before_script leaves us in "C:\Vcpkg"
     - New-Item -Force -ItemType "directory" -Path "$VCPKG_DEFAULT_BINARY_CACHE"
     - git checkout -b ${PORT_NAME} $PORT_VCPKG_COMMIT
-    - .\bootstrap-vcpkg.bat
     - Set-Location -verbose $env:CI_PROJECT_DIR
     - vcpkg integrate install
     - vcpkg remove ${PORT_NAME}:arm64-windows ${PORT_NAME}:x64-windows
