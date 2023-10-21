@@ -19,7 +19,6 @@ shiftmedia-libgnutls-prereqs-1:
     - vcpkg remove @x86Ports @x64Ports
     - vcpkg install @x86Ports @x64Ports
     - Set-Location -verbose $env:CI_PROJECT_DIR
-  needs: [ vcpkg-export-prereqs ]
 
 shiftmedia-libgnutls-prereqs-2:
   stage: build-other-prereqs
@@ -40,7 +39,6 @@ shiftmedia-libgnutls-prereqs-2:
     - vcpkg remove @x86Ports @x64Ports
     - vcpkg install @x86Ports @x64Ports
     - Set-Location -verbose $env:CI_PROJECT_DIR
-  needs: [ vcpkg-export-prereqs ]
 
 shiftmedia-libgnutls:
   variables:

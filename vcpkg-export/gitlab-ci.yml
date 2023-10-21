@@ -31,4 +31,3 @@ vcpkg-export:
   artifacts:
     paths:
       - ${PORT_NAME}-*.zip
-  needs: [ vcpkg-export-prereqs ]
