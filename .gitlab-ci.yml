@@ -33,6 +33,7 @@ cache:
     # - Get-ChildItem Env:* | Sort-Object Name | Select-Object -Property Name,Value
     # - Get-ChildItem -path "C:\Program Files","C:\Program Files (x86)","$env:ALLUSERSPROFILE\Chocolatey\bin"
     - $env:Path += ";$env:ALLUSERSPROFILE\Chocolatey\bin;C:\Program Files\CMake\bin;C:Program Files (x86)\NuGet;C:\Program Files\7-Zip;C:\Vcpkg"
+    - Set-Location "C:\"
     - git clone https://github.com/Microsoft/vcpkg.git
     - Set-Location "C:\Vcpkg"
     - .\vcpkg\bootstrap-vcpkg.bat
