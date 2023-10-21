@@ -36,7 +36,7 @@ cache:
     - Set-Location "C:\"
     - git clone https://github.com/Microsoft/vcpkg.git
     - Set-Location "C:\Vcpkg"
-    - .\vcpkg\bootstrap-vcpkg.bat
+    - .\bootstrap-vcpkg.bat
     # - git fetch
   needs: []
 
