@@ -1,0 +1,15 @@
+# Build minizip from https://github.com/microsoft/vcpkg/tree/master/ports/minizip
+
+minizip:
+  variables:
+    PORT_VCPKG_COMMIT: "2023.10.19"
+    PKG_VERSION: "1.3-1"
+  extends: .build-vcpkg-single
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    changes:
+      - minizip
+    when: always
+  needs: []

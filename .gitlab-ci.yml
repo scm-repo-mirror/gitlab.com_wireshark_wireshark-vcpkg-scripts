@@ -80,6 +80,7 @@ include:
   - local: 'libsmi/gitlab-ci.yml'
   - local: 'libssh/gitlab-ci.yml'
   - local: 'lz4/gitlab-ci.yml'
+  - local: 'minizip/gitlab-ci.yml'
   - local: 'nghttp2/gitlab-ci.yml'
   - local: 'nghttp3/gitlab-ci.yml'
   - local: 'opus/gitlab-ci.yml'
