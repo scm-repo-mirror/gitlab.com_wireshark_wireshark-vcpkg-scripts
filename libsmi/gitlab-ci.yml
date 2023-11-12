@@ -40,7 +40,7 @@ libsmi:
         cd libsmi-$PKG_VERSION
         git checkout "master@{$PKG_VERSION}"
 
-        # We apparently need to force our separators. https://gitlab.com/wireshark/wireshark/-/issues/19476
+        # We need to force our separators. https://gitlab.com/wireshark/wireshark/-/issues/19476
         ./autogen.sh \
           CC=${tool_prefix}gcc \
           CFLAGS="-std=gnu89 -Wno-int-conversion" \
