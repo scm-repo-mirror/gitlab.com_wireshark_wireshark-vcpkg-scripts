@@ -1,5 +1,3 @@
-# Build our own gnutls library. Vcpkg links with OpenSSL and MSYS2 doesn't ship a binary.
-
 libsmi:
   # It would be nice to be able to use a more official image, but Martin Storsjö's
   # repository is listed at https://www.mingw-w64.org/downloads/
@@ -7,7 +5,7 @@ libsmi:
   stage: build
   variables:
     PKG_VERSION: "2021-01-15"
-    WS_REVISION: "1"
+    WS_REVISION: "2"
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
     when: manual
@@ -42,13 +40,17 @@ libsmi:
         cd libsmi-$PKG_VERSION
         git checkout "master@{$PKG_VERSION}"
 
+        # We apparently need to force our separators. https://gitlab.com/wireshark/wireshark/-/issues/19476
         ./autogen.sh \
           CC=${tool_prefix}gcc \
           CFLAGS="-std=gnu89 -Wno-int-conversion" \
           --enable-shared \
           --disable-static \
           --host=$host_triplet \
+          --with-pathseparator=';' \
+          --with-dirseparator='\\' \
           --prefix=$build_prefix/$destdir
+        grep SEPARATOR config.h
         # https://stackoverflow.com/a/69219756/82195
         sed -i -e 's/allow_undefined_flag=".*/allow_undefined_flag="yes"/' libtool
         make
