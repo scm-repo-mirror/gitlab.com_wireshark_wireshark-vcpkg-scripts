@@ -77,7 +77,9 @@ spandsp:
       #define __inline__ inline' src/spandsp.h.in
         sed -i -e '/^#include <tiffio.h>$/d' src/spandsp.h.in
         sed -i -e 's/^#if defined(SPANDSP_EXPOSE_INTERNAL_STRUCTURES)$/#if 0/' src/spandsp.h.in
-        sed -i -e 's/band is \xa1\xd33dB./band is 3dB./' src/spandsp/noise.h
+        # https://github.com/freeswitch/spandsp/pull/49
+        # sed -i -e 's/band is \xa1\xd33dB./band is 3dB./' src/spandsp/noise.h
+        # https://github.com/freeswitch/spandsp/pull/50
         sed -i -e 's/#if defined(_M_IX86)  ||  defined(_M_X64)/#if defined(_M_IX86)  ||  defined(_M_X64) || defined(_M_ARM64)/' src/spandsp/telephony.h
         sed -i -e 's/__inline__/inline/g' $( grep -rl __inline__ src | grep "\.h$" )
 
