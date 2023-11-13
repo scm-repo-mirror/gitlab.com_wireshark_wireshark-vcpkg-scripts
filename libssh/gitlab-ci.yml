@@ -71,9 +71,8 @@ libssh:
         rm -rf libssh-$PKG_VERSION
         tar -xf libssh-$PKG_VERSION.tar.xz
         cd libssh-$PKG_VERSION
-        # Fix
-        # /build/libssh-0.10.5/src/libgcrypt.c:903:20: error: incompatible function pointer types initializing 'void (*)(struct ssh_cipher_struct *, void *, void *, size_t)' (aka 'void (*)(struct ssh_cipher_struct *, void *, void *, unsigned long long)') with an expression of type 'void (struct ssh_cipher_struct *, void *, void *, unsigned long)' [-Wincompatible-function-pointer-types]
-        sed -i -e 's/out, unsigned long len/out, size_t len/g' src/libgcrypt.c
+        # Fix https://gitlab.com/libssh/libssh-mirror/-/issues/196
+        # sed -i -e 's/out, unsigned long len/out, size_t len/g' src/libgcrypt.c
         mkdir build
         cd build
         export CC=${tool_prefix}clang
