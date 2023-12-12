@@ -3,7 +3,7 @@
 speexdsp:
   variables:
     PORT_VCPKG_COMMIT: "2022.11.14"
-    PKG_VERSION: "1.21.1-1"
+    PKG_VERSION: "1.2.1-1"
   extends: .build-vcpkg-single
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
