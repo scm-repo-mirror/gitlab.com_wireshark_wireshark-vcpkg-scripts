@@ -63,6 +63,7 @@ libilbc:
       set +x
     - sha256sum libilbc*.zip
   artifacts:
+    name: "$CI_JOB_NAME-$PKG_VERSION"
     paths:
       - ${PORT_NAME}-*.zip
   needs: []
