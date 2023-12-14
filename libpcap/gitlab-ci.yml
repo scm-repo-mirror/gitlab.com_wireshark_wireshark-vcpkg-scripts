@@ -1,9 +1,11 @@
 # Build libpcap from https://github.com/microsoft/vcpkg/tree/master/ports/libpcap
 
+# release-monitoring-project-id: 1702
+
 libpcap:
   variables:
-    PORT_VCPKG_COMMIT: "5b2ac1fed"
-    PKG_VERSION: "1.10.1-1"
+    PORT_VCPKG_COMMIT: "2023.12.12"
+    PKG_VERSION: "1.10.4-1"
   extends: .build-vcpkg-single
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
