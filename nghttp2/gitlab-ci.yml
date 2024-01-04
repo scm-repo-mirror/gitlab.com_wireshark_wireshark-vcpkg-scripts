@@ -1,5 +1,7 @@
 # Build nghttp2 from https://github.com/microsoft/vcpkg/tree/master/ports/nghttp2
 
+# release-monitoring-project-id: 8651
+
 nghttp2:
   variables:
     PORT_VCPKG_COMMIT: "e57b2167e66c847f991bd6bce1355b85acd944e8"

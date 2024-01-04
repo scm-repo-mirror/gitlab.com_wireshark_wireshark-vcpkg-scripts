@@ -1,5 +1,7 @@
 # Build our own SBC library.
 
+# release-monitoring-project-id: 16338
+
 sbc:
   # It would be nice to be able to use a more official image, but Martin Storsjö's
   # repository is listed at https://www.mingw-w64.org/downloads/

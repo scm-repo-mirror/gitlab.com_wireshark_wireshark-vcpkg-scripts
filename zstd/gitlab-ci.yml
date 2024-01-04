@@ -1,5 +1,7 @@
 # Build zstd from https://github.com/microsoft/vcpkg/tree/master/ports/zstd
 
+# release-monitoring-project-id: 12083
+
 zstd:
   variables:
     PORT_VCPKG_COMMIT: "2022.05.10"

@@ -1,5 +1,7 @@
 # Build snappy from https://github.com/microsoft/vcpkg/tree/master/ports/snappy
 
+# release-monitoring-project-id: 4844
+
 snappy:
   variables:
     PORT_VCPKG_COMMIT: "bcdda2e5a"

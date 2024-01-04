@@ -1,5 +1,7 @@
 # Build speexdsp from https://github.com/microsoft/vcpkg/tree/master/ports/speexdsp
 
+# release-monitoring-project-id: 8419
+
 speexdsp:
   variables:
     PORT_VCPKG_COMMIT: "2022.11.14"

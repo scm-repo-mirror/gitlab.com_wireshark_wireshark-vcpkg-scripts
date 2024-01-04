@@ -1,6 +1,8 @@
 # Repackage libgcrypt from https://packages.msys2.org/base/mingw-w64-libgcrypt
 # Adapted from https://git.lekensteyn.nl/peter/wireshark-notes/tree/windows-libs/make-libgcrypt-libs-zip.sh
 
+# release-monitoring-project-id: 1623
+
 libgcrypt:
   image: debian:stable
   stage: build

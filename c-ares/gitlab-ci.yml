@@ -1,5 +1,7 @@
 # Build c-ares from https://github.com/microsoft/vcpkg/tree/master/ports/c-ares
 
+# release-monitoring-project-id: 5840
+
 c-ares:
   variables:
     PORT_VCPKG_COMMIT: "2023.10.19"

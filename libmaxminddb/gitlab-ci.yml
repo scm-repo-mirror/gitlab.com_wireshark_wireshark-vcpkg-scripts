@@ -1,5 +1,7 @@
 # Build libmaxminddb from https://github.com/microsoft/vcpkg/tree/master/ports/libmaxminddb
 
+# release-monitoring-project-id: 7470
+
 libmaxminddb:
   variables:
     PORT_NAME: ${CI_JOB_NAME}

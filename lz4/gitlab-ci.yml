@@ -1,5 +1,7 @@
 # Build lz4 from https://github.com/microsoft/vcpkg/tree/master/ports/lz4
 
+# release-monitoring-project-id: 1865
+
 lz4:
   variables:
     PORT_VCPKG_COMMIT: "845a5fda1"

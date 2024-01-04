@@ -1,5 +1,7 @@
 # Build opus from https://github.com/microsoft/vcpkg/tree/master/ports/opus
 
+# release-monitoring-project-id: 11081
+
 opus:
   variables:
     PORT_VCPKG_COMMIT: "2022.07.25"

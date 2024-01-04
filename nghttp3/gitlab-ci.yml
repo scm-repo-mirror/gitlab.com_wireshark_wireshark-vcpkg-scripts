@@ -1,5 +1,7 @@
 # Build nghttp3 from https://github.com/microsoft/vcpkg/tree/master/ports/nghttp3
 
+# release-monitoring-project-id: 243323
+
 nghttp3:
   variables:
     PORT_VCPKG_COMMIT: "2023.08.09"

@@ -1,5 +1,7 @@
 # Build brotli from https://github.com/microsoft/vcpkg/tree/master/ports/brotli
 
+# release-monitoring-project-id: 15235
+
 brotli:
   variables:
     PORT_NAME: ${CI_JOB_NAME}

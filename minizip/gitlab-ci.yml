@@ -1,5 +1,7 @@
 # Build minizip from https://github.com/microsoft/vcpkg/tree/master/ports/minizip
 
+# release-monitoring-project-id: 17546
+
 minizip:
   variables:
     PORT_VCPKG_COMMIT: "2023.10.19"
