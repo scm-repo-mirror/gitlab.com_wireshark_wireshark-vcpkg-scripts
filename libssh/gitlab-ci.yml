@@ -41,10 +41,10 @@ libssh:
       sha256sum --check <<SHA256
       a03dac99b1310cd94477917d238e32b3f683ac55b2e9fec947862df6465eebb7  mingw-w64-clang-aarch64-libgcrypt-1.10.3-1-any.pkg.tar.zst
       167780b601a47eb9dc83482a17b83bcd55bb179c22094e9add60c4588a505881  mingw-w64-clang-aarch64-libgpg-error-1.47-2-any.pkg.tar.zst
-      fec8b37ec236d163db373b109fa75df30c5ea23fdd5eecb6bd423f8f47d55669  mingw-w64-clang-aarch64-zlib-1.3.1-1-any.pkg.tar.zst
+      9d63de512ba0e140eff90c4144e9b457a2b2cfee085f7bb7247e376535c4bd64  mingw-w64-clang-aarch64-zlib-1.3.1-1-any.pkg.tar.zst
       f6ce76b9d2f95685dcbf2453bee3260e62f9bc1c7594164e67e9b0f7577d8948  mingw-w64-clang-x86_64-libgcrypt-1.10.3-1-any.pkg.tar.zst
       2aad8877a7dc37d173fd08f2abe6043212c18f3618f94b1eed30a71d2a8118f6  mingw-w64-clang-x86_64-libgpg-error-1.47-2-any.pkg.tar.zst
-      1ee1775c31d5ac9cb5b4808aa217829fed1efe55e431092fe737cf05db4bb518  mingw-w64-clang-x86_64-zlib-1.3.1-1-any.pkg.tar.zst
+      b7f0c06e6d48128209a3a441f96b92351e565a0d031278c56a8db8a9b5ec291a  mingw-w64-clang-x86_64-zlib-1.3.1-1-any.pkg.tar.zst
       SHA256
     - for zst in mingw-w64-clang-*.tar.zst ; do zstdcat $zst | tar -xf - ; done
     - mv clang64 clangarm64 /
