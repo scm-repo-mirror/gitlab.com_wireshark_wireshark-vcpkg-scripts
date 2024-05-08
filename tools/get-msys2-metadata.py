@@ -3,23 +3,12 @@
 import argparse
 import os
 import re
-# import subprocess
 
-from enum import Enum
-
-# Download and extract https://repo.msys2.org/mingw/clang64/clang64.db.tar.zst
+# To use this, you must first download and extract
+# https://repo.msys2.org/mingw/clang64/clang64.db.tar.zst
 # and https://repo.msys2.org/mingw/clang64/clangarm64.db.tar.zst
 
 packages = []
-
-def get_sha256():
-    # Read SHA256SUM line from desc file
-    return
-
-def get_depends():
-    # For each DEPENDS lines from desc file:
-    #     call find_package
-    return
 
 def get_package_info(package, db_dir):
     print(f'Getting dependency info for {package}')
@@ -53,11 +42,6 @@ def get_package_info(package, db_dir):
     return {}
 
 def main():
-    # fetch_dbs
-    # find_package {package}
-    # get_depends {package}
-    # for pkg in packages:
-    #   get_sha256 {pkg}
     parser = argparse.ArgumentParser(description='MSYS2 package information fetcher')
     parser.add_argument('--database-directory', '-d', metavar='<database directory>', help='database directory')
     parser.add_argument("package_names", metavar='package_names', nargs='+', help="package names")
@@ -65,7 +49,6 @@ def main():
 
     packages.extend(os.listdir(args.database_directory))
 
-    # { 'name': ..., 'sha256': ...}
     arm64_deps = {}
     for package in args.package_names:
         arm64_deps.update(get_package_info('mingw-w64-clang-aarch64-' + package, args.database_directory))
