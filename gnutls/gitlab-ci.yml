@@ -3,13 +3,14 @@
 
 # release-monitoring-project-id: 1221
 
+# get-msys2-metadata.py gettext-tools gmp libffi libiconv libtasn1 libwinpthread-git nettle p11-kit
 gnutls:
   # It would be nice to be able to use a more official image, but Martin Storsjö's
   # repository is listed at https://www.mingw-w64.org/downloads/
   image: mstorsjo/llvm-mingw
   stage: build
   variables:
-    PKG_VERSION: "3.8.3"
+    PKG_VERSION: "3.8.4"
     WS_REVISION: "1"
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
@@ -25,46 +26,47 @@ gnutls:
     - curl -JLO https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-${PKG_VERSION}.tar.xz
     - |
       arm64_urls=(
-        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-gettext-0.22.4-3-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-gettext-tools-0.22.5-2-any.pkg.tar.zst
         https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-gmp-6.3.0-2-any.pkg.tar.zst
-        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libffi-3.4.4-1-any.pkg.tar.zst
-        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libiconv-1.17-3-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libffi-3.4.6-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libiconv-1.17-4-any.pkg.tar.zst
         https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libtasn1-4.19.0-1-any.pkg.tar.zst
-        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libwinpthread-git-11.0.0.r551.g86a5e0f41-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libwinpthread-git-11.0.0.r731.g8fdf7c9b5-1-any.pkg.tar.zst
         https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-nettle-3.9.1-1-any.pkg.tar.zst
-        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-p11-kit-0.25.3-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-p11-kit-0.25.3-2-any.pkg.tar.zst
       )
 
       x64_urls=(
-        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-gettext-0.22.4-3-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-gettext-tools-0.22.5-2-any.pkg.tar.zst
         https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-gmp-6.3.0-2-any.pkg.tar.zst
-        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libffi-3.4.4-1-any.pkg.tar.zst
-        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libiconv-1.17-3-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libffi-3.4.6-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libiconv-1.17-4-any.pkg.tar.zst
         https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libtasn1-4.19.0-1-any.pkg.tar.zst
-        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libwinpthread-git-11.0.0.r551.g86a5e0f41-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libwinpthread-git-11.0.0.r731.g8fdf7c9b5-1-any.pkg.tar.zst
         https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-nettle-3.9.1-1-any.pkg.tar.zst
-        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-p11-kit-0.25.3-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-p11-kit-0.25.3-2-any.pkg.tar.zst
       )
+
     - for url in "${arm64_urls[@]}" "${x64_urls[@]}" ; do curl -JLO $url ; done
     - |
       sha256sum --check <<SHA256
-      f74fc5954b27d4ec6dfbb11dea987888b5b124289a3703afcada0ee520f4173e  gnutls-${PKG_VERSION}.tar.xz
-      58d89576f8c44ee01d69c03f11d59bfd2778337ff5e32306239495801634d3bc  mingw-w64-clang-aarch64-gettext-0.22.4-3-any.pkg.tar.zst
+      2bea4e154794f3f00180fa2a5c51fe8b005ac7a31cd58bd44cdfa7f36ebc3a9b  gnutls-${PKG_VERSION}.tar.xz
+      1ba695904bd2fa338ff643a3340e8d5ab5f2cf88f0bfe9b93d6e2bd5ff0c2c57  mingw-w64-clang-aarch64-gettext-tools-0.22.5-2-any.pkg.tar.zst
       edfaa0517787819ec3ad5da2cc4d691563962a576d0102e91eea507abdc3bdfb  mingw-w64-clang-aarch64-gmp-6.3.0-2-any.pkg.tar.zst
-      e2c4adcf46684eb5055a85376196bcfcda7da97962384ea8d23afe004bdcda30  mingw-w64-clang-aarch64-libffi-3.4.4-1-any.pkg.tar.zst
-      d392df7c3d81dc1f6cce27a4dbb640a2d8dd8c595bdd9058221afaca768b012a  mingw-w64-clang-aarch64-libiconv-1.17-3-any.pkg.tar.zst
+      b9adee3635688f1e9c255538da4dae42ddca2c1af756c22f0c7e390ae94e1280  mingw-w64-clang-aarch64-libffi-3.4.6-1-any.pkg.tar.zst
+      88377870b13eb28a78921f12a85bba372672db234069442d510de3902c96d116  mingw-w64-clang-aarch64-libiconv-1.17-4-any.pkg.tar.zst
       51901ab7a127b9de0a251ce083abffabd4cf01e93e3683e6e8eb75b3cf8a0d96  mingw-w64-clang-aarch64-libtasn1-4.19.0-1-any.pkg.tar.zst
-      3da4805d9d752c309b0d54cf98482905ccb56dccc938564509711bd5fd930e64  mingw-w64-clang-aarch64-libwinpthread-git-11.0.0.r551.g86a5e0f41-1-any.pkg.tar.zst
+      9af196ad9212d7672f46b2261dbea5e68c5691197366ced60d7c48c6fc12e281  mingw-w64-clang-aarch64-libwinpthread-git-11.0.0.r731.g8fdf7c9b5-1-any.pkg.tar.zst
       0ec1ac0a7dd51bd53633ba7bba0398df34000a7330f3b3c63eaf3d81a482f2b7  mingw-w64-clang-aarch64-nettle-3.9.1-1-any.pkg.tar.zst
-      5971b3598d895459348f1c520e31fb3e3a29e2c66371d560df68ce5ae7a7eed0  mingw-w64-clang-aarch64-p11-kit-0.25.3-1-any.pkg.tar.zst
-      d1d5e1d029561264fd90a5aa5bb07ec856790897faa766dfc10c79b63f5c4f44  mingw-w64-clang-x86_64-gettext-0.22.4-3-any.pkg.tar.zst
+      c4a84af0f69d1f44ef9391483ff4149b0b4e5fddfc5ddf4f9dc993f48c8903cf  mingw-w64-clang-aarch64-p11-kit-0.25.3-2-any.pkg.tar.zst
+      8952e01d278bfd461f471134e3d49e22f8e8ec7fe5aae9749acdd63adf77b2e2  mingw-w64-clang-x86_64-gettext-tools-0.22.5-2-any.pkg.tar.zst
       69f2f77c6c25e9f6bb0fed4ce0df1883054282236857cd17e6eb1aa0e717470e  mingw-w64-clang-x86_64-gmp-6.3.0-2-any.pkg.tar.zst
-      c6bb4e17ad3bf0abad386bfe457c8ee4508bd69fa72313d8673187c0cf0b9a57  mingw-w64-clang-x86_64-libffi-3.4.4-1-any.pkg.tar.zst
-      1cd583cefec800ffd87972b9c04f09fbd9949a82e032983e3fd0a0b5e36bb5c3  mingw-w64-clang-x86_64-libiconv-1.17-3-any.pkg.tar.zst
+      db070d84b9ab8635a6fbd11851ea9bca7127febed6e683c05d05258092aecfe0  mingw-w64-clang-x86_64-libffi-3.4.6-1-any.pkg.tar.zst
+      ceffaa653d99eb9440a90141877d1175b8177df32124de19e3be01e31e9c4bbc  mingw-w64-clang-x86_64-libiconv-1.17-4-any.pkg.tar.zst
       92c13837bfdcbc3a8929ca966ca4f2175727428980a5f904544670de654da5a6  mingw-w64-clang-x86_64-libtasn1-4.19.0-1-any.pkg.tar.zst
-      0d7c13c3760e51e82847bc524916170686a22701e7f20e0942edacec7e2ee7ae  mingw-w64-clang-x86_64-libwinpthread-git-11.0.0.r551.g86a5e0f41-1-any.pkg.tar.zst
+      ce7654325fb54a5d77eb942a2cdc8ba004038ebf8ab66c6d81fdeccc31c21087  mingw-w64-clang-x86_64-libwinpthread-git-11.0.0.r731.g8fdf7c9b5-1-any.pkg.tar.zst
       dd6013d630768027e52293708136715c91c5e34b1171f87feac42bd31c942967  mingw-w64-clang-x86_64-nettle-3.9.1-1-any.pkg.tar.zst
-      ae9a5a040d8cc859190571f9044968c2668c3e3421c8534529f5df2ec50463a4  mingw-w64-clang-x86_64-p11-kit-0.25.3-1-any.pkg.tar.zst
+      880dded503d4e60964943fa0f88a72784d570fc4afc48a73a9b0f04d099b3ccb  mingw-w64-clang-x86_64-p11-kit-0.25.3-2-any.pkg.tar.zst
       SHA256
     - for zst in mingw-w64-clang-*.tar.zst ; do zstdcat $zst | tar -xf - ; done
     - mv clang64 clangarm64 /
