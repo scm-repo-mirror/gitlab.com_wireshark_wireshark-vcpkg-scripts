@@ -1,0 +1,68 @@
+# Repackage libgcrypt from https://packages.msys2.org/package/mingw-w64-x86_64-opencore-amr
+# Adapted from https://git.lekensteyn.nl/peter/wireshark-notes/tree/windows-libs/make-libgcrypt-libs-zip.sh
+
+# release-monitoring-project-id: 21548
+
+# get-msys2-metadata.py opencore-amr
+opencore-amr:
+  image: debian:stable
+  stage: build
+  variables:
+    PKG_VERSION: "0.1.6-1"
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+    allow_failure: true
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    changes:
+      - libgcrypt
+  script:
+    - msys2_version=0.1.6-1
+    - DEBIAN_FRONTEND=noninteractive apt-get update
+    - DEBIAN_FRONTEND=noninteractive apt-get --yes install binutils curl zip zstd
+    # Use MSYS2's CLANG64 and CLANGARM64 since they support the architectures we need and they link with the UCRT
+    # https://www.msys2.org/docs/environments/
+    - |
+      urls=(
+        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-opencore-amr-0.1.6-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-opencore-amr-0.1.6-1-any.pkg.tar.zst
+      )
+    - for url in "${urls[@]}"; do curl -JLO $url ; done
+    - |
+      sha256sum --check <<SHA256
+      8384723ce061002b92ea8723b0cf02d072c02cc58e1dc1cd8cdf65fedc3cdbef  mingw-w64-clang-aarch64-opencore-amr-0.1.6-1-any.pkg.tar.zst
+      df7a7809946de7b9f472e9f1c8f6171137725facd5f1c4cb605113911c8ad0f5  mingw-w64-clang-x86_64-opencore-amr-0.1.6-1-any.pkg.tar.zst
+      SHA256
+    - for _f in mingw-w64-*.tar.zst ; do zstdcat $_f | tar -xf -; done
+    - |
+      for prefix in clang* ; do
+        # Use vcpkg's triplet names
+        case $prefix in
+          clang64) destdir=${PORT_NAME}-$msys2_version-x64-mingw-dynamic-ws ;;
+          clangarm64) destdir=${PORT_NAME}-$msys2_version-arm64-mingw-dynamic-ws ;;
+          *) continue ;;
+        esac
+        rm -rf "$destdir" "$destdir.zip"
+        mkdir --mode=755 "$destdir" "$destdir/bin" "$destdir/lib"
+        cp -va "$prefix/include" "$destdir/"
+        cp -va "$prefix/lib/libopencore-amrnb.dll.a" "$destdir/lib/libopencore-amrnb-0.lib"
+        cp -va "$prefix/lib/libopencore-amrwb.dll.a" "$destdir/lib/libopencore-amrwb-0.lib"
+        cp -va "$prefix/bin/"*.dll "$destdir/bin/"
+        # Not needed?
+        # https://github.com/msys2/MINGW-packages/blob/master/mingw-w64-libgcrypt/PKGBUILD
+        # strip "$destdir/bin/"*.dll
+        {
+          echo "Downloaded from MSYS2:"
+          printf "%s\n" "${urls[@]}"
+          printf "\nOther comments:\n"
+          echo "- lib/*.dll.a files were moved to bin/*.lib (including a version number based on the lib/*.dll file)"
+        } | sed 's/$/\r/' > "$destdir/README.Wireshark"
+        # Create zip, but without extra info such as timestamp and uid/gid (-X)
+        zip -Xr "$destdir.zip" "$destdir"
+      done
+    - ls -l ${PORT_NAME}-*-ws.zip
+    - sha256sum ${PORT_NAME}-*-ws.zip
+  artifacts:
+    paths:
+      - ${PORT_NAME}-*-ws.zip
+  needs: []

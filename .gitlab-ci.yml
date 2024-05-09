@@ -84,6 +84,7 @@ include:
   - local: 'minizip/gitlab-ci.yml'
   - local: 'nghttp2/gitlab-ci.yml'
   - local: 'nghttp3/gitlab-ci.yml'
+  - local: 'opencore-amr/gitlab-ci.yml'
   - local: 'opus/gitlab-ci.yml'
   #- local: 'shiftmedia-libgnutls/gitlab-ci.yml'
   - local: 'sbc/gitlab-ci.yml'
