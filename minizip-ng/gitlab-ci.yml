@@ -1,0 +1,17 @@
+# Build zlib-ng from https://github.com/microsoft/vcpkg/tree/master/ports/minizip-ng
+
+# release-monitoring-project-id: 5840
+
+minizip-ng:
+  variables:
+    PORT_VCPKG_COMMIT: ${CURRENT_VCPKG_TAG}
+    PKG_VERSION: "4.0.5-1"
+  extends: .build-vcpkg-single
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    changes:
+      - minizip-ng
+    when: always
+  needs: []
