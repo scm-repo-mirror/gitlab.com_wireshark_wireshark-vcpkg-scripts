@@ -18,7 +18,7 @@ falcosecurity-libs:
     when: always
   script:
     - $env:Configuration = "RelWithDebInfo"
-    - # .build-vcpkg leaves us in C:\vcpkg
+    # .build-vcpkg leaves us in C:\vcpkg
     - cd "${CI_PROJECT_DIR}"
     - git clone https://github.com/falcosecurity/libs falcosecurity-libs-build
     - cd falcosecurity-libs-build
