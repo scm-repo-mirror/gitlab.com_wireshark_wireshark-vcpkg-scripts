@@ -41,8 +41,8 @@ falcosecurity-libs:
     - msbuild /m falcosecurity-libs.sln
     - msbuild /m INSTALL.vcxproj
     - cd "${CI_PROJECT_DIR}"
-    - 7z a -tzip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws" "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws"
-    - 7z a -tzip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws" "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws"
+    - 7z a -tzip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws.zip" "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws"
+    - 7z a -tzip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws.zip" "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws"
     - Get-ChildItem -path ${PORT_NAME}-*.zip | Get-Filehash -algorithm SHA256
   artifacts:
     name: "$CI_JOB_NAME-$PKG_VERSION"
