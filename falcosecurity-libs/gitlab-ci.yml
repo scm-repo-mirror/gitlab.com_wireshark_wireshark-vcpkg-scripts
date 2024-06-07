@@ -17,19 +17,16 @@ falcosecurity-libs:
       - falcosecurity-lbis
     when: always
   script:
-    # Use the vcpkg zlib since the official one won't build on Arm64:
-    # https://github.com/madler/zlib/issues/325
-    - vcpkg install zlib:arm64-windows zlib:x64-windows
-    - cd "${CI_PROJECT_DIR}"
     - git clone https://github.com/falcosecurity/libs falcosecurity-libs-build
     - cd falcosecurity-libs-build
     - git switch -c ${PKG_VERSION} ${PKG_VERSION}
+    - git apply ../falcosecurity-libs/zlib-cmake.patch
     # https://help.appveyor.com/discussions/questions/18777-how-to-use-vcvars64bat-from-powershell
     - cmd.exe /c "call `"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat`" arm64 && set > %temp%\vcvars.txt"
     - Get-Content "$env:temp\vcvars.txt" | Foreach-Object { if ($_ -match "^(.*?)=(.*)$") { Set-Content "env:\$($matches[1])" $matches[2] } }
     - mkdir build-arm64
     - cd build-arm64
-    - cmake -A arm64 -G "Visual Studio 17 2022" -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL -DMINIMAL_BUILD=ON -DUSE_BUNDLED_DEPS=ON -DUSE_BUNDLED_ZLIB=OFF -DZLIB_INCLUDE="C:/vcpkg/installed/arm64-windows/include" -DZLIB_LIB="C:/vcpkg/installed/arm64-windows/lib" -DBUILD_LIBSINSP_EXAMPLES=OFF -DCREATE_TEST_TARGETS=OFF -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX="${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/installed/x64-windows" ..
+    - cmake -A arm64 -G "Visual Studio 17 2022" -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL -DMINIMAL_BUILD=ON -DUSE_BUNDLED_DEPS=ON -DBUILD_LIBSINSP_EXAMPLES=OFF -DCREATE_TEST_TARGETS=OFF -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX="${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/installed/x64-windows" ..
     - msbuild /m falcosecurity-libs.sln
     - msbuild /m INSTALL.vcxproj
     - copy uthash-prefix\src\uthash\src\uthash.h "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws\installed\x64-windows\include\"
@@ -38,7 +35,7 @@ falcosecurity-libs:
     - Get-Content "$env:temp\vcvars.txt" | Foreach-Object { if ($_ -match "^(.*?)=(.*)$") { Set-Content "env:\$($matches[1])" $matches[2] } }
     - mkdir build-x64
     - cd build-x64
-    - cmake -A x64 -G "Visual Studio 17 2022"-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL -DMINIMAL_BUILD=ON -DUSE_BUNDLED_DEPS=ON -DUSE_BUNDLED_ZLIB=OFF -DZLIB_INCLUDE="C:/vcpkg/installed/arm64-windows/include" -DZLIB_LIB="C:/vcpkg/installed/x64-windows/lib" -DBUILD_LIBSINSP_EXAMPLES=OFF -DCREATE_TEST_TARGETS=OFF -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX="${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/installed/x64-windows" ..
+    - cmake -A x64 -G "Visual Studio 17 2022"-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL -DMINIMAL_BUILD=ON -DUSE_BUNDLED_DEPS=ON -DBUILD_LIBSINSP_EXAMPLES=OFF -DCREATE_TEST_TARGETS=OFF -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX="${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/installed/x64-windows" ..
     - msbuild /m falcosecurity-libs.sln
     - msbuild /m INSTALL.vcxproj
     - copy uthash-prefix\src\uthash\src\uthash.h "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws\installed\x64-windows\include\"
