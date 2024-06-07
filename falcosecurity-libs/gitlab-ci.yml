@@ -14,9 +14,10 @@ falcosecurity-libs:
     allow_failure: true
   - if: '$CI_PIPELINE_SOURCE == "push"'
     changes:
-      - falcosecurity-lbis
+      - falcosecurity-libs
     when: always
   script:
+    - cd "${CI_PROJECT_DIR}"
     - git clone https://github.com/falcosecurity/libs falcosecurity-libs-build
     - cd falcosecurity-libs-build
     - git switch -c ${PKG_VERSION} ${PKG_VERSION}
