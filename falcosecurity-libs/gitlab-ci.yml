@@ -7,7 +7,7 @@ falcosecurity-libs:
   stage: build
   variables:
     PKG_VERSION: "0.17.1"
-    WS_REVISION: "1"
+    WS_REVISION: "2"
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
     when: manual
@@ -29,10 +29,10 @@ falcosecurity-libs:
     - Get-Content "$env:temp\vcvars.txt" | Foreach-Object { if ($_ -match "^(.*?)=(.*)$") { Set-Content "env:\$($matches[1])" $matches[2] } }
     - mkdir build-arm64
     - cd build-arm64
-    - cmake -A arm64 -G "Visual Studio 17 2022" -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL -DMINIMAL_BUILD=ON -DUSE_BUNDLED_DEPS=ON -DBUILD_LIBSINSP_EXAMPLES=OFF -DCREATE_TEST_TARGETS=OFF -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX="${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/installed/x64-windows" ..
+    - cmake -A arm64 -G "Visual Studio 17 2022" -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL -DMINIMAL_BUILD=ON -DUSE_BUNDLED_DEPS=ON -DBUILD_LIBSINSP_EXAMPLES=OFF -DCREATE_TEST_TARGETS=OFF -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX="${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/installed/arm64-windows" ..
     - msbuild /m falcosecurity-libs.sln
     - msbuild /m INSTALL.vcxproj
-    - copy uthash-prefix\src\uthash\src\uthash.h "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws\installed\x64-windows\include\falcosecurity\"
+    - copy uthash-prefix\src\uthash\src\uthash.h "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws\installed\arm64-windows\include\falcosecurity\"
     - cd ..
     - cmd.exe /c "call `"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat`" x64 && set > %temp%\vcvars.txt"
     - Get-Content "$env:temp\vcvars.txt" | Foreach-Object { if ($_ -match "^(.*?)=(.*)$") { Set-Content "env:\$($matches[1])" $matches[2] } }
