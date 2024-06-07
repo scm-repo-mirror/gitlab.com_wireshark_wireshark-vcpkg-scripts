@@ -20,6 +20,7 @@ falcosecurity-libs:
     # Use the vcpkg zlib since the official one won't build on Arm64:
     # https://github.com/madler/zlib/issues/325
     - vcpkg install zlib:arm64-windows zlib:x64-windows
+    - cd "${CI_PROJECT_DIR}"
     - git clone https://github.com/falcosecurity/libs falcosecurity-libs
     - cd falcosecurity-libs
     - git switch -c ${PKG_VERSION} ${PKG_VERSION}
