@@ -52,13 +52,14 @@ falcosecurity-libs:
       - ${PORT_NAME}-*.zip
   needs: []
 
-# XXX Merge this with falcosecurity-libs?
+# Build plugins usin go and zig
+# https://stackoverflow.com/a/67927465/82195
 falcosecurity-plugins:
   image: debian:stable
   stage: build
   variables:
     PKG_VERSION: "0.17.1"
-    WS_REVISION: "2"
+    WS_REVISION: "1"
     GO_VERSION: "1.22.4"
     ZIG_VERSION: "0.13.0"
   rules:
@@ -96,6 +97,8 @@ falcosecurity-plugins:
     - make
     - mv libcloudtrail.so "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/cloudtrail.dll"
     - cd "${CI_PROJECT_DIR}"
+    - cp falcosecurity-libs/README.plugins.md ${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/README.md
+    - cp falcosecurity-libs/README.plugins.md ${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/README.md
     - 7zz a -tzip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws.zip" "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws"
     - 7zz a -tzip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws.zip" "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws"
     - sha256sum ${PORT_NAME}-*.zip
