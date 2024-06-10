@@ -76,12 +76,12 @@ falcosecurity-plugins:
     - curl -JLO https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz
     - tar -xf go${GO_VERSION}.linux-amd64.tar.gz
     - export PATH=$PATH:${CI_PROJECT_DIR}/go/bin
-    - mkdir "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws"
-    - mkdir "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws"
     - git clone https://github.com/falcosecurity/plugins.git falcosecurity-plugins
     - cd falcosecurity-plugins/plugins/cloudtrail
     - git checkout $PLUGINS_COMMIT
     - PKG_VERSION=$( git show --no-patch --format=%cd --date=short HEAD )
+    - mkdir "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws"
+    - mkdir "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws"
     - export CGO_ENABLED=1
     - export GOOS=windows
     # Arm64
