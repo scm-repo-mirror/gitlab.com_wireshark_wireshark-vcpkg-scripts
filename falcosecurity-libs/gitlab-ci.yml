@@ -52,48 +52,50 @@ falcosecurity-libs:
       - ${PORT_NAME}-*.zip
   needs: []
 
-# Build plugins usin go and zig
-# https://stackoverflow.com/a/67927465/82195
+# I initially tried building using go and zig https://stackoverflow.com/a/67927465/82195
+# but didn't end up with runnable Arm64 DLLs.
 falcosecurity-plugins:
-  image: debian:stable
+  image: mstorsjo/llvm-mingw
   stage: build
   variables:
-    PKG_VERSION: "0.17.1"
+    PLUGINS_COMMIT: "ef2a608"
+    # PKG_VERSION is derived from the commit date below.
     WS_REVISION: "1"
     GO_VERSION: "1.22.4"
-    ZIG_VERSION: "0.13.0"
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
     when: manual
     allow_failure: true
   - if: '$CI_PIPELINE_SOURCE == "push"'
     changes:
-      - libgcrypt
+      - falcosecurity-libs
   script:
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update
     - apt-get --yes install 7zip coreutils curl git make xz-utils
     - curl -JLO https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz
     - tar -xf go${GO_VERSION}.linux-amd64.tar.gz
-    - curl -JLO https://ziglang.org/builds/zig-linux-x86_64-${ZIG_VERSION}.tar.xz
-    - tar -xf zig-linux-x86_64-${ZIG_VERSION}.tar.xz
-    - export PATH=$PATH:${CI_PROJECT_DIR}/go/bin:${CI_PROJECT_DIR}/zig-linux-x86_64-${ZIG_VERSION}
+    - export PATH=$PATH:${CI_PROJECT_DIR}/go/bin
     - mkdir "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws"
     - mkdir "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws"
     - git clone https://github.com/falcosecurity/plugins.git falcosecurity-plugins
     - cd falcosecurity-plugins/plugins/cloudtrail
+    - git checkout $PLUGINS_COMMIT
+    - PKG_VERSION=$( git show --no-patch --format=%cd --date=short HEAD )
     - export CGO_ENABLED=1
     - export GOOS=windows
     # Arm64
     - export GOARCH=arm64
-    - export CC="zig cc -target aarch64-windows"
-    - export CXX="zig c++ -target aarch64-windows"
+    - export CC=/opt/llvm-mingw/bin/aarch64-w64-mingw32-gcc
+    - export CXX=/opt/llvm-mingw/bin/aarch64-w64-mingw32-g++
+    - make clean
     - make
     - mv libcloudtrail.so "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/cloudtrail.dll"
     # x64
     - export GOARCH=amd64
-    - export CC="zig cc -target x86_64-windows"
-    - export CXX="zig c++ -target x86_64-windows"
+    - export CC=/opt/llvm-mingw/bin/x86_64-w64-mingw32-gcc
+    - export CXX=/opt/llvm-mingw/bin/x86_64-w64-mingw32-g++
+    - make clean
     - make
     - mv libcloudtrail.so "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/cloudtrail.dll"
     - cd "${CI_PROJECT_DIR}"
