@@ -5,7 +5,7 @@
 snappy:
   variables:
     PORT_VCPKG_COMMIT: "bcdda2e5a"
-    PKG_VERSION: "1.1.9-1"
+    PKG_VERSION: "1.2.1-1"
   extends: .build-vcpkg-single
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'

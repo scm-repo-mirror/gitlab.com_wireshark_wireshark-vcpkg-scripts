@@ -4,8 +4,8 @@
 
 zstd:
   variables:
-    PORT_VCPKG_COMMIT: "2022.05.10"
-    PKG_VERSION: "1.5.2-1"
+    PORT_VCPKG_COMMIT: ${CURRENT_VCPKG_TAG}
+    PKG_VERSION: "1.5.6-1"
   extends: .build-vcpkg-single
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
