@@ -11,7 +11,7 @@ variables:
   # hash.
   # fd766eba2 fixes https://github.com/microsoft/vcpkg/pull/28919
   # 69efe9cc2 fixes https://github.com/microsoft/vcpkg/pull/30546
-  CURRENT_VCPKG_TAG: "2024.06.10"
+  CURRENT_VCPKG_TAG: "2024.06.15"
 
 stages:
   - build-export-prereqs
