@@ -4,7 +4,7 @@
 
 c-ares:
   variables:
-    PORT_VCPKG_COMMIT: "2024.03.19"
+    PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
     PKG_VERSION: "1.28.1-1"
   extends: .build-vcpkg-single
   rules:
