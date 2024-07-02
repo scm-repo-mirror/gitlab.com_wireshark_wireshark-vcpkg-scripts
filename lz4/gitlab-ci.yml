@@ -4,7 +4,7 @@
 
 lz4:
   variables:
-    PORT_VCPKG_COMMIT: "845a5fda1"
+    PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
     PKG_VERSION: "1.9.4-1"
   extends: .build-vcpkg-single
   rules:
