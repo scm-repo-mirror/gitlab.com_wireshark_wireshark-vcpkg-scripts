@@ -4,7 +4,7 @@
 
 bcg729:
   variables:
-    PORT_VCPKG_COMMIT: "2022.07.25"
+    PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
     PKG_VERSION: "1.1.1-1"
   extends: .build-vcpkg-single
   rules:
