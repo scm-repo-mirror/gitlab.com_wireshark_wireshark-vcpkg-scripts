@@ -76,6 +76,7 @@ include:
   - local: 'c-ares/gitlab-ci.yml'
   - local: 'falcosecurity-libs/gitlab-ci.yml'
   - local: 'gnutls/gitlab-ci.yml'
+  - local: 'krb5/gitlab-ci.yml'
   - local: 'libgcrypt/gitlab-ci.yml'
   - local: 'libilbc/gitlab-ci.yml'
   # - local: 'libmaxminddb/gitlab-ci.yml'
