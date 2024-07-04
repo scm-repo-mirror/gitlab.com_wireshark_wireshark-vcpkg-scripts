@@ -4,7 +4,7 @@
 
 snappy:
   variables:
-    PORT_VCPKG_COMMIT: "bcdda2e5a"
+    PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
     PKG_VERSION: "1.2.1-1"
   extends: .build-vcpkg-single
   rules:
