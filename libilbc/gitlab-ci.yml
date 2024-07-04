@@ -8,7 +8,7 @@ libilbc:
   image: mstorsjo/llvm-mingw
   stage: build
   variables:
-    PKG_VERSION: "2.0.2"
+    PKG_VERSION: "3.0.4"
     WS_REVISION: "4"
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
@@ -22,10 +22,10 @@ libilbc:
     - build_prefix=$( pwd )
     - DEBIAN_FRONTEND=noninteractive apt-get update
     - DEBIAN_FRONTEND=noninteractive apt-get --yes install bison flex libtool libtool-bin
-    - curl -JLO https://github.com/TimothyGu/libilbc/releases/download/v2.0.2/libilbc-${PKG_VERSION}.tar.bz2
+    - curl -JLO https://github.com/TimothyGu/libilbc/releases/download/v${PKG_VERSION}/libilbc-${PKG_VERSION}.tar.bz2
     - |
       sha256sum --check <<SHA256
-      88e2dc14e1fccd7b7a0d7f84e96ac22a33c3c86820cee4b0a05e3dcc08c2b096  libilbc-${PKG_VERSION}.tar.bz2
+      6820081a5fc58f86c119890f62cac53f957adb40d580761947a0871cea5e728f  libilbc-${PKG_VERSION}.tar.bz2
       SHA256
     - |
       set -x
