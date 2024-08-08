@@ -80,7 +80,7 @@ include:
   - local: 'nghttp3/gitlab-ci.yml'
   - local: 'libgcrypt/gitlab-ci.yml'
 # Not available for ARM64 yet
-#  - local: 'krb5/gitlab-ci.yml'
+  - local: 'krb5/gitlab-ci.yml'
 # libgnutls 3.8.5#1  vcpkg only for mingwn yet 20240705
   - local: 'libilbc/gitlab-ci.yml'
   - local: 'libmaxminddb/gitlab-ci.yml'
