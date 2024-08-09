@@ -60,7 +60,7 @@ cache:
     - vcpkg export ${PORT_NAME}:arm64-windows --output=$PORT_NAME-$PKG_VERSION-arm64-windows-ws --zip
     - vcpkg export ${PORT_NAME}:x64-windows --output=$PORT_NAME-$PKG_VERSION-x64-windows-ws --zip
     - Move-Item -verbose -path C:\Vcpkg\$PORT_NAME-*.zip -destination .
-    - curl.exe --remote-name-all --location https://github.com/Kitware/CMake/releases/download/v$MINIMUM_CMAKE_VERSION/cmake-$MINIMUM_CMAKE_VERSION-win64-x64.zip
+    - curl.exe --remote-name-all --location https://github.com/Kitware/CMake/releases/download/v$MINIMUM_CMAKE_VERSION/cmake-$MINIMUM_CMAKE_VERSION-windows-x86_64.zip
     - cmake -E tar xzf cmake-$MINIMUM_CMAKE_VERSION-win64-x64.zip
     - Invoke-Expression "cmake-$MINIMUM_CMAKE_VERSION-win64-x64\bin\cmake.exe -E tar xzf $PORT_NAME-$PKG_VERSION-arm64-windows-ws.zip"
     - Invoke-Expression "cmake-$MINIMUM_CMAKE_VERSION-win64-x64\bin\cmake.exe -E tar xzf $PORT_NAME-$PKG_VERSION-x64-windows-ws.zip"
