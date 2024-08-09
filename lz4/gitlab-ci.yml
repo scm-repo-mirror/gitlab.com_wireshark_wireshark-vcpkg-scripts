@@ -4,8 +4,9 @@
 
 lz4:
   variables:
-    PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
-    PKG_VERSION: "1.9.4-1"
+    # PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
+    PORT_VCPKG_COMMIT: "@{2024-08-09}"
+    PKG_VERSION: "1.10.0-1"
   extends: .build-vcpkg-single
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
