@@ -8,3 +8,11 @@ brotli:
     PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
     PKG_VERSION: "1.1.0-1"
   extends: .build-vcpkg-single
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    changes:
+      - lz4
+    when: always
+  needs: []
