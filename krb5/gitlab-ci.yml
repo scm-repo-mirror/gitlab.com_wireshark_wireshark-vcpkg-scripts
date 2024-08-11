@@ -16,12 +16,12 @@ krb5:
       - krb5
     when: always
   script:
-  - New-Item -ItemType "directory" -Path "build"
-  - Set-Location "build"
-  - $Krb5X64WindowsBundleDirectory = ("krb5-" + $env:PKG_VERSION + "-" + $env:WS_REVISION + "-x64-windows-ws")
-  - $Krb5Arm64WindowsBundleDirectory = ("krb5-" + $env:PKG_VERSION + "-" + $env:WS_REVISION + "-arm64-windows-ws")
   # Try to trim our build
   - $env:NO_LEASH=1
+  - $Krb5X64WindowsBundleDirectory = ("krb5-" + $env:PKG_VERSION + "-" + $env:WS_REVISION + "-x64-windows-ws")
+  - $Krb5Arm64WindowsBundleDirectory = ("krb5-" + $env:PKG_VERSION + "-" + $env:WS_REVISION + "-arm64-windows-ws")
+  - New-Item -ItemType "directory" -Path ($env:CI_PROJECT_DIR + "\build")
+  - Set-Location ($env:CI_PROJECT_DIR + "\build")
   - git clone --branch ("krb5-" + $env:PKG_VERSION + "-final") https://github.com/krb5/krb5.git
   - Set-Location "krb5"
   - git switch -c ("krb5-" + $env:PKG_VERSION + "-final")
