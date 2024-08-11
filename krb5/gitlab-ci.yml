@@ -26,54 +26,69 @@ krb5:
   - git clone --branch ("krb5-" + $env:PKG_VERSION + "-final") https://github.com/krb5/krb5.git
   - Set-Location "krb5"
   - git switch -c ("krb5-" + $env:PKG_VERSION + "-final")
+  #
   - Write-Host "Setting up Visual Studio x64 environment..."
-  - cmd.exe /c "call `"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat`" && set > %temp%\vcvars.txt"
+  - cmd.exe /c "call `"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat`" x64 && set > %temp%\vcvars.txt"
   - Get-Content "$env:temp\vcvars.txt" | Foreach-Object { if ($_ -match "^(.*?)=(.*)$") { Set-Content "env:\$($matches[1])" $matches[2] } }
+  #
   - Write-Host 'Starting NODEBUG x64 build.'
   - $env:KRB_INSTALL_DIR = ($env:CI_PROJECT_DIR + "\" + $Krb5X64WindowsBundleDirectory + "\installed\x64-windows")
   - New-Item -ItemType "directory" -Path $env:KRB_INSTALL_DIR
+  #
   - Set-Location ($env:CI_PROJECT_DIR + "\build\krb5\src")
   - nmake -f Makefile.in prep-windows
   - nmake NODEBUG=1
   - nmake install NODEBUG=1
+  #
   - Set-Location ($env:CI_PROJECT_DIR + "\build\krb5")
   - git clean -dffx
   - git reset --hard HEAD
+  #
   - Write-Host 'Starting DEBUG x64 build.'
   - $env:KRB_INSTALL_DIR = ($env:CI_PROJECT_DIR + "\" + $Krb5X64WindowsBundleDirectory + "\installed\x64-windows\debug")
   - New-Item -ItemType "directory" -Path $env:KRB_INSTALL_DIR
+  #
   - Set-Location ($env:CI_PROJECT_DIR + "\build\krb5\src")
   - nmake -f Makefile.in prep-windows
   - nmake
   - nmake install
   - Remove-Item -Recurse -Force ($env:KRB_INSTALL_DIR + "\include")
+  #
   - Set-Location $env:CI_PROJECT_DIR
   - Copy-Item -Path "krb5\README.Wireshark" -Destination $Krb5X64WindowsBundleDirectory
   - 7z a -tzip ($Krb5X64WindowsBundleDirectory + ".zip") $Krb5X64WindowsBundleDirectory
+  #
   - Set-Location ($env:CI_PROJECT_DIR + "\build\krb5")
   - git clean -dffx
   - git reset --hard HEAD
+  #
   - Write-Host "Setting up Visual Studio Arm66 environment..."
-  - cmd.exe /c "call `"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsarm64.bat`" && set > %temp%\vcvars.txt"
+  - cmd.exe /c "call `"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat`" arm64 && set > %temp%\vcvars.txt"
   - Get-Content "$env:temp\vcvars.txt" | Foreach-Object { if ($_ -match "^(.*?)=(.*)$") { Set-Content "env:\$($matches[1])" $matches[2] } }
+  #
   - Write-Host 'Starting NODEBUG Arm64 build.'
   - $env:KRB_INSTALL_DIR = ($env:CI_PROJECT_DIR + "\" + $Krb5X64WindowsBundleDirectory + "\installed\arm64-windows")
   - New-Item -ItemType "directory" -Path $env:KRB_INSTALL_DIR
+  #
   - Set-Location ($env:CI_PROJECT_DIR + "\build\krb5\src")
   - nmake -f Makefile.in prep-windows
   - nmake NODEBUG=1
   - nmake install NODEBUG=1
+  #
   - Set-Location ($env:CI_PROJECT_DIR + "\build\krb5")
   - git clean -dffx
   - git reset --hard HEAD
+  #
   - Write-Host 'Starting DEBUG arm64 build.'
   - $env:KRB_INSTALL_DIR = ($env:CI_PROJECT_DIR + "\" + $Krb5X64WindowsBundleDirectory + "\installed\arm64-windows\debug")
   - New-Item -ItemType "directory" -Path $env:KRB_INSTALL_DIR
+  #
   - Set-Location ($env:CI_PROJECT_DIR + "\build\krb5\src")
   - nmake -f Makefile.in prep-windows
   - nmake
   - nmake install
   - Remove-Item -Recurse -Force ($env:KRB_INSTALL_DIR + "\include")
+  #
   - Set-Location $env:CI_PROJECT_DIR
   - Copy-Item -Path "krb5\README.Wireshark" -Destination $Krb5Arm64WindowsBundleDirectory
   - 7z a -tzip ($Krb5Arm64WindowsBundleDirectory + ".zip") $Krb5Arm64WindowsBundleDirectory
