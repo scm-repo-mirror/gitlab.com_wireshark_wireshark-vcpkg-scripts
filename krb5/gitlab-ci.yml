@@ -16,7 +16,7 @@ krb5:
       - krb5
     when: always
   script:
-  - $env:Path += ";C:\Program Files\Git\usr\bin;C:\Strawberry\perl\bin"
+  - $env:Path += ";C:\Strawberry\perl\bin;C:\Program Files\Git\usr\bin"
   # Try to trim our build
   - $env:NO_LEASH=1
   - $Krb5X64WindowsBundleDirectory = ("krb5-" + $env:PKG_VERSION + "-" + $env:WS_REVISION + "-x64-windows-ws")
