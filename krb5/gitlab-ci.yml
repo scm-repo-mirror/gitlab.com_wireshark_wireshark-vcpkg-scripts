@@ -30,7 +30,7 @@ krb5:
   - Write-Host "Setting up Visual Studio x64 environment..."
   - cmd.exe /c "call `"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat`" x64 && set > %temp%\vcvars.txt"
   - Get-Content "$env:temp\vcvars.txt" | Foreach-Object { if ($_ -match "^(.*?)=(.*)$") { Set-Content "env:\$($matches[1])" $matches[2] } }
-  - Get-ChildItem "env:"
+  - Get-ChildItem "env:" | Select Name,Value
   #
   - Write-Host 'Starting NODEBUG x64 build.'
   - $env:KRB_INSTALL_DIR = ($env:CI_PROJECT_DIR + "\" + $Krb5X64WindowsBundleDirectory + "\installed\x64-windows")
@@ -64,9 +64,9 @@ krb5:
   - git reset --hard HEAD
   #
   - Write-Host "Setting up Visual Studio Arm64 environment..."
-  - cmd.exe /c "call `"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat`" arm64 && set > %temp%\vcvars.txt"
+  - cmd.exe /c "call `"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat`" amd64_arm64 && set > %temp%\vcvars.txt"
   - Get-Content "$env:temp\vcvars.txt" | Foreach-Object { if ($_ -match "^(.*?)=(.*)$") { Set-Content "env:\$($matches[1])" $matches[2] } }
-  - Get-ChildItem "env:"
+  - Get-ChildItem "env:" | Select Name,Value
   #
   - Write-Host 'Starting NODEBUG Arm64 build.'
   - $env:KRB_INSTALL_DIR = ($env:CI_PROJECT_DIR + "\" + $Krb5Arm64WindowsBundleDirectory + "\installed\arm64-windows")
