@@ -11,7 +11,7 @@ rem - Run this from a fresh command prompt.
 
 rem Running from a fresh command prompt is recommended.
 
-set KRB_VERSION=1.20.1
+set KRB_VERSION=1.21.3
 set PKG_VERSION=-1
 set KRB_WS_DIR=%~dp0
 set KRB_GIT_DIR=%KRB_WS_DIR%\krb5
@@ -37,7 +37,7 @@ echo Cloning and checking out version %KRB_VERSION%...
 cd %KRB_GIT_DIR%
 git clean -dffx || goto error
 git reset --hard HEAD || goto error
-git checkout krb5-%KRB_VERSION%-wireshark || goto error
+git checkout krb5-%KRB_VERSION%-final || goto error
 cd %KRB_WS_DIR% || goto error
 
 echo Removing bundle directories and archives...
