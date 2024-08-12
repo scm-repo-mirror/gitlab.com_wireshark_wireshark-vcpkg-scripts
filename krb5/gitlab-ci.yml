@@ -16,6 +16,10 @@ krb5:
       - krb5
     when: always
   script:
+  # In our case cross-compilation on Windows requires building on an Arm64 machine
+  # since building Krb5 requires a locally built tool (wconfig). The steps below
+  # were adapted from build-krb5.bat, but since our CI runner is an x86 system, it
+  # doesn't do us much good right now.
   - Write-Host "Cross compilation doesn't appear to be supported on Windows"
   - exit
   - $env:Path += ";C:\Strawberry\perl\bin;C:\Program Files\Git\usr\bin"
@@ -28,6 +32,7 @@ krb5:
   - git clone --branch ("krb5-" + $env:PKG_VERSION + "-final") https://github.com/krb5/krb5.git
   - Set-Location "krb5"
   - git switch -c ("krb5-" + $env:PKG_VERSION + "-final")
+  # If we're building Krb5 < 1.22 we will also need to cherry-pick e991aecd4
   #
   - Write-Host "Setting up Visual Studio x64 environment..."
   - cmd.exe /c "call `"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat`" x64 && set > %temp%\vcvars.txt"
