@@ -1,6 +1,6 @@
 # Build zlib-ng from https://github.com/microsoft/vcpkg/tree/master/ports/minizip-ng
 
-# release-monitoring-project-id: 5840
+# release-monitoring-project-id: 301509
 
 minizip-ng:
   variables:

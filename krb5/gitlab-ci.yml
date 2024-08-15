@@ -1,6 +1,6 @@
 # Build krb5 from https://github.com/microsoft/vcpkg/tree/master/ports/krb5
 
-# release-monitoring-project-id: 5840
+# release-monitoring-project-id: 13287
 
 krb5:
   variables:
