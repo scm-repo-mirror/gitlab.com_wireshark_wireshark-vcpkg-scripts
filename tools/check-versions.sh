@@ -15,7 +15,7 @@ printf "vcpkg single\n"
 printf "%-15s %10s %10s\n" "Package" "Our ver" "vcpkg ver"
 
 for PKG in "${SINGLE_PACKAGES[@]}" ; do
-    OUR_VER=$(grep PKG_VERSION "$REPO_DIR/$PKG/gitlab-ci.yml" | awk '{gsub(/"/, "", $2); print $2}')
+    OUR_VER=$(grep '^  *PKG_VERSION' "$REPO_DIR/$PKG/gitlab-ci.yml" | awk '{gsub(/"/, "", $2); print $2}')
     OUR_VER=${OUR_VER%-*}
 
     VCPKG_VER=$(
