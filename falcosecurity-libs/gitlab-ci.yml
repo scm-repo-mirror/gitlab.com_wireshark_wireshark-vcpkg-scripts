@@ -57,10 +57,10 @@ falcosecurity-plugins:
   image: mstorsjo/llvm-mingw
   stage: build
   variables:
-    PLUGINS_COMMIT: "b69d0d0"
+    PLUGINS_COMMIT: "2277f83"
     # PKG_VERSION is derived from the commit date below.
-    WS_REVISION: "1"
-    GO_VERSION: "1.22.4"
+    WS_REVISION: "2"
+    GO_VERSION: "1.23.2"
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
     when: manual
@@ -76,7 +76,7 @@ falcosecurity-plugins:
     - tar -xf go${GO_VERSION}.linux-amd64.tar.gz
     - export PATH=$PATH:${CI_PROJECT_DIR}/go/bin
     - git clone https://github.com/falcosecurity/plugins.git falcosecurity-plugins
-    - cd falcosecurity-plugins/plugins/cloudtrail
+    - cd falcosecurity-plugins/plugins
     - git checkout $PLUGINS_COMMIT
     - PKG_VERSION=$( git show --no-patch --format=%cd --date=short HEAD )
     - mkdir "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws"
@@ -87,16 +87,26 @@ falcosecurity-plugins:
     - export GOARCH=arm64
     - export CC=/opt/llvm-mingw/bin/aarch64-w64-mingw32-gcc
     - export CXX=/opt/llvm-mingw/bin/aarch64-w64-mingw32-g++
+    - cd cloudtrail
     - make clean
     - make
     - mv libcloudtrail.so "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/cloudtrail.dll"
+    - cd ../gcpaudit
+    - make clean
+    - make
+    - mv libgcpaudit.so "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/gcpaudit.dll"
     # x64
     - export GOARCH=amd64
     - export CC=/opt/llvm-mingw/bin/x86_64-w64-mingw32-gcc
     - export CXX=/opt/llvm-mingw/bin/x86_64-w64-mingw32-g++
+    - cd ../cloudtrail
     - make clean
     - make
     - mv libcloudtrail.so "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/cloudtrail.dll"
+    - cd ../gcpaudit
+    - make clean
+    - make
+    - mv libgcpaudit.so "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/gcpaudit.dll"
     - cd "${CI_PROJECT_DIR}"
     - cp falcosecurity-libs/README.plugins.md ${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/README.md
     - cp falcosecurity-libs/README.plugins.md ${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/README.md
