@@ -6,7 +6,7 @@ import re
 
 # To use this, you must first download and extract
 # https://repo.msys2.org/mingw/clang64/clang64.db.tar.zst
-# and https://repo.msys2.org/mingw/clang64/clangarm64.db.tar.zst
+# and https://repo.msys2.org/mingw/clangarm64/clangarm64.db.tar.zst
 
 packages = []
 
