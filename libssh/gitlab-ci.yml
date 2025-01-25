@@ -8,7 +8,7 @@ libssh:
   image: mstorsjo/llvm-mingw
   stage: build
   variables:
-    PKG_VERSION: "0.11.0"
+    PKG_VERSION: "0.11.1"
     WS_REVISION: "1"
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
@@ -24,28 +24,28 @@ libssh:
     - curl -JLO https://www.libssh.org/files/0.11/libssh-$PKG_VERSION.tar.xz
     - |
       sha256sum --check <<SHA256
-      860e814579e7606f3fc3db98c5807bef2ab60f793ec871d81bcd23acdcdd3e91  libssh-0.11.0.tar.xz
+      14b7dcc72e91e08151c58b981a7b570ab2663f630e7d2837645d5a9c612c1b79  libssh-0.11.1.tar.xz
       SHA256
     - |
       arm64_urls=(
         https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libgcrypt-1.11.0-2-any.pkg.tar.zst
-        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libgpg-error-1.50-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libgpg-error-1.51-1-any.pkg.tar.zst
         https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-zlib-1.3.1-1-any.pkg.tar.zst
       )
 
       x64_urls=(
         https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libgcrypt-1.11.0-2-any.pkg.tar.zst
-        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libgpg-error-1.50-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libgpg-error-1.51-1-any.pkg.tar.zst
         https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-zlib-1.3.1-1-any.pkg.tar.zst
       )
     - for url in "${arm64_urls[@]}" "${x64_urls[@]}" ; do curl -JLO $url ; done
     - |
       sha256sum --check <<SHA256
       c3e2798d317217b00ba3c5aa008be58a86c88a54ca40f886d1a6659469318ad1  mingw-w64-clang-aarch64-libgcrypt-1.11.0-2-any.pkg.tar.zst
-      d1549f05505c18d4ddef7f31ff0f38eeb27a25e1e8321b7f1f77cc547af22830  mingw-w64-clang-aarch64-libgpg-error-1.50-1-any.pkg.tar.zst
+      3956a4582dd3b85910af9d914899de71355dc23b8a076f38d4f3f27823cd7f34  mingw-w64-clang-aarch64-libgpg-error-1.51-1-any.pkg.tar.zst
       9d63de512ba0e140eff90c4144e9b457a2b2cfee085f7bb7247e376535c4bd64  mingw-w64-clang-aarch64-zlib-1.3.1-1-any.pkg.tar.zst
       e5b2bbafdc62c2d8b166d27e3b8f6c4c2a573c6de234c623173910ed350df5fe  mingw-w64-clang-x86_64-libgcrypt-1.11.0-2-any.pkg.tar.zst
-      367fc34761a3e9f3f650cf8dd8f218f616e37afc415e8beb2e943f1ecee78fe8  mingw-w64-clang-x86_64-libgpg-error-1.50-1-any.pkg.tar.zst
+      650e9289f793120646914aa360ec8edd22ea0d24b01824140778e9430b3ab56d  mingw-w64-clang-x86_64-libgpg-error-1.51-1-any.pkg.tar.zst
       b7f0c06e6d48128209a3a441f96b92351e565a0d031278c56a8db8a9b5ec291a  mingw-w64-clang-x86_64-zlib-1.3.1-1-any.pkg.tar.zst
       SHA256
     - for zst in mingw-w64-clang-*.tar.zst ; do zstdcat $zst | tar -xf - ; done
@@ -77,8 +77,6 @@ libssh:
         rm -rf libssh-$PKG_VERSION
         tar -xf libssh-$PKG_VERSION.tar.xz
         cd libssh-$PKG_VERSION
-        # Fix https://gitlab.com/libssh/libssh-mirror/-/issues/196
-        sed -i -e 's/out, unsigned long len/out, size_t len/g' src/libgcrypt.c
         mkdir build
         cd build
         export CC=${tool_prefix}clang
