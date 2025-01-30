@@ -5,7 +5,7 @@
 minizip-ng:
   variables:
     PORT_VCPKG_COMMIT: ${CURRENT_VCPKG_TAG}
-    PKG_VERSION: "4.0.5-1"
+    PKG_VERSION: "4.0.7-1"
   extends: .build-vcpkg-single
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
