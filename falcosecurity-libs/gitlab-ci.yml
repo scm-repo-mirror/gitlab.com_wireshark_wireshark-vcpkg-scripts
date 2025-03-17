@@ -57,7 +57,7 @@ falcosecurity-plugins:
   image: mstorsjo/llvm-mingw
   stage: build
   variables:
-    PLUGINS_COMMIT: "2277f83"
+    PLUGINS_COMMIT: "e09e250"
     # PKG_VERSION is derived from the commit date below.
     WS_REVISION: "2"
     GO_VERSION: "1.23.2"
