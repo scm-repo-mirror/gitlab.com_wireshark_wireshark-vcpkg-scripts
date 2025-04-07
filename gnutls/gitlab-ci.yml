@@ -57,7 +57,7 @@ gnutls:
       afbe8c52c1c2cec9c47cc3ff00f1796ef1b4ddfa61bd587dff02e49bf26f2edb  mingw-w64-clang-aarch64-libffi-3.4.7-1-any.pkg.tar.zst
       afb6f38a79e444d854d14d6477f1582faf390fd1682e7cb80108d7e97748f774  mingw-w64-clang-aarch64-libiconv-1.18-1-any.pkg.tar.zst
       1b82a3e2bc31348b5fda74fed80e89650631d76f7e4ac1921e392d7504a06f5d  mingw-w64-clang-aarch64-libtasn1-4.20.0-1-any.pkg.tar.zst
-      7f2f9b450026fa576d333aa5b6c5093e827477dfe4a402a7264b6b943a889581  mimingw-w64-clang-aarch64-libwinpthread-git-12.0.0.r81.g90abf784a-1-any.pkg.tar.zst
+      7f2f9b450026fa576d333aa5b6c5093e827477dfe4a402a7264b6b943a889581  mingw-w64-clang-aarch64-libwinpthread-git-12.0.0.r81.g90abf784a-1-any.pkg.tar.zst
       16871093b3bd6f02358e6f30c32d351f326a9d2460ff440d7532cd4b03a20e26  mingw-w64-clang-aarch64-nettle-3.10.1-1-any.pkg.tar.zst
       39a809bc6559b91a9fc01412e7c785c80187b96c2ad47d32ca0c5a6c5bc72243  mingw-w64-clang-aarch64-p11-kit-0.25.5-1-any.pkg.tar.zst
 
