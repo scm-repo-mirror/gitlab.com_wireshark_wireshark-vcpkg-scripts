@@ -12,7 +12,7 @@ variables:
   # fd766eba2 fixes https://github.com/microsoft/vcpkg/pull/28919
   # 69efe9cc2 fixes https://github.com/microsoft/vcpkg/pull/30546
   # Tag at https://github.com/microsoft/vcpkg
-  CURRENT_VCPKG_TAG: "2025.01.13"
+  CURRENT_VCPKG_TAG: "2025.03.19"
 
 stages:
   - build-export-prereqs
@@ -71,8 +71,8 @@ cache:
       - ${PORT_NAME}-*.zip
 
 include:
-  - local: 'brotli/gitlab-ci.yml'
   - local: 'bcg729/gitlab-ci.yml'
+  - local: 'brotli/gitlab-ci.yml'
   - local: 'c-ares/gitlab-ci.yml'
   - local: 'falcosecurity-libs/gitlab-ci.yml'
   - local: 'gnutls/gitlab-ci.yml'

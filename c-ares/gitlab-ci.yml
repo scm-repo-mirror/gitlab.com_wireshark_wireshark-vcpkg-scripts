@@ -5,7 +5,8 @@
 c-ares:
   variables:
     PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
-    PKG_VERSION: "1.28.1-1"
+    PKG_VERSION: "1.34.4"
+    WS_REVISION: "1"
   extends: .build-vcpkg-single
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
