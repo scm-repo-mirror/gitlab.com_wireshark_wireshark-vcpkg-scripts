@@ -43,7 +43,11 @@ libilbc:
         mkdir "$destdir"
 
         rm -rf libilbc-$PKG_VERSION
+<<<<<<< Updated upstream
         tar -xf libilbc-$PKG_VERSION.tar.zst
+=======
+        tar --use-compress-program=unzstd -xf libilbc-$PKG_VERSION.tar.zst
+>>>>>>> Stashed changes
         cd libilbc-$PKG_VERSION
         ./configure \
           CC=/opt/llvm-mingw/bin/${host_triplet}-clang \
