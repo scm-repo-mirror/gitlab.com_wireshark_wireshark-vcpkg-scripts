@@ -25,7 +25,7 @@ libilbc:
     - curl -JLO https://github.com/TimothyGu/libilbc/releases/download/${PKG_VERSION}/libilbc-${PKG_VERSION}.tar.zst
     - |
       sha256sum --check <<SHA256
-      88e2dc14e1fccd7b7a0d7f84e96ac22a33c3c86820cee4b0a05e3dcc08c2b096  libilbc-${PKG_VERSION}.tar.bz2
+      88e2dc14e1fccd7b7a0d7f84e96ac22a33c3c86820cee4b0a05e3dcc08c2b096  libilbc-${PKG_VERSION}.tar.zst
       SHA256
     - |
       set -x
@@ -43,7 +43,7 @@ libilbc:
         mkdir "$destdir"
 
         rm -rf libilbc-$PKG_VERSION
-        tar -xf libilbc-$PKG_VERSION.tar.bz2
+        tar -xf libilbc-$PKG_VERSION.tar.zst
         cd libilbc-$PKG_VERSION
         ./configure \
           CC=/opt/llvm-mingw/bin/${host_triplet}-clang \
@@ -53,7 +53,7 @@ libilbc:
         make
         make install
         cd ..
-        mv "$destdir/lib/libilbc.dll.a" "$destdir/lib/libilbc-2.lib"
+        mv "$destdir/lib/libilbc.dll.a" "$destdir/lib/libilbc-3.lib"
         {
           echo "Downloaded from https://github.com/TimothyGu/libilbc/releases/ and built using MinGW-w64"
           printf "\nOther comments:\n"
