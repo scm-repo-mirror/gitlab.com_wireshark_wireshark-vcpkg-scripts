@@ -22,7 +22,7 @@ libilbc:
     - build_prefix=$( pwd )
     - DEBIAN_FRONTEND=noninteractive apt-get update
     - DEBIAN_FRONTEND=noninteractive apt-get --yes install bison flex libtool libtool-bin
-    - curl -JLO https://github.com/TimothyGu/libilbc/releases/download/${PKG_VERSION}/libilbc-${PKG_VERSION}.tar.zst
+    - curl -JLO https://github.com/TimothyGu/libilbc/releases/download/v${PKG_VERSION}/libilbc-${PKG_VERSION}.tar.zst
     - |
       sha256sum --check <<SHA256
       70a37660e59f999dbde8fd10fb0fb375baf8dd02093ab4b32f94bc4abaac4358  libilbc-${PKG_VERSION}.tar.zst
