@@ -47,7 +47,7 @@ libilbc:
         mkdir "$destdir"
 
         rm -rf libilbc-$PKG_VERSION
-        tar -xf libilbc-$PKG_VERSION.tar.zst
+        tar -xf libilbc-$PKG_VERSION.tar.bz2
         #tar --use-compress-program=unzstd -xf libilbc-$PKG_VERSION.tar.zst
         cd libilbc-$PKG_VERSION
         ./configure \
