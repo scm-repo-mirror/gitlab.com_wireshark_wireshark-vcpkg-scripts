@@ -21,7 +21,7 @@ libilbc:
   script:
     - build_prefix=$( pwd )
     - DEBIAN_FRONTEND=noninteractive apt-get update
-    - DEBIAN_FRONTEND=noninteractive apt-get --yes install bison flex libtool libtool-bin libstd
+    - DEBIAN_FRONTEND=noninteractive apt-get --yes install bison flex libtool libtool-bin libzstd
     - curl -JLO https://github.com/TimothyGu/libilbc/releases/download/v${PKG_VERSION}/libilbc-${PKG_VERSION}.tar.zst
     - |
       sha256sum --check <<SHA256
