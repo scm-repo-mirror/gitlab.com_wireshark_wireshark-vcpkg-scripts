@@ -111,6 +111,7 @@ include:
   - local: 'minizip-ng/gitlab-ci.yml'
   - local: 'opencore-amr/gitlab-ci.yml'
   - local: 'opus/gitlab-ci.yml'
+  - local: 'pcre2/gitlab-ci.yml'
   - local: 'sbc/gitlab-ci.yml'
   - local: 'snappy/gitlab-ci.yml'
   - local: 'spandsp/gitlab-ci.yml'
