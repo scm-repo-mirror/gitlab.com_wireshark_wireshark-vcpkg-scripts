@@ -26,8 +26,7 @@ cache:
 
 .build-vcpkg: &build-vcpkg
   stage: build
-  tags:
-    - wireshark-windows-thirdparty
+  tags: [ wireshark-windows-thirdparty ]
   before_script:
     # - Get-Location
     # https://gitlab.com/gitlab-org/ci-cd/shared-runners/images/gcp/windows-containers/blob/master/cookbooks/preinstalled-software/README.md
@@ -69,6 +68,26 @@ cache:
     name: "$CI_JOB_NAME-$PKG_VERSION"
     paths:
       - ${PORT_NAME}-*.zip
+
+.build-macos: &build-macos
+  stage: build
+  tags: [ saas-macos-medium-m1 ] # https://docs.gitlab.com/ee/ci/runners/saas/macos/environment.html
+  variables:
+    # Others might be set in include/macos.sh
+    - INSTALLATION_PREFIX: "/tmp/wireshark-macos-universal-libs"
+    - MIN_MACOS_TARGET: "12.0"
+    - MACOS_PCRE2_VERSION: "10.45"
+    - MACOS_PCRE2_WS_REVISION: "1"
+    - MACOS_GLIB2_VERSION: "2.84.1"
+    - MACOS_GLIB2_WS_REVISION: "1"
+  before_script:
+    - mkdir -p "$INSTALLATION_PREFIX"
+    - source include/macos.sh
+  artifacts:
+    name: "$CI_JOB_NAME-$PKG_VERSION"
+    paths:
+      - ${ARTIFACT_NAME}-*.zip
+  needs: []
 
 include:
   - local: 'bcg729/gitlab-ci.yml'
