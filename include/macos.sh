@@ -37,13 +37,14 @@ COMMON_CMAKE_FLAGS=(
 )
 
 function install_prerequsities() (
-    mkdir /prerequisites
+    prereq_dir=/tmp/prerequisites
+    mkdir $prereq_dir
     for prereq in "${@}" ; do
         echo "installing $prereq"
-        cd /prerequisites
+        cd prereq_dir
         curl -JLO curl -JLO https://dev-libs.wireshark.org/macos/packages/${prereq}
         cd "$INSTALLATION_PREFIX"
-        tar -xf /prerequisites/$(basename ${prereq})-macos-universal.tar.xz
+        tar -xf /tmp/prerequisites/$(basename ${prereq})-macos-universal.tar.xz
     done
 )
 
