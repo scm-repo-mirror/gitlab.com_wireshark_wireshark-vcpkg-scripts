@@ -44,7 +44,7 @@ function install_prerequsities() (
         cd $prereq_dir
         curl -JLO curl -JLO https://dev-libs.wireshark.org/macos/packages/${prereq}
         cd "$INSTALLATION_PREFIX"
-        tar -xf /tmp/prerequisites/$(basename ${prereq})-macos-universal.tar.xz
+        tar -xf /tmp/prerequisites/$(basename ${prereq})
     done
 )
 
