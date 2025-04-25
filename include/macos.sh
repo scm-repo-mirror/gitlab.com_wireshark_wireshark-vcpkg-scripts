@@ -40,8 +40,8 @@ function install_prerequsities() (
     prereq_dir=/tmp/prerequisites
     mkdir $prereq_dir
     for prereq in "${@}" ; do
-        echo "installing $prereq"
-        cd prereq_dir
+        echo "Installing $prereq"
+        cd $prereq_dir
         curl -JLO curl -JLO https://dev-libs.wireshark.org/macos/packages/${prereq}
         cd "$INSTALLATION_PREFIX"
         tar -xf /tmp/prerequisites/$(basename ${prereq})-macos-universal.tar.xz
