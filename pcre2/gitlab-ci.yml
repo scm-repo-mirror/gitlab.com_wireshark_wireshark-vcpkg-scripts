@@ -10,6 +10,7 @@ macos-pcre2:
     when: manual
   script:
   - curl -JLO https://github.com/PCRE2Project/pcre2/releases/download/pcre2-${MACOS_PCRE2_VERSION}/pcre2-${MACOS_PCRE2_VERSION}.tar.bz2
+  - echo "$MACOS_PCRE2_SHA256  pcre2-${MACOS_PCRE2_VERSION}.tar.bz2" | shasum --algorithm 256 --check
   - tar -xf pcre2-${MACOS_PCRE2_VERSION}.tar.bz2
   - mkdir -p pcre2-${MACOS_PCRE2_VERSION}/build/install_root
   - cd pcre2-${MACOS_PCRE2_VERSION}/build

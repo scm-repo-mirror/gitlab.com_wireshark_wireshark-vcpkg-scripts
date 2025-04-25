@@ -1,0 +1,34 @@
+# release-monitoring-project-id: 14743
+
+macos-glib2:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_GLIB2_VERSION-$MACOS_GLIB2_WS_REVISION"
+    ARTIFACT_NAME: "pcre2-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - install_prerequsites pcre2/pcre2-$MACOS_PCRE2_VERSION-$MACOS_PCRE2_WS_REVISION-macos-universal.tar.xz
+  - brew install meson
+  - curl -JLO https://download.gnome.org/sources/glib/2.84/glib-${MACOS_GLIB2_VERSION}.tar.xz
+  - tar -xf glib-${MACOS_GLIB2_VERSION}.tar.xz
+  - echo "${MACOS_GLIB2_SHA256}  glib-${MACOS_GLIB2_VERSION}.tar.xz" | shasum --algorithm 256 --check
+  - cd glib-${MACOS_GLIB2_VERSION}
+  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS $UNIVERSAL_FLAGS" OBJCFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch x86_64" CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch x86_64" LDFLAGS="$LDLAGS $VERSION_MIN_FLAGS -arch x86_64" meson setup --pkg-config-path $INSTALLATION_PREFIX/lib/pkgconfig _build_x86_64
+  - cd _build_x86_64
+  - ninja
+  - cd ..
+  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS $UNIVERSAL_FLAGS" OBJCFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch arm64" CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch arm64" LDFLAGS="$LDLAGS $VERSION_MIN_FLAGS -arch arm64" meson setup _build_arm64
+  - cd _build_arm64
+  - ninja
+  - for dylib in $(find . -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ../_build_x86_64/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
+  - diff -urN _build_arm64/glib/glibconfig.h _build_x86_64/glib/glibconfig.h
+  - ninja install
+  - cd $INSTALLATION_PREFIX
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME ./*
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
+  needs: []
