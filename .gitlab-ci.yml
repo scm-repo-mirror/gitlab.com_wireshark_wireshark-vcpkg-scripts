@@ -106,6 +106,7 @@ include:
   - local: 'brotli/gitlab-ci.yml'
   - local: 'c-ares/gitlab-ci.yml'
   - local: 'falcosecurity-libs/gitlab-ci.yml'
+  - local: 'glib2/gitlab-ci.yml'
   - local: 'gnutls/gitlab-ci.yml'
   - local: 'nghttp2/gitlab-ci.yml'
   - local: 'nghttp3/gitlab-ci.yml'
