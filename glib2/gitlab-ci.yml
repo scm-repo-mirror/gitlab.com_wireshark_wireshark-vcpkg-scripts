@@ -9,7 +9,7 @@ macos-glib2:
   - if: '$CI_PIPELINE_SOURCE == "push"'
     when: manual
   script:
-  - install_prerequsites pcre2/pcre2-$MACOS_PCRE2_VERSION-$MACOS_PCRE2_WS_REVISION-macos-universal.tar.xz
+  - install_prerequsities pcre2/pcre2-$MACOS_PCRE2_VERSION-$MACOS_PCRE2_WS_REVISION-macos-universal.tar.xz
   - brew install meson
   - curl -JLO https://download.gnome.org/sources/glib/2.84/glib-${MACOS_GLIB2_VERSION}.tar.xz
   - tar -xf glib-${MACOS_GLIB2_VERSION}.tar.xz
