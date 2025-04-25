@@ -20,7 +20,7 @@ macos-gettext:
   - cd gettext-runtime
   - make "${MAKE_BUILD_OPTS[@]}"
   - make install
-  - cd $DESTDIR
+  - cd $DESTDIR/$INSTALLATION_PREFIX
   - check_dylibs
   - rpathify_dylibs
   - fixup_pkg_config
