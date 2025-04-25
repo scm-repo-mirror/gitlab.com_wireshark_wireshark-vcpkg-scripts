@@ -2,8 +2,8 @@
 
 macos-pcre2:
   variables:
-  - ARTIFACT_VERSION: "$MACOS_PCRE2_VERSION-$MACOS_PCRE2_WS_REVISION"
-  - ARTIFACT_NAME: "pcre2-$ARTIFACT_VERSION-macos-universal.tar.xz"
+    ARTIFACT_VERSION: "$MACOS_PCRE2_VERSION-$MACOS_PCRE2_WS_REVISION"
+    ARTIFACT_NAME: "pcre2-$ARTIFACT_VERSION-macos-universal.tar.xz"
   extends: .build-macos
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
