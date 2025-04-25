@@ -80,7 +80,17 @@ cache:
     MACOS_PCRE2_WS_REVISION: "1"
     MACOS_GLIB2_VERSION: "2.84.1"
     MACOS_GLIB2_WS_REVISION: "1"
+    HOMEBREW_NO_AUTO_UPDATE: "1"
+    HOMEBREW_DISPLAY_INSTALL_TIMES: "1"
+    HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    HOMEBREW_NO_INSTALL_UPGRADE: "1"
+    HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: "1"
+    HOMEBREW_NO_UPDATE_REPORT_NEW: "1"
   before_script:
+    - brew --version
+    - printf "\e[0Ksection_start:%s:brew_section[collapsed=true]\r\e[0KInstalling prerequisites" "$( date +%s)"
+    - brew install cmake ninja
+    - printf "\e[0Ksection_end:%s:brew_section\r\e[0K" "$( date +%s)"
     - mkdir -p "$INSTALLATION_PREFIX"
     - source include/macos.sh
   artifacts:
