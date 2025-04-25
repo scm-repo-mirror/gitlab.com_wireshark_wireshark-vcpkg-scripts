@@ -42,7 +42,7 @@ function install_prerequsities() (
     for prereq in "${@}" ; do
         echo "Installing $prereq"
         cd $prereq_dir
-        curl -JLO curl -JLO https://dev-libs.wireshark.org/macos/packages/${prereq}
+        curl "${CURL_REMOTE_NAME_OPTS[@]}" https://dev-libs.wireshark.org/macos/packages/${prereq}
         cd "$INSTALLATION_PREFIX"
         tar -xf /tmp/prerequisites/$(basename ${prereq})
     done

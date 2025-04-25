@@ -11,7 +11,7 @@ macos-glib2:
   script:
   - install_prerequsities pcre2/pcre2-$MACOS_PCRE2_VERSION-$MACOS_PCRE2_WS_REVISION-macos-universal.tar.xz
   - brew install meson
-  - curl -JLO https://download.gnome.org/sources/glib/2.84/glib-${MACOS_GLIB2_VERSION}.tar.xz
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://download.gnome.org/sources/glib/2.84/glib-${MACOS_GLIB2_VERSION}.tar.xz
   - tar -xf glib-${MACOS_GLIB2_VERSION}.tar.xz
   - echo "${MACOS_GLIB2_SHA256}  glib-${MACOS_GLIB2_VERSION}.tar.xz" | shasum --algorithm 256 --check
   - cd glib-${MACOS_GLIB2_VERSION}
