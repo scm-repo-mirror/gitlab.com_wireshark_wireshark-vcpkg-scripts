@@ -39,6 +39,7 @@ COMMON_CMAKE_FLAGS=(
 function install_prerequsities() (
     prereq_dir=/tmp/prerequisites
     mkdir $prereq_dir
+    set -v
     for prereq in "${@}" ; do
         echo "Installing $prereq"
         cd $prereq_dir
@@ -46,12 +47,17 @@ function install_prerequsities() (
         cd "$INSTALLATION_PREFIX"
         tar -xf /tmp/prerequisites/$(basename ${prereq})
     done
+    set +v
 )
 
 function check_dylibs() {
+    # XXX Check minimum target as well?
     for dylib in $(find . -type f -name "*.dylib" ); do
-        # XXX Check minimum target?
-        lipo -archs "$dylib" | grep "x86_64 arm64" > /dev/null
+        archs=$(lipo -archs "$dylib")
+        if [[ $archs != "x86_64 arm64" ]] ; then
+            printf "Invalid architectures for %s: %s\\n" "$dylib" "$archs"
+            exit 1
+        fi
     done
 }
 
