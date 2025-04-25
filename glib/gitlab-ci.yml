@@ -2,8 +2,8 @@
 
 macos-glib2:
   variables:
-    ARTIFACT_VERSION: "$MACOS_GLIB2_VERSION-$MACOS_GLIB2_WS_REVISION"
-    ARTIFACT_NAME: "pcre2-$ARTIFACT_VERSION-macos-universal.tar.xz"
+    ARTIFACT_VERSION: "$MACOS_GLIB_VERSION-$MACOS_GLIB_WS_REVISION"
+    ARTIFACT_NAME: "glib-$ARTIFACT_VERSION-macos-universal.tar.xz"
   extends: .build-macos
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
@@ -11,10 +11,10 @@ macos-glib2:
   script:
   - install_prerequsities gettext/gettext-$MACOS_GETTEXT_VERSION-$MACOS_GETTEXT_WS_REVISION-macos-universal.tar.xz pcre2/pcre2-$MACOS_PCRE2_VERSION-$MACOS_PCRE2_WS_REVISION-macos-universal.tar.xz
   - brew install meson
-  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://download.gnome.org/sources/glib/2.84/glib-${MACOS_GLIB2_VERSION}.tar.xz
-  - tar -xf glib-${MACOS_GLIB2_VERSION}.tar.xz
-  - echo "${MACOS_GLIB2_SHA256}  glib-${MACOS_GLIB2_VERSION}.tar.xz" | shasum --algorithm 256 --check
-  - cd glib-${MACOS_GLIB2_VERSION}
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://download.gnome.org/sources/glib/2.84/glib-${MACOS_GLIB_VERSION}.tar.xz
+  - tar -xf glib-${MACOS_GLIB_VERSION}.tar.xz
+  - echo "${MACOS_GLIB_SHA256}  glib-${MACOS_GLIB_VERSION}.tar.xz" | shasum --algorithm 256 --check
+  - cd glib-${MACOS_GLIB_VERSION}
   - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch x86_64" OBJCFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch x86_64" CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch x86_64" LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch x86_64" meson setup --prefix $INSTALLATION_PREFIX --pkg-config-path $INSTALLATION_PREFIX/lib/pkgconfig _build_x86_64
   - cd _build_x86_64
   - ninja
