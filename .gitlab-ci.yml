@@ -77,12 +77,15 @@ cache:
     INSTALLATION_PREFIX: "/tmp/wireshark-macos-universal-libs"
     DESTDIR: "/tmp/staging"
     MIN_MACOS_TARGET: "12.0"
-    MACOS_PCRE2_VERSION: "10.45"
-    MACOS_PCRE2_SHA256: "21547f3516120c75597e5b30a992e27a592a31950b5140e7b8bfde3f192033c4"
-    MACOS_PCRE2_WS_REVISION: "1"
+    MACOS_GETTEXT_VERSION: "0.24"
+    MACOS_GETTEXT_SHA256: "c918503d593d70daf4844d175a13d816afacb667c06fba1ec9dcd5002c1518b7"
+    MACOS_GETTEXT_WS_REVISION: "1"
     MACOS_GLIB2_VERSION: "2.84.1"
     MACOS_GLIB2_SHA256: "2b4bc2ec49611a5fc35f86aca855f2ed0196e69e53092bab6bb73396bf30789a"
     MACOS_GLIB2_WS_REVISION: "1"
+    MACOS_PCRE2_VERSION: "10.45"
+    MACOS_PCRE2_SHA256: "21547f3516120c75597e5b30a992e27a592a31950b5140e7b8bfde3f192033c4"
+    MACOS_PCRE2_WS_REVISION: "1"
     HOMEBREW_NO_AUTO_UPDATE: "1"
     HOMEBREW_DISPLAY_INSTALL_TIMES: "1"
     HOMEBREW_NO_INSTALL_CLEANUP: "1"
@@ -107,6 +110,7 @@ include:
   - local: 'brotli/gitlab-ci.yml'
   - local: 'c-ares/gitlab-ci.yml'
   - local: 'falcosecurity-libs/gitlab-ci.yml'
+  - local: 'gettext/gitlab-ci.yml'
   - local: 'glib2/gitlab-ci.yml'
   - local: 'gnutls/gitlab-ci.yml'
   - local: 'nghttp2/gitlab-ci.yml'
