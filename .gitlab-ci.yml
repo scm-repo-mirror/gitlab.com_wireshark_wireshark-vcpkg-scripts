@@ -72,9 +72,10 @@ cache:
 .build-macos: &build-macos
   stage: build
   tags: [ saas-macos-medium-m1 ] # https://docs.gitlab.com/ee/ci/runners/saas/macos/environment.html
+  # Other variables might be set in include/macos.sh
   variables:
-    # Others might be set in include/macos.sh
     INSTALLATION_PREFIX: "/tmp/wireshark-macos-universal-libs"
+    DESTDIR: "/tmp/staging"
     MIN_MACOS_TARGET: "12.0"
     MACOS_PCRE2_VERSION: "10.45"
     MACOS_PCRE2_SHA256: "21547f3516120c75597e5b30a992e27a592a31950b5140e7b8bfde3f192033c4"

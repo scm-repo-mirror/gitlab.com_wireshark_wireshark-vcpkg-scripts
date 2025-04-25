@@ -25,7 +25,7 @@ macos-glib2:
   - for dylib in $(find . -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ../_build_x86_64/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
   - diff -urN _build_arm64/glib/glibconfig.h _build_x86_64/glib/glibconfig.h
   - ninja install
-  - cd $INSTALLATION_PREFIX
+  - cd $DESTDIR
   - check_dylibs
   - rpathify_dylibs
   - fixup_pkg_config
