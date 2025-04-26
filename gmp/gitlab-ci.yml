@@ -13,7 +13,20 @@ macos-gmp:
   - cd gmp-${MACOS_GMP_VERSION}
   - mkdir _build_x86_64 _build_arm64 /tmp/stage_x86_64
   - cd _build_x86_64
-  # "nehalem" is required for older CPU support. #20348
+  # --enable-fat generates code for different generations of the same processor,
+  # not different processors: https://gmplib.org/manual/Notes-for-Package-Builds.html
+  #
+  # According to
+  #
+  #   https://www.mail-archive.com/gmp-bugs@gmplib.org/msg01492.html
+  #
+  # and other pages, the Shiny New Linker in Xcode 15 causes this
+  # build to fail with "ld: branch8 out of range 384833 in
+  # ___gmpn_add_nc_x86_64"; linking with -ld64 is a workaround.
+  #
+  # "nehalem" is required for older CPU support. See #20348 and
+  # https://gmplib.org/list-archives/gmp-bugs/2024-October/005539.html
+  # for details.
   - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch x86_64" CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch x86_64" LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -ld64 -arch x86_64" ../configure "${CONFIGURE_OPTS[@]}" --disable-static --enable-fat --build=nehalem-apple-darwin18 --host=x86_64-apple-darwin
   - make "${MAKE_BUILD_OPTS[@]}"
   - make check
