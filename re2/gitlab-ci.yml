@@ -17,7 +17,7 @@ macos-re2:
   - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}" -DBUILD_SHARED_LIBS=ON -DRE2_BUILD_TESTING=OFF ..
   - cmake --build . --parallel
   - cmake --install .
-  - mkdir "$DESTDIR/$PREFIX/lib/pkgconfig"
+  - mkdir "$DESTDIR/$INSTALLATION_PREFIX/lib/pkgconfig"
   - sed -e 's:@includedir@:$\{pcfiledir\}/../../include:g' -e 's:@libdir@:$\{pcfiledir\}/..:g' < ../re2.pc > "$DESTDIR/$PREFIX/lib/pkgconfig/re2.pc"
   - cd $DESTDIR/$INSTALLATION_PREFIX
   - check_dylibs
