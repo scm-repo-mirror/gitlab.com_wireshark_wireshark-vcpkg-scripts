@@ -1,0 +1,26 @@
+# release-monitoring-project-id: 14743
+
+macos-oneTBB:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_ONETBB_VERSION-$MACOS_ONETBB_WS_REVISION"
+    ARTIFACT_NAME: "oneTBB-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - curl --fail-with-body --location --output oneTBB-${MACOS_ONETBB_VERSION}.tar.gz https://github.com/uxlfoundation/oneTBB/archive/refs/tags/v${MACOS_ONETBB_VERSION}.tar.gz
+  - echo "$MACOS_ONETBB_SHA256  oneTBB-${MACOS_ONETBB_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf oneTBB-${MACOS_ONETBB_VERSION}.tar.gz
+  - mkdir oneTBB-${MACOS_ONETBB_VERSION}/build
+  - cd oneTBB-${MACOS_ONETBB_VERSION}/build
+  - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}" -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DTBB_DISABLE_HWLOC_AUTOMATIC_SEARCH=ON -DBUILD_SHARED_LIBS=ON -DTBB_TEST=OFF -DTBBMALLOC_BUILD=OFF ..
+  - cmake --build . --parallel
+  - cmake --install .
+  - cd $DESTDIR/$INSTALLATION_PREFIX
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME ./*
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
+  needs: []

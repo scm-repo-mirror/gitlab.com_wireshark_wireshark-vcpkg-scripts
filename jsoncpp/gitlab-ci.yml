@@ -12,7 +12,7 @@ macos-jsoncpp:
   - curl --fail-with-body --location --output jsoncpp-${MACOS_JSONCPP_VERSION}.tar.bz2 https://github.com/open-source-parsers/jsoncpp/archive/refs/tags/${MACOS_JSONCPP_VERSION}.tar.gz
   - echo "$MACOS_JSONCPP_SHA256  jsoncpp-${MACOS_JSONCPP_VERSION}.tar.bz2" | shasum --algorithm 256 --check
   - tar -xf jsoncpp-${MACOS_JSONCPP_VERSION}.tar.bz2
-  - mkdir -p jsoncpp-${MACOS_JSONCPP_VERSION}/build
+  - mkdir jsoncpp-${MACOS_JSONCPP_VERSION}/build
   - cd jsoncpp-${MACOS_JSONCPP_VERSION}/build
   - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}" -DBUILD_STATIC_LIBS=OFF ..
   - cmake --build . --parallel
