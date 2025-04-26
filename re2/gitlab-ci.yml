@@ -18,7 +18,7 @@ macos-re2:
   - cmake --build . --parallel
   - cmake --install .
   - mkdir "$DESTDIR/$INSTALLATION_PREFIX/lib/pkgconfig"
-  - sed -e 's:@includedir@:$\{pcfiledir\}/../../include:g' -e 's:@libdir@:$\{pcfiledir\}/..:g' < ../re2.pc > "$DESTDIR/$PREFIX/lib/pkgconfig/re2.pc"
+  - sed -e 's:@includedir@:$\{pcfiledir\}/../../include:g' -e 's:@libdir@:$\{pcfiledir\}/..:g' < ../re2.pc > "$DESTDIR/$INSTALLATION_PREFIX/lib/pkgconfig/re2.pc"
   - cd $DESTDIR/$INSTALLATION_PREFIX
   - check_dylibs
   - rpathify_dylibs
