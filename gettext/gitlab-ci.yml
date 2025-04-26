@@ -17,6 +17,7 @@ macos-gettext:
   # am_cv_func_iconv_works=yes works around https://savannah.gnu.org/bugs/index.php?66541
   # We might have to install GNU libiconv in the future.
   - am_cv_func_iconv_works=yes CFLAGS="$CFLAGS $VERSION_MIN_FLAGS $UNIVERSAL_FLAGS" CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS $UNIVERSAL_FLAGS" LDLAGS="$LDLAGS $VERSION_MIN_FLAGS $UNIVERSAL_FLAGS" ../configure "${CONFIGURE_OPTS[@]}" --disable-csharp --disable-java --enable-relocatable --disable-static
+  # XXX Do we need the tools or libtextstyle?
   - cd gettext-runtime
   - make "${MAKE_BUILD_OPTS[@]}"
   - make install

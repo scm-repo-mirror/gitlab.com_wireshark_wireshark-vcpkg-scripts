@@ -1,0 +1,33 @@
+macos-gmp:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_GMP_VERSION-$MACOS_GMP_WS_REVISION"
+    ARTIFACT_NAME: "gmp-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://gmplib.org/download/gmp/gmp-${MACOS_GMP_VERSION}.tar.xz
+  - echo "$MACOS_GMP_SHA256  gmp-${MACOS_GMP_VERSION}.tar.xz" | shasum --algorithm 256 --check
+  - tar -xf gmp-${MACOS_GMP_VERSION}.tar.xz
+  - cd gmp-${MACOS_GMP_VERSION}
+  - mkdir _build_x86_64 _build_arm64 /tmp/stage_x86_64
+  - cd _build_x86_64
+  # "nehalem" is required for older CPU support. #20348
+  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch x86_64" CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch x86_64" LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -ld64 -arch x86_64" ../configure "${CONFIGURE_OPTS[@]}" --disable-static --enable-fat --build=nehalem-apple-darwin18 --host=x86_64-apple-darwin
+  - make "${MAKE_BUILD_OPTS[@]}"
+  - make check
+  - DESTDIR=/tmp/stage_x86_64 make install
+  - cd ../_build_arm64
+  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch arm64" CXXFLAGS="$CXXFLAGS$VERSION_MIN_FLAGS -arch arm64 " LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -ld64 -arch arm64" ../configure "${CONFIGURE_OPTS[@]}" --disable-static --enable-fat
+  - make "${MAKE_BUILD_OPTS[@]}"
+  - make check
+  - make install
+  - cd $DESTDIR/$INSTALLATION_PREFIX
+  - for dylib in $(find lib -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib /tmp/stage_x86_64/$INSTALLATION_PREFIX/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME ./*
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
+  needs: []
