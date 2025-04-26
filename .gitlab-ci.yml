@@ -128,6 +128,7 @@ include:
   - local: 'falcosecurity-libs/gitlab-ci.yml'
   - local: 'gettext/gitlab-ci.yml'
   - local: 'glib/gitlab-ci.yml'
+  - local: 'gmp/gitlab-ci.yml'
 # libgnutls 3.8.5#1  vcpkg only for mingwn yet 20240705
   - local: 'gnutls/gitlab-ci.yml'
   - local: 'jsoncpp/gitlab-ci.yml'
