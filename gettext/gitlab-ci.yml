@@ -12,7 +12,7 @@ macos-gettext:
   - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://ftp.gnu.org/pub/gnu/gettext/gettext-${MACOS_GETTEXT_VERSION}.tar.gz
   - echo "$MACOS_GETTEXT_SHA256  gettext-${MACOS_GETTEXT_VERSION}.tar.gz" | shasum --algorithm 256 --check
   - tar -xf gettext-${MACOS_GETTEXT_VERSION}.tar.gz
-  - mkdir -p gettext-${MACOS_GETTEXT_VERSION}/_build
+  - mkdir gettext-${MACOS_GETTEXT_VERSION}/_build
   - cd gettext-${MACOS_GETTEXT_VERSION}/_build
   # am_cv_func_iconv_works=yes works around https://savannah.gnu.org/bugs/index.php?66541
   # We might have to install GNU libiconv in the future.

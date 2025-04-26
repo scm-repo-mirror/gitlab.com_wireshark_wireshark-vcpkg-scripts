@@ -92,6 +92,9 @@ cache:
     MACOS_JSONCPP_VERSION: "1.9.5"
     MACOS_JSONCPP_SHA256: "f409856e5920c18d0c2fb85276e24ee607d2a09b5e7d5f0a371368903c275da2"
     MACOS_JSONCPP_WS_REVISION: "1"
+    MACOS_LIBGPG_ERROR_VERSION: "1.55"
+    MACOS_LIBGPG_ERROR_SHA256: "95b178148863f07d45df0cea67e880a79b9ef71f5d230baddc0071128516ef78"
+    MACOS_LIBGPG_ERROR_WS_REVISION: "1"
     MACOS_ONETBB_VERSION: "2022.1.0"
     MACOS_ONETBB_SHA256: "ed067603ece0dc832d2881ba5c516625ac2522c665d95f767ef6304e34f961b5"
     MACOS_ONETBB_WS_REVISION: "1"
@@ -136,6 +139,7 @@ include:
   - local: 'nghttp2/gitlab-ci.yml'
   - local: 'nghttp3/gitlab-ci.yml'
   - local: 'libgcrypt/gitlab-ci.yml'
+  - local: 'libgpg-error/gitlab-ci.yml'
   - local: 'libilbc/gitlab-ci.yml'
   - local: 'libmaxminddb/gitlab-ci.yml'
   - local: 'libpcap/gitlab-ci.yml'
