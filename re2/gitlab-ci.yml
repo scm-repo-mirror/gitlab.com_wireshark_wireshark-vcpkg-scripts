@@ -1,0 +1,72 @@
+# release-monitoring-project-id: 14743
+
+macos-re2:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_RE2_VERSION-$MACOS_RE2_WS_REVISION"
+    ARTIFACT_NAME: "re2-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://github.com/google/re2/archive/refs/tags/${MACOS_RE2_VERSION}.tar.gz
+  - echo "$MACOS_RE2_SHA256  re2-${MACOS_RE2_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf re2-${MACOS_RE2_VERSION}.tar.gz
+  - mkdir re2-${MACOS_RE2_VERSION}/_build
+  - cd re2-${MACOS_RE2_VERSION}/_build
+  - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}" -DBUILD_SHARED_LIBS=ON -DRE2_BUILD_TESTING=OFF ..
+  - cmake --build . --parallel
+  - cmake --install .
+  - cd $DESTDIR/$INSTALLATION_PREFIX
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME ./*
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
+  needs: []
+
+#!/bin/bash
+
+set -e -u -o pipefail
+
+# shellcheck disable=SC1091
+. ./setup.sh
+
+cd $DL_DIR
+
+if [ ! -f re2-${RE2_VERSION}.tar.gz ]; then
+    curl -JLO https://github.com/google/re2/archive/refs/tags/$RE2_VERSION.tar.gz
+fi
+
+cd $BUILD_DIR
+
+rm -rf re2-${RE2_VERSION}
+tar -xf $DL_DIR/re2-${RE2_VERSION}.tar.gz
+
+mkdir -p re2-${RE2_VERSION}/_build/install_root
+cd re2-${RE2_VERSION}/_build
+
+export DESTDIR=$PREFIX/build/re2-${RE2_VERSION}/_build/install_root
+
+cmake -G Ninja \
+    "${COMMON_CMAKE_FLAGS[@]}" \
+    -DBUILD_SHARED_LIBS=ON \
+    -DRE2_BUILD_TESTING=OFF \
+    ..
+cmake --build .
+cmake --install .
+rm -rf "install_root/$PREFIX/lib/cmake"
+check_dylibs
+
+mkdir "$DESTDIR/$PREFIX/lib/pkgconfig"
+sed \
+    -e 's:@includedir@:$\{pcfiledir\}/../../include:g' \
+    -e 's:@libdir@:$\{pcfiledir\}/..:g' \
+    < ../re2.pc > "install_root/$PREFIX/lib/pkgconfig/re2.pc"
+
+
+cd install_root/$PREFIX
+rpathify_dylibs
+fixup_pkg_config
+
+tar -cJf $DL_DIR/re2-$RE2_VERSION-macos-universal.tar.xz ./*

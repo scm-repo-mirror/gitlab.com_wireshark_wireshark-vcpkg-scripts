@@ -97,8 +97,8 @@ cache:
     MACOS_PCRE2_WS_REVISION: "1"
     # 2023-06-01 and later require Abseil.
     MACOS_RE2_VERSION: "2022-06-01"
-    MACOS_RE2_SHA256: ""
-    MACOS_RE2_WS_REVISION: "2022-06-01"
+    MACOS_RE2_SHA256: "f89c61410a072e5cbcf8c27e3a778da7d6fd2f2b5b1445cd4f4508bee946ab0f"
+    MACOS_RE2_WS_REVISION: "1"
 
     HOMEBREW_NO_AUTO_UPDATE: "1"
     HOMEBREW_DISPLAY_INSTALL_TIMES: "1"
@@ -145,6 +145,7 @@ include:
   - local: 'opencore-amr/gitlab-ci.yml'
   - local: 'opus/gitlab-ci.yml'
   - local: 'pcre2/gitlab-ci.yml'
+  - local: 're2/gitlab-ci.yml'
   - local: 'sbc/gitlab-ci.yml'
   - local: 'snappy/gitlab-ci.yml'
   - local: 'spandsp/gitlab-ci.yml'
