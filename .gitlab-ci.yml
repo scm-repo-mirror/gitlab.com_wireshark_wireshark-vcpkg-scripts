@@ -77,15 +77,29 @@ cache:
     INSTALLATION_PREFIX: "/tmp/wireshark-macos-universal-libs"
     DESTDIR: "/tmp/staging"
     MIN_MACOS_TARGET: "12.0"
+    MACOS_FALCO_LIBS_VERSION: "0.20.0"
+    MACOS_FALCO_LIBS_SHA256: ""
+    MACOS_FALCO_LIBS_WS_REVISION: "1"
     MACOS_GETTEXT_VERSION: "0.24"
     MACOS_GETTEXT_SHA256: "c918503d593d70daf4844d175a13d816afacb667c06fba1ec9dcd5002c1518b7"
     MACOS_GETTEXT_WS_REVISION: "1"
     MACOS_GLIB_VERSION: "2.84.1"
     MACOS_GLIB_SHA256: "2b4bc2ec49611a5fc35f86aca855f2ed0196e69e53092bab6bb73396bf30789a"
     MACOS_GLIB_WS_REVISION: "1"
+    MACOS_JSONCPP_VERSION: "1.9.5"
+    MACOS_JSONCPP_SHA256: "f409856e5920c18d0c2fb85276e24ee607d2a09b5e7d5f0a371368903c275da2"
+    MACOS_JSONCPP_WS_REVISION: "1"
+    MACOS_ONETBB_VERSION: "2022.1.0"
+    MACOS_ONETBB_SHA256: "ed067603ece0dc832d2881ba5c516625ac2522c665d95f767ef6304e34f961b5"
+    MACOS_ONETBB_WS_REVISION: "1"
     MACOS_PCRE2_VERSION: "10.45"
     MACOS_PCRE2_SHA256: "21547f3516120c75597e5b30a992e27a592a31950b5140e7b8bfde3f192033c4"
     MACOS_PCRE2_WS_REVISION: "1"
+    # 2023-06-01 and later require Abseil.
+    MACOS_RE2_VERSION: "2022-06-01"
+    MACOS_RE2_SHA256: ""
+    MACOS_RE2_WS_REVISION: "2022-06-01"
+
     HOMEBREW_NO_AUTO_UPDATE: "1"
     HOMEBREW_DISPLAY_INSTALL_TIMES: "1"
     HOMEBREW_NO_INSTALL_CLEANUP: "1"
@@ -112,13 +126,13 @@ include:
   - local: 'falcosecurity-libs/gitlab-ci.yml'
   - local: 'gettext/gitlab-ci.yml'
   - local: 'glib/gitlab-ci.yml'
+# libgnutls 3.8.5#1  vcpkg only for mingwn yet 20240705
   - local: 'gnutls/gitlab-ci.yml'
+  - local: 'jsoncpp/gitlab-ci.yml'
+  - local: 'krb5/gitlab-ci.yml'
   - local: 'nghttp2/gitlab-ci.yml'
   - local: 'nghttp3/gitlab-ci.yml'
   - local: 'libgcrypt/gitlab-ci.yml'
-# Not available for ARM64 yet
-  - local: 'krb5/gitlab-ci.yml'
-# libgnutls 3.8.5#1  vcpkg only for mingwn yet 20240705
   - local: 'libilbc/gitlab-ci.yml'
   - local: 'libmaxminddb/gitlab-ci.yml'
   - local: 'libpcap/gitlab-ci.yml'
