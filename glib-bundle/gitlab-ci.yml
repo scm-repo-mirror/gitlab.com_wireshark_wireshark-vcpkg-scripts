@@ -45,24 +45,25 @@ vcpkg-export:
 macos-glib-bundle:
   variables:
     ARTIFACT_VERSION: "$MACOS_GLIB_VERSION-$MACOS_GLIB_WS_REVISION"
-    ARTIFACT_NAME: "glib-$ARTIFACT_VERSION-macos-universal.tar.xz"
+    ARTIFACT_NAME: "glib-bundle-$ARTIFACT_VERSION-macos-universal.tar.xz"
   extends: .build-macos
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
     when: manual
   script:
   # Gettext
-  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://ftp.gnu.org/pub/gnu/gettext/gettext-${MACOS_GETTEXT_VERSION}.tar.gz
-  - echo "$MACOS_GETTEXT_SHA256  gettext-${MACOS_GETTEXT_VERSION}.tar.gz" | shasum --algorithm 256 --check
-  - tar -xf gettext-${MACOS_GETTEXT_VERSION}.tar.gz
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://ftp.gnu.org/pub/gnu/gettext/gettext-${MACOS_GETTEXT_VERSION}.tar.xz
+  - echo "$MACOS_GETTEXT_SHA256  gettext-${MACOS_GETTEXT_VERSION}.tar.xz" | shasum --algorithm 256 --check
+  - tar -xf gettext-${MACOS_GETTEXT_VERSION}.tar.xz
   - mkdir gettext-${MACOS_GETTEXT_VERSION}/_build
   - cd gettext-${MACOS_GETTEXT_VERSION}/_build
   # am_cv_func_iconv_works=yes works around https://savannah.gnu.org/bugs/index.php?66541
   # We might have to install GNU libiconv in the future.
   - am_cv_func_iconv_works=yes CFLAGS="$CFLAGS $VERSION_MIN_FLAGS $UNIVERSAL_FLAGS" CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS $UNIVERSAL_FLAGS" LDLAGS="$LDLAGS $VERSION_MIN_FLAGS $UNIVERSAL_FLAGS" ../configure "${CONFIGURE_OPTS[@]}" --disable-csharp --disable-java --enable-relocatable --disable-static
   - make "${MAKE_BUILD_OPTS[@]}"
-  - DESTDIR=$STAGING_PREFIX make install
+  - make install
   # PCRE2
+  - cd $CI_PROJECT_DIR
   - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://github.com/PCRE2Project/pcre2/releases/download/pcre2-${MACOS_PCRE2_VERSION}/pcre2-${MACOS_PCRE2_VERSION}.tar.bz2
   - echo "$MACOS_PCRE2_SHA256  pcre2-${MACOS_PCRE2_VERSION}.tar.bz2" | shasum --algorithm 256 --check
   - tar -xf pcre2-${MACOS_PCRE2_VERSION}.tar.bz2
@@ -70,9 +71,14 @@ macos-glib-bundle:
   - cd pcre2-${MACOS_PCRE2_VERSION}/build
   - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}" -DBUILD_STATIC_LIBS=OFF -DBUILD_SHARED_LIBS=ON -DPCRE2_SUPPORT_JIT=ON -DPCRE2_SUPPORT_UNICODE=ON ..
   - cmake --build . --parallel
-  - DESTDIR=$STAGING_PREFIX cmake --install .
+  - cmake --install .
   # GLib
-  - cp -p -R $STAGING_PREFIX/$INSTALLATION_PREFIX/. $INSTALLATION_PREFIX/
+  - pushd $INSTALLATION_PREFIX
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - popd
+  - rm -rf $STAGING_PREFIX/*
   - brew install meson
   - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://download.gnome.org/sources/glib/2.84/glib-${MACOS_GLIB_VERSION}.tar.xz
   - echo "$MACOS_GLIB_SHA256  glib-${MACOS_GLIB_VERSION}.tar.xz" | shasum --algorithm 256 --check
@@ -92,6 +98,7 @@ macos-glib-bundle:
   - DESTDIR=$STAGING_PREFIX ninja install
   - cd $DESTDIR/$INSTALLATION_PREFIX
   - for dylib in $(find lib -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ${STAGING_PREFIX}_x86_64/$INSTALLATION_PREFIX/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
+  - cp -p -R $INSTALLATION_PREFIX/. .
   - check_dylibs
   - rpathify_dylibs
   - fixup_pkg_config

@@ -80,8 +80,8 @@ cache:
     MACOS_FALCO_LIBS_VERSION: "0.20.0"
     MACOS_FALCO_LIBS_SHA256: ""
     MACOS_FALCO_LIBS_WS_REVISION: "1"
-    MACOS_GETTEXT_VERSION: "0.24"
-    MACOS_GETTEXT_SHA256: "c918503d593d70daf4844d175a13d816afacb667c06fba1ec9dcd5002c1518b7"
+    MACOS_GETTEXT_VERSION: "0.24.1"
+    MACOS_GETTEXT_SHA256: "6164ec7aa61653ac9cdfb41d5c2344563b21f707da1562712e48715f1d2052a6"
     MACOS_GETTEXT_WS_REVISION: "1"
     MACOS_GLIB_VERSION: "2.84.1"
     MACOS_GLIB_SHA256: "2b4bc2ec49611a5fc35f86aca855f2ed0196e69e53092bab6bb73396bf30789a"
@@ -117,6 +117,7 @@ cache:
     - brew install cmake ninja
     - printf "\e[0Ksection_end:%s:brew_section\r\e[0K" "$( date +%s)"
     - mkdir -p "$INSTALLATION_PREFIX"
+    - mkdir -p "$STAGING_PREFIX/$INSTALLATION_PREFIX"
     - source include/macos.sh
   artifacts:
     name: "$CI_JOB_NAME-$PKG_VERSION"
