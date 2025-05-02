@@ -118,3 +118,83 @@ falcosecurity-plugins:
     paths:
       - ${PORT_NAME}-*.zip
   needs: []
+
+macos-falcosecurity-libs-bundle:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_FALCO_LIBS_VERSION-$MACOS_FALCO_LIBS_WS_REVISION"
+    ARTIFACT_NAME: "falcosecurity-libs-bundle-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  # JsonCpp
+  - curl --fail-with-body --location --output jsoncpp-${MACOS_JSONCPP_VERSION}.tar.bz2 https://github.com/open-source-parsers/jsoncpp/archive/refs/tags/${MACOS_JSONCPP_VERSION}.tar.gz
+  - echo "$MACOS_JSONCPP_SHA256  jsoncpp-${MACOS_JSONCPP_VERSION}.tar.bz2" | shasum --algorithm 256 --check
+  - tar -xf jsoncpp-${MACOS_JSONCPP_VERSION}.tar.bz2
+  - mkdir jsoncpp-${MACOS_JSONCPP_VERSION}/build
+  - cd jsoncpp-${MACOS_JSONCPP_VERSION}/build
+  - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}" -DBUILD_STATIC_LIBS=OFF ..
+  - cmake --build . --parallel
+  - cmake --install .
+  - cd $DESTDIR/$INSTALLATION_PREFIX
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  # oneTBB
+  - cd $CI_PROJECT_DIR
+  - curl --fail-with-body --location --output oneTBB-${MACOS_ONETBB_VERSION}.tar.gz https://github.com/uxlfoundation/oneTBB/archive/refs/tags/v${MACOS_ONETBB_VERSION}.tar.gz
+  - echo "$MACOS_ONETBB_SHA256  oneTBB-${MACOS_ONETBB_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf oneTBB-${MACOS_ONETBB_VERSION}.tar.gz
+  - mkdir oneTBB-${MACOS_ONETBB_VERSION}/build
+  - cd oneTBB-${MACOS_ONETBB_VERSION}/build
+  - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}"
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+    -DTBB_DISABLE_HWLOC_AUTOMATIC_SEARCH=ON
+    -DBUILD_SHARED_LIBS=ON -DTBB_TEST=OFF
+    -DTBBMALLOC_BUILD=OFF
+    ..
+  - cmake --build . --parallel
+  - cmake --install .
+  # RE2
+  - cd $CI_PROJECT_DIR
+  - curl --fail-with-body --location --output re2-${MACOS_RE2_VERSION}.tar.gz https://github.com/google/re2/archive/refs/tags/${MACOS_RE2_VERSION}.tar.gz
+  - echo "$MACOS_RE2_SHA256  re2-${MACOS_RE2_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf re2-${MACOS_RE2_VERSION}.tar.gz
+  - mkdir re2-${MACOS_RE2_VERSION}/_build
+  - cd re2-${MACOS_RE2_VERSION}/_build
+  - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}" -DBUILD_SHARED_LIBS=ON -DRE2_BUILD_TESTING=OFF ..
+  - cmake --build . --parallel
+  - cmake --install .
+  # - mkdir "$INSTALLATION_PREFIX/lib/pkgconfig"
+  - sed -e 's:@includedir@:$\{pcfiledir\}/../../include:g' -e 's:@libdir@:$\{pcfiledir\}/..:g' < ../re2.pc > "$INSTALLATION_PREFIX/lib/pkgconfig/re2.pc"
+  # Falco libs (libscap and libsinsp)
+  - curl --fail-with-body --location --output falco-libs-${MACOS_FALCO_LIBS_VERSION}.tar.gz https://github.com/falcosecurity/libs/archive/refs/tags/${MACOS_FALCO_LIBS_VERSION}.tar.gz
+  - echo "$MACOS_FALCO_LIBS_SHA256  re2-${MACOS_FALCO_LIBS_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf falco-libs-${MACOS_FALCO_LIBS_VERSION}.tar.gz
+  - mv libs-${MACOS_FALCO_LIBS_VERSION} falco-libs-${MACOS_FALCO_LIBS_VERSION}
+  - mkdir falco-libs-${MACOS_FALCO_LIBS_VERSION}/build
+  - cd falco-libs-${MACOS_FALCO_LIBS_VERSION}/build
+  - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}"
+    -DFALCOSECURITY_LIBS_VERSION="$FALCO_LIBS_VERSION"
+    -DBUILD_SHARED_LIBS=ON
+    -DMINIMAL_BUILD=ON
+    -DCREATE_TEST_TARGETS=OFF
+    -DUSE_BUNDLED_DEPS=ON
+    -DUSE_BUNDLED_ZLIB=OFF
+    -DUSE_BUNDLED_JSONCPP=OFF
+    -DUSE_BUNDLED_TBB=OFF
+    -DUSE_BUNDLED_RE2=OFF
+    -DBUILD_SHARED_LIBS=ON
+    ..
+  - cmake --build .
+  - cmake --install .
+  - DESTDIR=$STAGING_PREFIX ninja install
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - cp -p -R $INSTALLATION_PREFIX/. .
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME ./*
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
+  needs: []
