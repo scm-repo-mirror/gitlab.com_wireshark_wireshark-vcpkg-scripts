@@ -72,7 +72,7 @@ macos-glib-bundle:
   - cmake --build . --parallel
   - DESTDIR=$STAGING_PREFIX cmake --install .
   # GLib
-  - cp -p -R $DESTDIR/$INSTALLATION_PREFIX/. $INSTALLATION_PREFIX/
+  - cp -p -R $STAGING_PREFIX/$INSTALLATION_PREFIX/. $INSTALLATION_PREFIX/
   - brew install meson
   - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://download.gnome.org/sources/glib/2.84/glib-${MACOS_GLIB_VERSION}.tar.xz
   - echo "$MACOS_GLIB_SHA256  glib-${MACOS_GLIB_VERSION}.tar.xz" | shasum --algorithm 256 --check
