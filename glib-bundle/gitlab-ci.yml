@@ -73,12 +73,11 @@ macos-glib-bundle:
   - cmake --build . --parallel
   - cmake --install .
   # GLib
-  - pushd $INSTALLATION_PREFIX
+  - cd $INSTALLATION_PREFIX
   - check_dylibs
   - rpathify_dylibs
   - fixup_pkg_config
-  - popd
-  - rm -rf $STAGING_PREFIX/*
+  - cd $CI_PROJECT_DIR
   - brew install meson
   - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://download.gnome.org/sources/glib/2.84/glib-${MACOS_GLIB_VERSION}.tar.xz
   - echo "$MACOS_GLIB_SHA256  glib-${MACOS_GLIB_VERSION}.tar.xz" | shasum --algorithm 256 --check
@@ -96,7 +95,7 @@ macos-glib-bundle:
   - diff -urN glib/glibconfig.h ../_build_x86_64/glib/glibconfig.h || true
   - ninja
   - DESTDIR=$STAGING_PREFIX ninja install
-  - cd $DESTDIR/$INSTALLATION_PREFIX
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
   - for dylib in $(find lib -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ${STAGING_PREFIX}_x86_64/$INSTALLATION_PREFIX/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
   - cp -p -R $INSTALLATION_PREFIX/. .
   - check_dylibs
