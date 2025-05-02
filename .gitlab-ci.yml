@@ -155,6 +155,5 @@ include:
   - local: 'snappy/gitlab-ci.yml'
   - local: 'spandsp/gitlab-ci.yml'
   - local: 'speexdsp/gitlab-ci.yml'
-  - local: 'vcpkg-export/gitlab-ci.yml'
   - local: 'zlib-ng/gitlab-ci.yml'
   - local: 'zstd/gitlab-ci.yml'
