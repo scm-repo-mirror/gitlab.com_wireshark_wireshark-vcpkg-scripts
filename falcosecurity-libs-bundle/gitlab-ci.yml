@@ -170,7 +170,7 @@ macos-falcosecurity-libs-bundle:
   - sed -e 's:@includedir@:$\{pcfiledir\}/../../include:g' -e 's:@libdir@:$\{pcfiledir\}/..:g' < ../re2.pc > "$INSTALLATION_PREFIX/lib/pkgconfig/re2.pc"
   # Falco libs (libscap and libsinsp)
   - curl --fail-with-body --location --output falco-libs-${MACOS_FALCO_LIBS_VERSION}.tar.gz https://github.com/falcosecurity/libs/archive/refs/tags/${MACOS_FALCO_LIBS_VERSION}.tar.gz
-  - echo "$MACOS_FALCO_LIBS_SHA256  re2-${MACOS_FALCO_LIBS_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - echo "$MACOS_FALCO_LIBS_SHA256  falco-libs-${MACOS_FALCO_LIBS_VERSION}.tar.gz" | shasum --algorithm 256 --check
   - tar -xf falco-libs-${MACOS_FALCO_LIBS_VERSION}.tar.gz
   - mv libs-${MACOS_FALCO_LIBS_VERSION} falco-libs-${MACOS_FALCO_LIBS_VERSION}
   - mkdir falco-libs-${MACOS_FALCO_LIBS_VERSION}/build
