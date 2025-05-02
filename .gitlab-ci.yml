@@ -75,7 +75,7 @@ cache:
   # Other variables might be set in include/macos.sh
   variables:
     INSTALLATION_PREFIX: "/tmp/wireshark-macos-universal-libs"
-    DESTDIR: "/tmp/staging"
+    STAGING_PREFIX: "/tmp/staging"
     MIN_MACOS_TARGET: "12.0"
     MACOS_FALCO_LIBS_VERSION: "0.20.0"
     MACOS_FALCO_LIBS_SHA256: ""
@@ -129,8 +129,7 @@ include:
   - local: 'brotli/gitlab-ci.yml'
   - local: 'c-ares/gitlab-ci.yml'
   - local: 'falcosecurity-libs/gitlab-ci.yml'
-  - local: 'gettext/gitlab-ci.yml'
-  - local: 'glib/gitlab-ci.yml'
+  - local: 'glib-bundle/gitlab-ci.yml'
   - local: 'gmp/gitlab-ci.yml'
 # libgnutls 3.8.5#1  vcpkg only for mingwn yet 20240705
   - local: 'gnutls/gitlab-ci.yml'
@@ -151,7 +150,6 @@ include:
   - local: 'onetbb/gitlab-ci.yml'
   - local: 'opencore-amr/gitlab-ci.yml'
   - local: 'opus/gitlab-ci.yml'
-  - local: 'pcre2/gitlab-ci.yml'
   - local: 're2/gitlab-ci.yml'
   - local: 'sbc/gitlab-ci.yml'
   - local: 'snappy/gitlab-ci.yml'
