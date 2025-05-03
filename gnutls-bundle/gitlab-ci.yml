@@ -269,15 +269,17 @@ macos-gnutls-bundle:
   - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch x86_64"
     CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch x86_64"
     LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch x86_64"
-    ../configure "${CONFIGURE_OPTS[@]}" --disable-static --host=x86_64-apple-darwin
+    LIBS=-lintl
+    ../configure "${CONFIGURE_OPTS[@]}" --disable-static --without-trust-paths --host=x86_64-apple-darwin
   - make V=0
   # - make V=0 check
   - DESTDIR=${STAGING_PREFIX}_x86_64 make install
   - cd ../_build_arm64
   - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch arm64"
-    CXXFLAGS="$CXXFLAGS$VERSION_MIN_FLAGS -arch arm64 "
+    CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch arm64"
     LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch arm64"
-    ../configure "${CONFIGURE_OPTS[@]}" --disable-static
+    LIBS=-lintl
+    ../configure "${CONFIGURE_OPTS[@]}" --disable-static --without-trust-paths
   - make V=0
   # - make V=0 check
   - DESTDIR=$STAGING_PREFIX make install
