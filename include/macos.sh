@@ -36,7 +36,7 @@ COMMON_CMAKE_FLAGS=(
     -DCMAKE_INSTALL_NAME_DIR="$INSTALLATION_PREFIX/lib"
 )
 
-function install_prerequsities() (
+function install_prerequisites() (
     prereq_dir=/tmp/prerequisites
     mkdir $prereq_dir
     set -v
