@@ -219,7 +219,7 @@ macos-gnutls-bundle:
   - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch x86_64"
     CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch x86_64"
     LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch x86_64"
-    ../configure "${CONFIGURE_OPTS[@]}" --disable-static --build=nehalem-apple-darwin18 --host=x86_64-apple-darwin
+    ../configure "${CONFIGURE_OPTS[@]}" --disable-static --host=x86_64-apple-darwin
   - make
   - make check
   - DESTDIR=${STAGING_PREFIX}_x86_64 make install
@@ -269,7 +269,7 @@ macos-gnutls-bundle:
   - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch x86_64"
     CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch x86_64"
     LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch x86_64"
-    ../configure "${CONFIGURE_OPTS[@]}" --disable-static --build=nehalem-apple-darwin18 --host=x86_64-apple-darwin
+    ../configure "${CONFIGURE_OPTS[@]}" --disable-static --host=x86_64-apple-darwin
   - make
   - make check
   - DESTDIR=${STAGING_PREFIX}_x86_64 make install
