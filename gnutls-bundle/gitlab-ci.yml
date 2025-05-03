@@ -204,7 +204,7 @@ macos-gnutls-bundle:
   - make check
   - DESTDIR=$STAGING_PREFIX make install
   - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
-  - for dylib in $(find lib -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ${STAGING_PREFIX}_x86_64_x86_64/$INSTALLATION_PREFIX/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
+  - for dylib in $(find lib -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ${STAGING_PREFIX}_x86_64/$INSTALLATION_PREFIX/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
   - tar -cf /tmp/gmp-subpackage.tar .
   - tar --cd $INSTALLATION_PREFIX -xf /tmp/gmp-subpackage.tar
   # Nettle
@@ -232,7 +232,7 @@ macos-gnutls-bundle:
   - make check
   - DESTDIR=$STAGING_PREFIX make install
   - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
-  - for dylib in $(find lib -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ${STAGING_PREFIX}_x86_64_x86_64/$INSTALLATION_PREFIX/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
+  - for dylib in $(find lib -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ${STAGING_PREFIX}_x86_64/$INSTALLATION_PREFIX/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
   - tar -cf /tmp/nettle-subpackage.tar .
   - tar --cd $INSTALLATION_PREFIX -xf /tmp/nettle-subpackage.tar
   # Libtasn1
@@ -282,7 +282,7 @@ macos-gnutls-bundle:
   - make check
   - DESTDIR=$STAGING_PREFIX make install
   - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
-  - for dylib in $(find lib -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ${STAGING_PREFIX}_x86_64_x86_64/$INSTALLATION_PREFIX/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
+  - for dylib in $(find lib -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ${STAGING_PREFIX}_x86_64/$INSTALLATION_PREFIX/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
   - tar -cf /tmp/p11-kit-subpackage.tar .
   - tar --cd $INSTALLATION_PREFIX -xf /tmp/p11-kit-subpackage.tar
   # GnuTLS
