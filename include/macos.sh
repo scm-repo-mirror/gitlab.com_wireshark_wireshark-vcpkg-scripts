@@ -25,7 +25,7 @@ SDKFLAGS=
 export PKG_CONFIG_PATH="$INSTALLATION_PREFIX/lib/pkgconfig"
 
 CONFIGURE_OPTS=( --prefix="$INSTALLATION_PREFIX" )
-MAKEFLAGS=( -j $(( $(sysctl -n hw.logicalcpu) * 3 / 2)) )
+export MAKEFLAGS=( --silent --jobs=$(( $(sysctl -n hw.logicalcpu) * 3 / 2)) )
 
 COMMON_CMAKE_FLAGS=(
     -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"

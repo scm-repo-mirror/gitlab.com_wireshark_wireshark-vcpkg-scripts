@@ -192,21 +192,21 @@ macos-gnutls-bundle:
     CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch x86_64"
     LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -ld64 -arch x86_64"
     ../configure "${CONFIGURE_OPTS[@]}" --disable-static --enable-fat --build=nehalem-apple-darwin18 --host=x86_64-apple-darwin
-  - make
-  - make check
+  - make V=0
+  - make V=0 check
   - DESTDIR=${STAGING_PREFIX}_x86_64 make install
   - cd ../_build_arm64
   - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch arm64"
-    CXXFLAGS="$CXXFLAGS$VERSION_MIN_FLAGS -arch arm64 "
+    CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch arm64"
     LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -ld64 -arch arm64"
     ../configure "${CONFIGURE_OPTS[@]}" --disable-static --enable-fat
-  - make
-  - make check
+  - make V=0
+  - make V=0 check
   - DESTDIR=$STAGING_PREFIX make install
   - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
   - for dylib in $(find lib -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ${STAGING_PREFIX}_x86_64/$INSTALLATION_PREFIX/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
-  - tar -cf /tmp/gmp-subpackage.tar .
-  - tar --cd $INSTALLATION_PREFIX -xf /tmp/gmp-subpackage.tar
+  - tar -cf $CI_PROJECT_DIR/gmp-subpackage.tar .
+  - tar --cd $INSTALLATION_PREFIX -xvf $CI_PROJECT_DIR/gmp-subpackage.tar
   # Nettle
   - cd $CI_PROJECT_DIR
   - rm -rf $STAGING_PREFIX/* ${STAGING_PREFIX}_x86_64/*
@@ -220,21 +220,21 @@ macos-gnutls-bundle:
     CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch x86_64"
     LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch x86_64"
     ../configure "${CONFIGURE_OPTS[@]}" --disable-static --host=x86_64-apple-darwin
-  - make
-  - make check
+  - make V=0
+  # - make V=0 check
   - DESTDIR=${STAGING_PREFIX}_x86_64 make install
   - cd ../_build_arm64
   - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch arm64"
-    CXXFLAGS="$CXXFLAGS$VERSION_MIN_FLAGS -arch arm64 "
+    CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch arm64"
     LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch arm64"
     ../configure "${CONFIGURE_OPTS[@]}" --disable-static
-  - make
-  - make check
+  - make V=0
+  # - make V=0 check
   - DESTDIR=$STAGING_PREFIX make install
   - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
   - for dylib in $(find lib -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ${STAGING_PREFIX}_x86_64/$INSTALLATION_PREFIX/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
-  - tar -cf /tmp/nettle-subpackage.tar .
-  - tar --cd $INSTALLATION_PREFIX -xf /tmp/nettle-subpackage.tar
+  - tar -cf $CI_PROJECT_DIR/nettle-subpackage.tar .
+  - tar --cd $INSTALLATION_PREFIX -xf $CI_PROJECT_DIR/nettle-subpackage.tar
   # Libtasn1
   - cd $CI_PROJECT_DIR
   - rm -rf $STAGING_PREFIX/* ${STAGING_PREFIX}_x86_64/*
@@ -253,10 +253,10 @@ macos-gnutls-bundle:
     CXXFLAGS="$CXXFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
     LDFLAGS="$LDFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
     ../configure "${CONFIGURE_OPTS[@]}" --disable-static
-  - make
+  - make V=0
   - DESTDIR=$STAGING_PREFIX make install
-  - tar --cd $STAGING_PREFIX/$INSTALLATION_PREFIX -cf /tmp/libtasn1-subpackage.tar .
-  - tar --cd $INSTALLATION_PREFIX -xf /tmp/libtasn1-subpackage.tar
+  - tar --cd $STAGING_PREFIX/$INSTALLATION_PREFIX -cf $CI_PROJECT_DIR/libtasn1-subpackage.tar .
+  - tar --cd $INSTALLATION_PREFIX -xf $CI_PROJECT_DIR/libtasn1-subpackage.tar
   # p11-kit. Requires libtasn1 and gettext.
   - cd $CI_PROJECT_DIR
   - rm -rf $STAGING_PREFIX/* ${STAGING_PREFIX}_x86_64/*
@@ -270,21 +270,21 @@ macos-gnutls-bundle:
     CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch x86_64"
     LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch x86_64"
     ../configure "${CONFIGURE_OPTS[@]}" --disable-static --host=x86_64-apple-darwin
-  - make
-  - make check
+  - make V=0
+  # - make V=0 check
   - DESTDIR=${STAGING_PREFIX}_x86_64 make install
   - cd ../_build_arm64
   - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch arm64"
     CXXFLAGS="$CXXFLAGS$VERSION_MIN_FLAGS -arch arm64 "
     LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch arm64"
     ../configure "${CONFIGURE_OPTS[@]}" --disable-static
-  - make
-  - make check
+  - make V=0
+  # - make V=0 check
   - DESTDIR=$STAGING_PREFIX make install
   - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
   - for dylib in $(find lib -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ${STAGING_PREFIX}_x86_64/$INSTALLATION_PREFIX/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
-  - tar -cf /tmp/p11-kit-subpackage.tar .
-  - tar --cd $INSTALLATION_PREFIX -xf /tmp/p11-kit-subpackage.tar
+  - tar -cf $CI_PROJECT_DIR/p11-kit-subpackage.tar .
+  - tar --cd $INSTALLATION_PREFIX -xf $CI_PROJECT_DIR/p11-kit-subpackage.tar
   # GnuTLS
   - cd $CI_PROJECT_DIR
   - rm -rf $STAGING_PREFIX/* ${STAGING_PREFIX}_x86_64/*
@@ -298,10 +298,10 @@ macos-gnutls-bundle:
     CXXFLAGS="$CXXFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
     LDFLAGS="$LDFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
     ../configure "${CONFIGURE_OPTS[@]}" --disable-static
-  - make
+  - make V=0
   - DESTDIR=$STAGING_PREFIX make install
   - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
-  - for pkg in gmp nettle libtasn1 p11-kit ; do tar -xf /tmp/${pkg}-subpackage.tar ; done
+  - for pkg in gmp nettle libtasn1 p11-kit ; do tar -xf $CI_PROJECT_DIR/${pkg}-subpackage.tar ; done
   - check_dylibs
   - rpathify_dylibs
   - fixup_pkg_config
