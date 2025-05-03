@@ -87,7 +87,7 @@ macos-glib-bundle:
   - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch x86_64" OBJCFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch x86_64" CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch x86_64" LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch x86_64" meson setup --prefix $INSTALLATION_PREFIX --pkg-config-path $INSTALLATION_PREFIX/lib/pkgconfig _build_x86_64
   - cd _build_x86_64
   - ninja
-  - mkdir /tmp/stage_x86_64
+  - mkdir ${STAGING_PREFIX}_x86_64
   - DESTDIR=${STAGING_PREFIX}_x86_64 ninja install
   - cd ..
   - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch arm64" OBJCFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch arm64" CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch arm64" LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch arm64" meson setup --prefix $INSTALLATION_PREFIX --pkg-config-path $INSTALLATION_PREFIX/lib/pkgconfig _build_arm64

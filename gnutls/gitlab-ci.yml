@@ -140,3 +140,168 @@ gnutls:
     paths:
       - ${PORT_NAME}-*.zip
   needs: []
+
+# GMP, Nettle, Libtasn1, p11-kit, and GnuTLS
+macos-gnutls-bundle:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_GNUTLS_VERSION-$MACOS_GNUTLS_WS_REVISION"
+    ARTIFACT_NAME: "glib-bundle-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  # We have to build GMP, Nettle, and p11-kit separately for Arm64 and
+  # x86_64. We also need to install them as prerequisites for this job
+  # and as part of the final bundle. As a result we end up doing the the
+  # following for each library:
+  # - Build for Arm64 and x86_64 and install into separate staging
+  #   directories.
+  # - Create universal dylibs using lipo.
+  # - Archive the staging sub-package.
+  # - Extract the sub-package into $INSTALLATION_PREFIX
+  # Finally, we extract each sub-package into the staging directory
+  # before creating the bundle archive.
+  #
+  # We need gettext
+  - install_prerequisites glib-bundle/glib-bundle-2.84.1-1-macos-universal.tar.xz
+  # GMP
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://gmplib.org/download/gmp/gmp-${MACOS_GMP_VERSION}.tar.xz
+  - echo "$MACOS_GMP_SHA256  gmp-${MACOS_GMP_VERSION}.tar.xz" | shasum --algorithm 256 --check
+  - tar -xf gmp-${MACOS_GMP_VERSION}.tar.xz
+  - cd gmp-${MACOS_GMP_VERSION}
+  - mkdir _build_x86_64 _build_arm64 ${STAGING_PREFIX}_x86_64
+  - cd _build_x86_64
+  # --enable-fat generates code for different generations of the same processor,
+  # not different processors: https://gmplib.org/manual/Notes-for-Package-Builds.html
+  #
+  # According to
+  #
+  #   https://www.mail-archive.com/gmp-bugs@gmplib.org/msg01492.html
+  #
+  # and other pages, the Shiny New Linker in Xcode 15 causes this
+  # build to fail with "ld: branch8 out of range 384833 in
+  # ___gmpn_add_nc_x86_64"; linking with -ld64 is a workaround.
+  #
+  # "nehalem" is required for older CPU support. See #20348 and
+  # https://gmplib.org/list-archives/gmp-bugs/2024-October/005539.html
+  # for details.
+  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch x86_64"
+    CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch x86_64"
+    LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -ld64 -arch x86_64"
+    ../configure "${CONFIGURE_OPTS[@]}" --disable-static --enable-fat --build=nehalem-apple-darwin18 --host=x86_64-apple-darwin
+  - make
+  - make check
+  - DESTDIR=${STAGING_PREFIX}_x86_64 make install
+  - cd ../_build_arm64
+  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch arm64"
+    CXXFLAGS="$CXXFLAGS$VERSION_MIN_FLAGS -arch arm64 "
+    LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -ld64 -arch arm64"
+    ../configure "${CONFIGURE_OPTS[@]}" --disable-static --enable-fat
+  - make
+  - make check
+  - DESTDIR=$STAGING_PREFIX make install
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - for dylib in $(find lib -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ${STAGING_PREFIX}_x86_64_x86_64/$INSTALLATION_PREFIX/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
+  - tar -cf /tmp/gmp-subpackage.tar .
+  - tar --cd $INSTALLATION_PREFIX -xf /tmp/gmp-subpackage.tar
+  # Nettle
+  - cd $CI_PROJECT_DIR
+  - rm -rf $STAGING_PREFIX/* ${STAGING_PREFIX}_x86_64/*
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://ftp.gnu.org/gnu/nettle/nettle-${MACOS_NETTLE_VERSION}.tar.gz
+  - echo "$MACOS_NETTLE_SHA256  nettle-${MACOS_NETTLE_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf nettle-${MACOS_NETTLE_VERSION}.tar.gz
+  - cd nettle-${MACOS_NETTLE_VERSION}
+  - mkdir _build_x86_64 _build_arm64
+  - cd _build_x86_64
+  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch x86_64"
+    CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch x86_64"
+    LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch x86_64"
+    ../configure "${CONFIGURE_OPTS[@]}" --disable-static --build=nehalem-apple-darwin18 --host=x86_64-apple-darwin
+  - make
+  - make check
+  - DESTDIR=${STAGING_PREFIX}_x86_64 make install
+  - cd ../_build_arm64
+  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch arm64"
+    CXXFLAGS="$CXXFLAGS$VERSION_MIN_FLAGS -arch arm64 "
+    LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch arm64"
+    ../configure "${CONFIGURE_OPTS[@]}" --disable-static
+  - make
+  - make check
+  - DESTDIR=$STAGING_PREFIX make install
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - for dylib in $(find lib -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ${STAGING_PREFIX}_x86_64_x86_64/$INSTALLATION_PREFIX/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
+  - tar -cf /tmp/nettle-subpackage.tar .
+  - tar --cd $INSTALLATION_PREFIX -xf /tmp/nettle-subpackage.tar
+  # Libtasn1
+  - cd $CI_PROJECT_DIR
+  - rm -rf $STAGING_PREFIX/* ${STAGING_PREFIX}_x86_64/*
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://ftp.gnu.org/gnu/libtasn1/libtasn1-${MACOS_LIBTASN1_VERSION}.tar.gz
+  - echo "$MACOS_LIBTASN1_SHA256  libtasn1-${MACOS_LIBTASN1_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf libtasn1-${MACOS_LIBTASN1_VERSION}.tar.gz
+  - cd libtasn1-${MACOS_LIBTASN1_VERSION}
+  - mkdir _build
+  - cd _build
+  # INSTALL says:
+  #   "Some platforms, notably macOS, support “fat” or “universal” binaries,
+  #   where a single binary can execute on different architectures.  On these
+  #   platforms you can configure and compile just once, with options specific
+  #   to that platform."
+  - CFLAGS="$CFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    CXXFLAGS="$CXXFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    LDFLAGS="$LDFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    ../configure "${CONFIGURE_OPTS[@]}" --disable-static
+  - make
+  - DESTDIR=$STAGING_PREFIX make install
+  - tar --cd $STAGING_PREFIX/$INSTALLATION_PREFIX -cf /tmp/libtasn1-subpackage.tar .
+  - tar --cd $INSTALLATION_PREFIX -xf /tmp/libtasn1-subpackage.tar
+  # p11-kit. Requires libtasn1 and gettext.
+  - cd $CI_PROJECT_DIR
+  - rm -rf $STAGING_PREFIX/* ${STAGING_PREFIX}_x86_64/*
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://github.com/p11-glue/p11-kit/releases/download/${MACOS_P11_KIT_VERSION}/p11-kit-${MACOS_P11_KIT_VERSION}.tar.xz
+  - echo "$MACOS_P11_KIT_SHA256  p11-kit-${MACOS_P11_KIT_VERSION}.tar.xz" | shasum --algorithm 256 --check
+  - tar -xf p11-kit-${MACOS_P11_KIT_VERSION}.tar.xz
+  - cd p11-kit-${MACOS_P11_KIT_VERSION}
+  - mkdir _build_x86_64 _build_arm64
+  - cd _build_x86_64
+  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch x86_64"
+    CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch x86_64"
+    LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch x86_64"
+    ../configure "${CONFIGURE_OPTS[@]}" --disable-static --build=nehalem-apple-darwin18 --host=x86_64-apple-darwin
+  - make
+  - make check
+  - DESTDIR=${STAGING_PREFIX}_x86_64 make install
+  - cd ../_build_arm64
+  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch arm64"
+    CXXFLAGS="$CXXFLAGS$VERSION_MIN_FLAGS -arch arm64 "
+    LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch arm64"
+    ../configure "${CONFIGURE_OPTS[@]}" --disable-static
+  - make
+  - make check
+  - DESTDIR=$STAGING_PREFIX make install
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - for dylib in $(find lib -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ${STAGING_PREFIX}_x86_64_x86_64/$INSTALLATION_PREFIX/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
+  - tar -cf /tmp/p11-kit-subpackage.tar .
+  - tar --cd $INSTALLATION_PREFIX -xf /tmp/p11-kit-subpackage.tar
+  # GnuTLS
+  - cd $CI_PROJECT_DIR
+  - rm -rf $STAGING_PREFIX/* ${STAGING_PREFIX}_x86_64/*
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-${MACOS_GNUTLS_VERSION}.tar.xz
+  - echo "$MACOS_GNUTLS_SHA256  gnutls-${MACOS_GNUTLS_VERSION}.tar.xz" | shasum --algorithm 256 --check
+  - tar -xf gnutls-${MACOS_GNUTLS_VERSION}.tar.xz
+  - cd gnutls-${MACOS_GNUTLS_VERSION}
+  - mkdir _build
+  - cd _build
+  - CFLAGS="$CFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    CXXFLAGS="$CXXFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    LDFLAGS="$LDFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    ../configure "${CONFIGURE_OPTS[@]}" --disable-static
+  - make
+  - DESTDIR=$STAGING_PREFIX make install
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - for pkg in gmp nettle libtasn1 p11-kit ; do tar -xf /tmp/${pkg}-subpackage.tar ; done
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
