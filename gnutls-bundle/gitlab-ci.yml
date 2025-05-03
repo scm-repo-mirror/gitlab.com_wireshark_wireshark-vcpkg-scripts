@@ -166,7 +166,9 @@ macos-gnutls-bundle:
   # We need gettext
   - install_prerequisites glib-bundle/glib-bundle-2.84.1-1-macos-universal.tar.xz
   # GMP
-  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://gmplib.org/download/gmp/gmp-${MACOS_GMP_VERSION}.tar.xz
+  # We can't seem to download reliably from gmplib.org to GitLab's CI
+  # - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://gmplib.org/download/gmp/gmp-${MACOS_GMP_VERSION}.tar.xz
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://ftp.gnu.org/gnu/gmp/gmp-${MACOS_GMP_VERSION}.tar.xz
   - echo "$MACOS_GMP_SHA256  gmp-${MACOS_GMP_VERSION}.tar.xz" | shasum --algorithm 256 --check
   - tar -xf gmp-${MACOS_GMP_VERSION}.tar.xz
   - cd gmp-${MACOS_GMP_VERSION}
