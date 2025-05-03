@@ -145,7 +145,7 @@ include:
   - local: 'glib-bundle/gitlab-ci.yml'
   - local: 'gmp/gitlab-ci.yml'
 # libgnutls 3.8.5#1  vcpkg only for mingwn yet 20240705
-  - local: 'gnutls/gitlab-ci.yml'
+  - local: 'gnutls-bundle/gitlab-ci.yml'
   - local: 'krb5/gitlab-ci.yml'
   - local: 'nghttp2/gitlab-ci.yml'
   - local: 'nghttp3/gitlab-ci.yml'
