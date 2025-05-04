@@ -145,7 +145,7 @@ gnutls:
 macos-gnutls-bundle:
   variables:
     ARTIFACT_VERSION: "$MACOS_GNUTLS_VERSION-$MACOS_GNUTLS_WS_REVISION"
-    ARTIFACT_NAME: "glib-bundle-$ARTIFACT_VERSION-macos-universal.tar.xz"
+    ARTIFACT_NAME: "gnutls-bundle-$ARTIFACT_VERSION-macos-universal.tar.xz"
   extends: .build-macos
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
