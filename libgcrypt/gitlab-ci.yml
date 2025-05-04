@@ -73,3 +73,69 @@ libgcrypt:
     paths:
       - ${PORT_NAME}-*.zip
   needs: []
+
+# Libgpg-error and Libgcrypt
+macos-libgcrypt-bundle:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_LIBGCRYPT_VERSION-$MACOS_LIBGCRYPT_WS_REVISION"
+    ARTIFACT_NAME: "libgcrypt-bundle-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - mkdir ${STAGING_PREFIX}_x86_64
+  #
+  # Libgpg-error
+  #
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://www.gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-${MACOS_LIBGPG_ERROR_VERSION}.tar.bz2
+  - echo "$MACOS_LIBGPG_ERROR_SHA256  libgpg-error-${MACOS_LIBGPG_ERROR_VERSION}.tar.bz2" | shasum --algorithm 256 --check
+  - tar -xf libgpg-error-${MACOS_LIBGPG_ERROR_VERSION}.tar.bz2
+  - mkdir libgpg-error-${MACOS_LIBGPG_ERROR_VERSION}/_build
+  - cd libgpg-error-${MACOS_LIBGPG_ERROR_VERSION}/_build
+  - CFLAGS="$CFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    CXXFLAGS="$CXXFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    LDFLAGS="$LDFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    ../configure "${CONFIGURE_OPTS[@]}"
+  - make V=0
+  - DESTDIR=$STAGING_PREFIX make install
+  - tar --cd $STAGING_PREFIX/$INSTALLATION_PREFIX -cf $CI_PROJECT_DIR/libgpg-error-subpackage.tar .
+  - tar --cd $INSTALLATION_PREFIX -xf $CI_PROJECT_DIR/libgpg-error-subpackage.tar
+  #
+  # Libgcrypt
+  #
+  - cd $CI_PROJECT_DIR
+  - rm -rf $STAGING_PREFIX/* ${STAGING_PREFIX}_x86_64/*
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://www.gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-${MACOS_LIBGCRYPT_VERSION}.tar.bz2
+  - echo "$MACOS_LIBGCRYPT_SHA256  libgcrypt-${MACOS_LIBGCRYPT_VERSION}.tar.bz2" | shasum --algorithm 256 --check
+  - tar -xf libgcrypt-${MACOS_LIBGCRYPT_VERSION}.tar.bz2
+  - cd libgcrypt-${MACOS_LIBGCRYPT_VERSION}
+  - mkdir _build_x86_64 _build_arm64
+  - cd _build_x86_64
+  #
+  # The assembler language code is not compatible with the macOS
+  # x86 assembler (or is it an x86-64 vs. x86-32 issue?).
+  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch x86_64"
+    CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch x86_64"
+    LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch x86_64"
+    ../configure "${CONFIGURE_OPTS[@]}" "${GNUTLS_CONFIGURE_OPTS[@]}" --host=x86_64-apple-darwin
+  - make V=0
+  # - make V=0 check
+  - DESTDIR=${STAGING_PREFIX}_x86_64 make install
+  - cd ../_build_arm64
+  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch arm64"
+    CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch arm64"
+    LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch arm64"
+    ../configure "${CONFIGURE_OPTS[@]}" "${GNUTLS_CONFIGURE_OPTS[@]}"
+  - make V=0
+  # - make V=0 check
+  - DESTDIR=$STAGING_PREFIX make install
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - for dylib in $(find lib -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ${STAGING_PREFIX}_x86_64/$INSTALLATION_PREFIX/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
+  - for pkg in libgpg-error ; do tar -xf $CI_PROJECT_DIR/${pkg}-subpackage.tar ; done
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
+  needs: []
