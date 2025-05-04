@@ -266,18 +266,18 @@ macos-gnutls-bundle:
   - cd p11-kit-${MACOS_P11_KIT_VERSION}
   - mkdir _build_x86_64 _build_arm64
   - cd _build_x86_64
-  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch x86_64"
-    CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch x86_64"
-    LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch x86_64"
+  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -Wl,-rpath,$INSTALLATION_PREFIX/lib -arch x86_64"
+    CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -Wl,-rpath,$INSTALLATION_PREFIX/lib -arch x86_64"
+    LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -L$INSTALLATION_PREFIX/lib -arch x86_64"
     LIBS=-lintl
     ../configure "${CONFIGURE_OPTS[@]}" --disable-static --without-trust-paths --host=x86_64-apple-darwin
   - make V=0
   # - make V=0 check
   - DESTDIR=${STAGING_PREFIX}_x86_64 make install
   - cd ../_build_arm64
-  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch arm64"
-    CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch arm64"
-    LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch arm64"
+  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -Wl,-rpath,$INSTALLATION_PREFIX/lib -arch arm64"
+    CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -Wl,-rpath,$INSTALLATION_PREFIX/lib -arch arm64"
+    LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -L$INSTALLATION_PREFIX/lib -arch arm64"
     LIBS=-lintl
     ../configure "${CONFIGURE_OPTS[@]}" --disable-static --without-trust-paths
   - make V=0
