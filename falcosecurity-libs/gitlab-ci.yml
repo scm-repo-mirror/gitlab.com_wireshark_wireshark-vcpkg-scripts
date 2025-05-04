@@ -187,7 +187,7 @@ macos-falcosecurity-libs-bundle:
     -DUSE_BUNDLED_RE2=OFF
     -DBUILD_SHARED_LIBS=ON
     ..
-  - cmake --build .
+  - cmake --build . --parallel
   - cmake --install .
   - DESTDIR=$STAGING_PREFIX ninja install
   - install -m u=rw,go=r uthash-prefix/src/uthash/src/uthash.h $STAGING_PREFIX/$INSTALLATION_PREFIX/include
@@ -196,6 +196,6 @@ macos-falcosecurity-libs-bundle:
   - check_dylibs
   - rpathify_dylibs
   - fixup_pkg_config
-  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME ./*
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
   - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
   needs: []

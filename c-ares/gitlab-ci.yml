@@ -2,7 +2,7 @@
 
 # release-monitoring-project-id: 5840
 
-c-ares:
+windows-c-ares:
   variables:
     PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
     PKG_VERSION: "1.34.4"
@@ -16,3 +16,27 @@ c-ares:
       - c-ares
     when: always
   needs: []
+
+macos-c-ares:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_C_ARES_VERSION-$MACOS_C_ARES_WS_REVISION"
+    ARTIFACT_NAME: "c-ares-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://github.com/c-ares/c-ares/releases/download/v${MACOS_C_ARES_VERSION}/c-ares-${MACOS_C_ARES_VERSION}.tar.gz
+  - echo "$MACOS_C_ARES_SHA256  c-ares-${MACOS_C_ARES_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf c-ares-${MACOS_C_ARES_VERSION}.tar.gz
+  - mkdir c-ares-${MACOS_C_ARES_VERSION}/_build
+  - cd c-ares-${MACOS_C_ARES_VERSION}/_build
+  - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}" ..
+  - cmake --build . --parallel
+  - DESTDIR=$STAGING_PREFIX cmake --install .
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
