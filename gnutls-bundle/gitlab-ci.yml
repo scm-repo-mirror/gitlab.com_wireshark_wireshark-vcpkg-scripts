@@ -290,6 +290,15 @@ macos-gnutls-bundle:
   - tar -cf $CI_PROJECT_DIR/p11-kit-subpackage.tar .
   - tar --cd $INSTALLATION_PREFIX -xf $CI_PROJECT_DIR/p11-kit-subpackage.tar
   # GnuTLS
+  - GNUTLS_CONFIGURE_OPTS=(
+    --disable-static
+    --disable-cxx
+    --with-included-unistring
+    --disable-guile
+    --with-brotli=no
+    --with-zstd=no
+    --without-idn
+    )
   - cd $CI_PROJECT_DIR
   - rm -rf $STAGING_PREFIX/* ${STAGING_PREFIX}_x86_64/*
   - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-${MACOS_GNUTLS_VERSION}.tar.xz
@@ -301,7 +310,7 @@ macos-gnutls-bundle:
   - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch x86_64"
     CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch x86_64"
     LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch x86_64"
-    ../configure "${CONFIGURE_OPTS[@]}" --disable-static --host=x86_64-apple-darwin --with-included-unistring --disable-guile
+    ../configure "${CONFIGURE_OPTS[@]}" "${GNUTLS_CONFIGURE_OPTS[@]}" --host=x86_64-apple-darwin
   - make V=0
   # - make V=0 check
   - DESTDIR=${STAGING_PREFIX}_x86_64 make install
@@ -309,7 +318,7 @@ macos-gnutls-bundle:
   - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch arm64"
     CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch arm64"
     LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch arm64"
-    ../configure "${CONFIGURE_OPTS[@]}" --disable-static --with-included-unistring --disable-guile
+    ../configure "${CONFIGURE_OPTS[@]}" "${GNUTLS_CONFIGURE_OPTS[@]}"
   - make V=0
   # - make V=0 check
   - DESTDIR=$STAGING_PREFIX make install
