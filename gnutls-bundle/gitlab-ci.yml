@@ -266,6 +266,7 @@ macos-gnutls-bundle:
   - cd p11-kit-${MACOS_P11_KIT_VERSION}
   - mkdir _build_x86_64 _build_arm64
   - cd _build_x86_64
+  # XXX Do we need LIBS=-lintl?
   - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -Wl,-rpath,$INSTALLATION_PREFIX/lib -arch x86_64"
     CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -Wl,-rpath,$INSTALLATION_PREFIX/lib -arch x86_64"
     LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -L$INSTALLATION_PREFIX/lib -arch x86_64"
@@ -275,6 +276,7 @@ macos-gnutls-bundle:
   # - make V=0 check
   - DESTDIR=${STAGING_PREFIX}_x86_64 make install
   - cd ../_build_arm64
+  # XXX Do we need LIBS=-lintl?
   - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -Wl,-rpath,$INSTALLATION_PREFIX/lib -arch arm64"
     CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -Wl,-rpath,$INSTALLATION_PREFIX/lib -arch arm64"
     LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -L$INSTALLATION_PREFIX/lib -arch arm64"
@@ -299,7 +301,7 @@ macos-gnutls-bundle:
   - CFLAGS="$CFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
     CXXFLAGS="$CXXFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
     LDFLAGS="$LDFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
-    ../configure "${CONFIGURE_OPTS[@]}" --disable-static
+    ../configure "${CONFIGURE_OPTS[@]}" --disable-static --with-included-unistring --disable-guile
   - make V=0
   - DESTDIR=$STAGING_PREFIX make install
   - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
