@@ -164,7 +164,7 @@ macos-gnutls-bundle:
   # before creating the bundle archive.
   #
   # We need gettext
-  - install_prerequisites glib-bundle/glib-bundle-2.84.1-1-macos-universal.tar.xz
+  - install_prerequisites glib/glib-bundle-2.84.1-1-macos-universal.tar.xz
   #
   # GMP
   #

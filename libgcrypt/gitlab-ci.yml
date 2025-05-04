@@ -84,6 +84,8 @@ macos-libgcrypt-bundle:
   - if: '$CI_PIPELINE_SOURCE == "push"'
     when: manual
   script:
+  # We need gettext
+  - install_prerequisites glib/glib-bundle-2.84.1-1-macos-universal.tar.xz
   - mkdir ${STAGING_PREFIX}_x86_64
   #
   # Libgpg-error
@@ -98,12 +100,18 @@ macos-libgcrypt-bundle:
     LDFLAGS="$LDFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
     ../configure "${CONFIGURE_OPTS[@]}"
   - make V=0
+  - make check
   - DESTDIR=$STAGING_PREFIX make install
   - tar --cd $STAGING_PREFIX/$INSTALLATION_PREFIX -cf $CI_PROJECT_DIR/libgpg-error-subpackage.tar .
   - tar --cd $INSTALLATION_PREFIX -xf $CI_PROJECT_DIR/libgpg-error-subpackage.tar
   #
   # Libgcrypt
   #
+  - GCRYPT_CONFIGURE_OPTS=(
+    --disable-static
+    --disable-asm
+    --enable-silent-rules
+    )
   - cd $CI_PROJECT_DIR
   - rm -rf $STAGING_PREFIX/* ${STAGING_PREFIX}_x86_64/*
   - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://www.gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-${MACOS_LIBGCRYPT_VERSION}.tar.bz2
@@ -118,17 +126,17 @@ macos-libgcrypt-bundle:
   - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch x86_64"
     CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch x86_64"
     LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch x86_64"
-    ../configure "${CONFIGURE_OPTS[@]}" "${GNUTLS_CONFIGURE_OPTS[@]}" --host=x86_64-apple-darwin
+    ../configure "${CONFIGURE_OPTS[@]}" "${GCRYPT_CONFIGURE_OPTS[@]}" --host=x86_64-apple-darwin
   - make V=0
-  # - make V=0 check
+  - make check
   - DESTDIR=${STAGING_PREFIX}_x86_64 make install
   - cd ../_build_arm64
   - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch arm64"
     CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch arm64"
     LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch arm64"
-    ../configure "${CONFIGURE_OPTS[@]}" "${GNUTLS_CONFIGURE_OPTS[@]}"
+    ../configure "${CONFIGURE_OPTS[@]}" "${GCRYPT_CONFIGURE_OPTS[@]}"
   - make V=0
-  # - make V=0 check
+  - make check
   - DESTDIR=$STAGING_PREFIX make install
   - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
   - for dylib in $(find lib -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ${STAGING_PREFIX}_x86_64/$INSTALLATION_PREFIX/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
