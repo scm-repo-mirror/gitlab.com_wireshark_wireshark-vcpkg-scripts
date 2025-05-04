@@ -33,9 +33,9 @@ for PKG in "${SINGLE_PACKAGES[@]}" ; do
     printf "%-15s %10s %10s%s\n" "$PKG" "$OUR_VER" "$VCPKG_VER" "$APPEND"
 done
 
-# glib-bundle
+# glib bundle
 CURRENT_VCPKG_TAG=$(awk '/CURRENT_VCPKG_TAG:/ {gsub(/"/, "", $2); print $2}' "$REPO_DIR/.gitlab-ci.yml")
-VE_COMMIT=$(awk '/PORT_VCPKG_COMMIT:/ {gsub(/"/, "", $2); print $2}' "$REPO_DIR/glib-bundle/gitlab-ci.yml")
+VE_COMMIT=$(awk '/PORT_VCPKG_COMMIT:/ {gsub(/"/, "", $2); print $2}' "$REPO_DIR/glib/gitlab-ci.yml")
 
 if [[ $VE_COMMIT == *CURRENT_VCPKG_TAG* ]] ; then
     VE_COMMIT=$CURRENT_VCPKG_TAG
