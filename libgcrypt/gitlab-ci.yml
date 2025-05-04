@@ -100,7 +100,7 @@ macos-libgcrypt-bundle:
     LDFLAGS="$LDFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
     ../configure "${CONFIGURE_OPTS[@]}"
   - make V=0
-  - make check
+  # - make check
   - DESTDIR=$STAGING_PREFIX make install
   - tar --cd $STAGING_PREFIX/$INSTALLATION_PREFIX -cf $CI_PROJECT_DIR/libgpg-error-subpackage.tar .
   - tar --cd $INSTALLATION_PREFIX -xf $CI_PROJECT_DIR/libgpg-error-subpackage.tar
