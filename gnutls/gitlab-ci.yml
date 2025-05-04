@@ -165,7 +165,9 @@ macos-gnutls-bundle:
   #
   # We need gettext
   - install_prerequisites glib-bundle/glib-bundle-2.84.1-1-macos-universal.tar.xz
+  #
   # GMP
+  #
   # We can't seem to download reliably from gmplib.org to GitLab's CI
   # - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://gmplib.org/download/gmp/gmp-${MACOS_GMP_VERSION}.tar.xz
   - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://ftp.gnu.org/gnu/gmp/gmp-${MACOS_GMP_VERSION}.tar.xz
@@ -207,7 +209,9 @@ macos-gnutls-bundle:
   - for dylib in $(find lib -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ${STAGING_PREFIX}_x86_64/$INSTALLATION_PREFIX/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
   - tar -cf $CI_PROJECT_DIR/gmp-subpackage.tar .
   - tar --cd $INSTALLATION_PREFIX -xvf $CI_PROJECT_DIR/gmp-subpackage.tar
+  #
   # Nettle
+  #
   - cd $CI_PROJECT_DIR
   - rm -rf $STAGING_PREFIX/* ${STAGING_PREFIX}_x86_64/*
   - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://ftp.gnu.org/gnu/nettle/nettle-${MACOS_NETTLE_VERSION}.tar.gz
@@ -257,7 +261,9 @@ macos-gnutls-bundle:
   - DESTDIR=$STAGING_PREFIX make install
   - tar --cd $STAGING_PREFIX/$INSTALLATION_PREFIX -cf $CI_PROJECT_DIR/libtasn1-subpackage.tar .
   - tar --cd $INSTALLATION_PREFIX -xf $CI_PROJECT_DIR/libtasn1-subpackage.tar
+  #
   # p11-kit. Requires libtasn1 and gettext.
+  #
   - cd $CI_PROJECT_DIR
   - rm -rf $STAGING_PREFIX/* ${STAGING_PREFIX}_x86_64/*
   - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://github.com/p11-glue/p11-kit/releases/download/${MACOS_P11_KIT_VERSION}/p11-kit-${MACOS_P11_KIT_VERSION}.tar.xz
@@ -289,7 +295,9 @@ macos-gnutls-bundle:
   - for dylib in $(find lib -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ${STAGING_PREFIX}_x86_64/$INSTALLATION_PREFIX/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
   - tar -cf $CI_PROJECT_DIR/p11-kit-subpackage.tar .
   - tar --cd $INSTALLATION_PREFIX -xf $CI_PROJECT_DIR/p11-kit-subpackage.tar
+  #
   # GnuTLS
+  #
   - GNUTLS_CONFIGURE_OPTS=(
     --disable-static
     --disable-cxx
