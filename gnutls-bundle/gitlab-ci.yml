@@ -296,13 +296,22 @@ macos-gnutls-bundle:
   - echo "$MACOS_GNUTLS_SHA256  gnutls-${MACOS_GNUTLS_VERSION}.tar.xz" | shasum --algorithm 256 --check
   - tar -xf gnutls-${MACOS_GNUTLS_VERSION}.tar.xz
   - cd gnutls-${MACOS_GNUTLS_VERSION}
-  - mkdir _build
-  - cd _build
-  - CFLAGS="$CFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
-    CXXFLAGS="$CXXFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
-    LDFLAGS="$LDFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+  - mkdir _build_x86_64 _build_arm64
+  - cd _build_x86_64
+  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch x86_64"
+    CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch x86_64"
+    LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch x86_64"
+    ../configure "${CONFIGURE_OPTS[@]}" --disable-static --host=x86_64-apple-darwin --with-included-unistring --disable-guile
+  - make V=0
+  # - make V=0 check
+  - DESTDIR=${STAGING_PREFIX}_x86_64 make install
+  - cd ../_build_arm64
+  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -arch arm64"
+    CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -arch arm64"
+    LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -arch arm64"
     ../configure "${CONFIGURE_OPTS[@]}" --disable-static --with-included-unistring --disable-guile
   - make V=0
+  # - make V=0 check
   - DESTDIR=$STAGING_PREFIX make install
   - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
   - for pkg in gmp nettle libtasn1 p11-kit ; do tar -xf $CI_PROJECT_DIR/${pkg}-subpackage.tar ; done
