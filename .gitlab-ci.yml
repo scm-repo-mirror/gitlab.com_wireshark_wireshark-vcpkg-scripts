@@ -153,7 +153,6 @@ include:
   - local: 'nghttp2/gitlab-ci.yml'
   - local: 'nghttp3/gitlab-ci.yml'
   - local: 'libgcrypt/gitlab-ci.yml'
-  - local: 'libgpg-error/gitlab-ci.yml'
   - local: 'libilbc/gitlab-ci.yml'
   - local: 'libmaxminddb/gitlab-ci.yml'
   - local: 'libpcap/gitlab-ci.yml'
