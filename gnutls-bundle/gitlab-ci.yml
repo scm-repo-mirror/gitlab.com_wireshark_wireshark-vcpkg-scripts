@@ -323,6 +323,7 @@ macos-gnutls-bundle:
   # - make V=0 check
   - DESTDIR=$STAGING_PREFIX make install
   - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - for dylib in $(find lib -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ${STAGING_PREFIX}_x86_64/$INSTALLATION_PREFIX/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
   - for pkg in gmp nettle libtasn1 p11-kit ; do tar -xf $CI_PROJECT_DIR/${pkg}-subpackage.tar ; done
   - check_dylibs
   - rpathify_dylibs
