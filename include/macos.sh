@@ -51,11 +51,18 @@ function install_prerequisites() (
 )
 
 function check_dylibs() {
-    # XXX Check minimum target as well?
     for dylib in $(find . -type f -name "*.dylib" ); do
         archs=$(lipo -archs "$dylib")
         if [[ $archs != "x86_64 arm64" ]] ; then
             printf "Invalid architectures for %s: %s\\n" "$dylib" "$archs"
+            exit 1
+        fi
+        if ! vtool -arch arm64 -show-build "$dylib" | grep "minos $MIN_MACOS_TARGET" > /dev/null ; then
+            printf "Invalid arm64 minimum os version for %s\\n" "$dylib"
+            exit 1
+        fi
+        if ! vtool -arch x86_64 -show-build "$dylib" | grep "minos $MIN_MACOS_TARGET" > /dev/null ; then
+            printf "Invalid x86_64 minimum os version for %s\\n" "$dylib"
             exit 1
         fi
     done
