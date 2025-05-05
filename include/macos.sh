@@ -14,7 +14,10 @@ CURL_LOCAL_NAME_OPTS=(--fail-with-body --location --output)
 export CFLAGS="-g -O2 -isystem $INSTALLATION_PREFIX/include"
 export CXXFLAGS="-g -O2 -isystem $INSTALLATION_PREFIX/include"
 export LDFLAGS="-L$INSTALLATION_PREFIX/lib"
-VERSION_MIN_FLAGS="-mmacosx-version-min=$MIN_MACOS_TARGET"
+# -mmacos-version-min is preferred over -mmacosx-version-min in newer
+# clangs
+# https://reviews.llvm.org/D129226
+VERSION_MIN_FLAGS="-mmacos-version-min=$MIN_MACOS_TARGET"
 UNIVERSAL_FLAGS="-arch arm64 -arch x86_64"
 
 # Should we package our own SDK?
