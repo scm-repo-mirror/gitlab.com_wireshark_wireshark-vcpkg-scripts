@@ -15,3 +15,32 @@ speexdsp:
       - speexdsp
     when: always
   needs: []
+
+macos-speexdsp:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_SPEEXDSP_VERSION-$MACOS_SPEEXDSP_WS_REVISION"
+    ARTIFACT_NAME: "speexdsp-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://ftp.osuosl.org/pub/xiph/releases/speex/speexdsp-${MACOS_SPEEXDSP_VERSION}.tar.gz
+  - echo "$MACOS_SPEEXDSP_SHA256  speexdsp-${MACOS_SPEEXDSP_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf speexdsp-${MACOS_SPEEXDSP_VERSION}.tar.gz
+  - mkdir speexdsp-${MACOS_SPEEXDSP_VERSION}/_build
+  - cd speexdsp-${MACOS_SPEEXDSP_VERSION}/_build
+  - CFLAGS="$CFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    CXXFLAGS="$CXXFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    LDFLAGS="$LDFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    ../configure "${CONFIGURE_OPTS[@]}" --disable-static --enable-silent-rules
+  - make V=0
+  - make check
+  - arch -x86_64 make check
+  - DESTDIR=$STAGING_PREFIX make install
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
