@@ -71,6 +71,24 @@ function check_dylibs() {
     done
 }
 
+function check_static_libs() {
+    for static_lib in $(find . -type f -name "*.a" ); do
+        archs=$(lipo -archs "$static_lib")
+        if [[ $archs != "x86_64 arm64" ]] ; then
+            printf "Invalid architectures for %s: %s\\n" "$static_lib" "$archs"
+            exit 1
+        fi
+        if otool -arch arm64 -l "$static_lib" | grep "minos" | grep -v "minos $MIN_MACOS_TARGET" > /dev/null ; then
+            printf "Invalid arm64 minimum os version for %s\\n" "$static_lib"
+            exit 1
+        fi
+        if otool -arch x86_64 -l "$static_lib" | grep "minos" | grep -v "minos $MIN_MACOS_TARGET" > /dev/null ; then
+            printf "Invalid x86_64 minimum os version for %s\\n" "$static_lib"
+            exit 1
+        fi
+    done
+}
+
 # Copied from packaging/macos/osx-app.sh.in
 function rpathify_file () {
     local rpathify_exclude_prefixes="/System/|/Library/|/usr/lib/|@executable_path|@rpath"

@@ -110,6 +110,9 @@ cache:
     MACOS_LIBTASN1_VERSION: "4.20.0"
     MACOS_LIBTASN1_SHA256: "92e0e3bd4c02d4aeee76036b2ddd83f0c732ba4cda5cb71d583272b23587a76c"
     MACOS_LIBTASN1_WS_REVISION: "1"
+    MACOS_LUA_VERSION: "5.4.7"
+    MACOS_LUA_SHA256: "9fbf5e28ef86c69858f6d3d34eccc32e911c1a28b4120ff3e84aaa70cfbf1e30"
+    MACOS_LUA_WS_REVISION: "1"
     MACOS_NETTLE_VERSION: "3.10.1"
     MACOS_NETTLE_SHA256: "b0fcdd7fc0cdea6e80dcf1dd85ba794af0d5b4a57e26397eee3bc193272d9132"
     MACOS_NETTLE_WS_REVISION: "1"
@@ -166,6 +169,7 @@ include:
   - local: 'libpcap/gitlab-ci.yml'
   - local: 'libsmi/gitlab-ci.yml'
   - local: 'libssh/gitlab-ci.yml'
+  - local: 'lua/gitlab-ci.yml'
   - local: 'lz4/gitlab-ci.yml'
   - local: 'minizip/gitlab-ci.yml'
   - local: 'minizip-ng/gitlab-ci.yml'

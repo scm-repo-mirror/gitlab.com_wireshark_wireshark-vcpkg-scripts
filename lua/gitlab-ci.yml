@@ -1,0 +1,23 @@
+
+macos-lua:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_LUA_VERSION-$MACOS_LUA_WS_REVISION"
+    ARTIFACT_NAME: "lua-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://www.lua.org/ftp/lua-${MACOS_LUA_VERSION}.tar.gz
+  - echo "$MACOS_LUA_SHA256  lua-${MACOS_LUA_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf lua-${MACOS_LUA_VERSION}.tar.gz
+  - cd lua-${MACOS_LUA_VERSION}
+  - make INSTALL_TOP="$INSTALLATION_PREFIX"
+    MYCFLAGS="$CFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    MYLDFLAGS="$LDFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    macosx
+  - make INSTALL_TOP="$STAGING_PREFIX" install
+  - cd $STAGING_PREFIX
+  - check_static_libs
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
