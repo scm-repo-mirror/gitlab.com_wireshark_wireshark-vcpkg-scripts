@@ -2,7 +2,7 @@
 
 # release-monitoring-project-id: 7470
 
-libmaxminddb:
+windows-libmaxminddb:
   variables:
     PORT_NAME: ${CI_JOB_NAME}
     PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
@@ -17,3 +17,28 @@ libmaxminddb:
       - libmaxminddb
     when: always
   needs: []
+
+macos-libmaxminddb:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_LIBMAXMINDDB_VERSION-$MACOS_LIBMAXMINDDB_WS_REVISION"
+    ARTIFACT_NAME: "libmaxminddb-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://github.com/maxmind/libmaxminddb/releases/download/${MACOS_LIBMAXMINDDB_VERSION}/libmaxminddb-${MACOS_LIBMAXMINDDB_VERSION}.tar.gz
+  - echo "$MACOS_LIBMAXMINDDB_SHA256  libmaxminddb-${MACOS_LIBMAXMINDDB_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf libmaxminddb-${MACOS_LIBMAXMINDDB_VERSION}.tar.gz
+  - mkdir libmaxminddb-${MACOS_LIBMAXMINDDB_VERSION}/_build
+  - cd libmaxminddb-${MACOS_LIBMAXMINDDB_VERSION}/_build
+  - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}" ..
+  - cmake --build . --parallel
+  - ctest
+  - DESTDIR=$STAGING_PREFIX cmake --install .
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
