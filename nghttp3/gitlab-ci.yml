@@ -2,7 +2,7 @@
 
 # release-monitoring-project-id: 243323
 
-nghttp3:
+windows-nghttp3:
   variables:
     PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
     PKG_VERSION: "1.8.0"
@@ -16,3 +16,32 @@ nghttp3:
       - nghttp3
     when: always
   needs: []
+
+macos-nghttp3:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_NGHTTP3_VERSION-$MACOS_NGHTTP3_WS_REVISION"
+    ARTIFACT_NAME: "nghttp3-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  # - install_prerequisites brotli/brotli-1.1.0-1-macos-universal.tar.xz
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://github.com/ngtcp2/nghttp3/releases/download/v${MACOS_NGHTTP3_VERSION}/nghttp3-${MACOS_NGHTTP3_VERSION}.tar.xz
+  - echo "$MACOS_NGHTTP3_SHA256  nghttp3-${MACOS_NGHTTP3_VERSION}.tar.xz" | shasum --algorithm 256 --check
+  - tar -xf nghttp3-${MACOS_NGHTTP3_VERSION}.tar.xz
+  - mkdir nghttp3-${MACOS_NGHTTP3_VERSION}/_build
+  - cd nghttp3-${MACOS_NGHTTP3_VERSION}/_build
+  - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}"
+    -DENABLE_STATIC_LIB=OFF
+    -DENABLE_SHARED_LIB=ON
+    -DENABLE_LIB_ONLY=ON
+    ..
+  - cmake --build . --parallel
+  - DESTDIR=$STAGING_PREFIX cmake --install .
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
