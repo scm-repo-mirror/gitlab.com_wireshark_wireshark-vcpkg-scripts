@@ -199,3 +199,44 @@ macos-falcosecurity-libs-bundle:
   - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
   - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
   needs: []
+
+macos-falcosecurity-plugins:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_FALCO_PLUGINS_VERSION-$MACOS_FALCO_PLUGINS_WS_REVISION"
+    ARTIFACT_NAME: "falcosecurity-plugins-$ARTIFACT_VERSION-macos-universal.tar.xz"
+    PLUGIN_PREFIX: "$STAGING_PREFIX/lib/falco/plugins"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - brew install go
+  - git clone https://github.com/falcosecurity/plugins.git falcosecurity-plugins
+  - cd falcosecurity-plugins
+  - git checkout $MACOS_FALCO_PLUGINS_COMMIT
+  - rm -rf "$STAGING_PREFIX"/*
+  - mkdir -p "$PLUGIN_PREFIX"
+  - export CGO_CFLAGS="$VERSION_MIN_FLAGS"
+  - export CGO_LDFLAGS="$VERSION_MIN_FLAGS"
+  - export CGO_ENABLED=1
+  # cloudtrail
+  - cd $CI_PROJECT_DIR/falcosecurity-plugins/plugins/cloudtrail
+  - make clean
+  - GOARCH=amd64 make
+  - mv libcloudtrail.so libcloudtrail.so.amd64
+  - GOARCH=arm64 make
+  - mv libcloudtrail.so libcloudtrail.so.arm64
+  - lipo -create -output "$PLUGIN_PREFIX/libcloudtrail.so" libcloudtrail.so.{amd64,arm64}
+  # gcpaudit
+  - cd $CI_PROJECT_DIR/falcosecurity-plugins/plugins/gcpaudit
+  - make clean
+  - GOARCH=amd64 make
+  - mv libgcpaudit.so libgcpaudit.so.amd64
+  - GOARCH=arm64 make
+  - mv libgcpaudit.so libgcpaudit.so.arm64
+  - lipo -create -output "$PLUGIN_PREFIX/libgcpaudit.so" libgcpaudit.so.{amd64,arm64}
+  - cd $STAGING_PREFIX
+  - check_dylibs
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
+  needs: []

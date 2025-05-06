@@ -54,7 +54,7 @@ function install_prerequisites() (
 )
 
 function check_dylibs() {
-    for dylib in $(find . -type f -name "*.dylib" ); do
+    for dylib in $(find . -type f -name "*.dylib" -o -name "*.so" ); do
         archs=$(lipo -archs "$dylib")
         if [[ $archs != "x86_64 arm64" ]] ; then
             printf "Invalid architectures for %s: %s\\n" "$dylib" "$archs"
