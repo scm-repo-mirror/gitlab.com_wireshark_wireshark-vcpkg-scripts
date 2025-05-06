@@ -11,6 +11,7 @@
     WS_REVISION: "1"
   extends: .build-vcpkg
 
+# XXX Rename to windows-glib-bundle
 vcpkg-export:
   extends: .build-vcpkg-export
   rules:

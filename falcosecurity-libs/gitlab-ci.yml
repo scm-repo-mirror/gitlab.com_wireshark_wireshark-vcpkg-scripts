@@ -1,6 +1,6 @@
 # Build libsinsp and libscap
 
-falcosecurity-libs:
+windows-falcosecurity-libs:
   # It would be nice to be able to use a more official image, but Martin Storsjö's
   # repository is listed at https://www.mingw-w64.org/downloads/
   extends: .build-vcpkg
@@ -53,7 +53,7 @@ falcosecurity-libs:
 
 # I initially tried building using go and zig https://stackoverflow.com/a/67927465/82195
 # but didn't end up with runnable Arm64 DLLs.
-falcosecurity-plugins:
+windows-falcosecurity-plugins:
   image: mstorsjo/llvm-mingw
   stage: build
   variables:

@@ -3,7 +3,7 @@
 
 # release-monitoring-project-id: 1623
 
-libgcrypt:
+windows-libgcrypt-bundle:
   image: debian:stable
   stage: build
   variables:
