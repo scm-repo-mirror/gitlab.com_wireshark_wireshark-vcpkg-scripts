@@ -2,7 +2,7 @@
 
 # release-monitoring-project-id: 8651
 
-nghttp2:
+windows-nghttp2:
   variables:
     PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
     PKG_VERSION: "1.65.0"
@@ -16,3 +16,33 @@ nghttp2:
       - nghttp2
     when: always
   needs: []
+
+macos-nghttp2:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_NGHTTP2_VERSION-$MACOS_NGHTTP2_WS_REVISION"
+    ARTIFACT_NAME: "nghttp2-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - install_prerequisites brotli/brotli-1.1.0-1-macos-universal.tar.xz
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://github.com/nghttp2/nghttp2/releases/download/v${MACOS_NGHTTP2_VERSION}/nghttp2-${MACOS_NGHTTP2_VERSION}.tar.xz
+  - echo "$MACOS_NGHTTP2_SHA256  nghttp2-${MACOS_NGHTTP2_VERSION}.tar.xz" | shasum --algorithm 256 --check
+  - tar -xf nghttp2-${MACOS_NGHTTP2_VERSION}.tar.xz
+  - mkdir nghttp2-${MACOS_NGHTTP2_VERSION}/_build
+  - cd nghttp2-${MACOS_NGHTTP2_VERSION}/_build
+  - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}"
+    -DWITH_JEMALLOC=OFF
+    -DENABLE_LIB_ONLY=ON
+    -DENABLE_DOC=OFF
+    -DENABLE_EXAMPLES=OFF
+    ..
+  - cmake --build . --parallel
+  - DESTDIR=$STAGING_PREFIX cmake --install .
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
