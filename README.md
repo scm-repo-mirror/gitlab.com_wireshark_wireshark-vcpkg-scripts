@@ -27,9 +27,20 @@ cp c-ares/gitlab-ci.yml libfoo
 git add libfoo/gitlab-ci.yml
 ```
 
+- Job names should be named either `macos-<package>` or `windows-<package>`.
+
+- For macOS, you must build a universal binary and you must target macOS 12.0.
+Helper definitions and functions for both of these tasks can be found in `include/macos.sh`.
+
 - Include the new `gitlab-ci.yml` in the top-level `.gitlab-ci.yml`.
 
 # Updating A Package
+
+## macOS
+
+- Update the `MACOS_<package>_<x>` variables in the top-level `.gitlab-ci.yml` file needed.
+
+## Windows
 
 - Update the `CURRENT_VCPKG_TAG` variable in the top-level `.gitlab-ci.yml` file if needed.
 
