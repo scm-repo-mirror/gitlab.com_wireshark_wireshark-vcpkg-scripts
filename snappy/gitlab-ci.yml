@@ -2,7 +2,7 @@
 
 # release-monitoring-project-id: 4844
 
-snappy:
+windows-snappy:
   variables:
     PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
     PKG_VERSION: "1.2.1-1"
@@ -15,3 +15,31 @@ snappy:
       - snappy
     when: always
   needs: []
+
+macos-snappy:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_SNAPPY_VERSION-$MACOS_SNAPPY_WS_REVISION"
+    ARTIFACT_NAME: "snappy-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - curl "${CURL_LOCAL_NAME_OPTS[@]}" snappy-${MACOS_SNAPPY_VERSION}.tar.gz https://github.com/google/snappy/archive/refs/tags/${MACOS_SNAPPY_VERSION}.tar.gz
+  - echo "$MACOS_SNAPPY_SHA256  snappy-${MACOS_SNAPPY_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf snappy-${MACOS_SNAPPY_VERSION}.tar.gz
+  - mkdir snappy-${MACOS_SNAPPY_VERSION}/_build
+  - cd snappy-${MACOS_SNAPPY_VERSION}/_build
+  - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}"
+    -DBUILD_SHARED_LIBS=ON
+    -DSNAPPY_BUILD_BENCHMARKS=NO
+    -DSNAPPY_BUILD_TESTS=NO
+    ..
+  - cmake --build . --parallel
+  - DESTDIR=$STAGING_PREFIX cmake --install .
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME

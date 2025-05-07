@@ -2,11 +2,11 @@
 
 # release-monitoring-project-id: 1865
 
-lz4:
+windows-lz4:
   variables:
     # PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
     PORT_VCPKG_COMMIT: "@{2024-08-09}"
-    PKG_VERSION: "1.10.0"
+    PKG_VERSION: "${MACOS_LZ4_VERSION}"
     WS_REVISION: "1"
   extends: .build-vcpkg-single
   rules:
@@ -17,3 +17,30 @@ lz4:
       - lz4
     when: always
   needs: []
+
+macos-lz4:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_LZ4_VERSION-$MACOS_LZ4_WS_REVISION"
+    ARTIFACT_NAME: "lz4-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://github.com/lz4/lz4/releases/download/v${MACOS_LZ4_VERSION}/lz4-${MACOS_LZ4_VERSION}.tar.gz
+  - echo "$MACOS_LZ4_SHA256  lz4-${MACOS_LZ4_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf lz4-${MACOS_LZ4_VERSION}.tar.gz
+  - cd lz4-${MACOS_LZ4_VERSION}
+  # On lz4 >= 1.10.0, user defined CFLAGS are appended the default
+  # CFLAGS, and those are combined with CPPFLAGS and LDFLAGS into
+  # ALLFLAGS, which is used when building source files and libraries.
+  - CFLAGS="$CFLAGS -D_FORTIFY_SOURCE=0 $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    make PREFIX="$INSTALLATION_PREFIX"
+  - make PREFIX=$STAGING_PREFIX/$INSTALLATION_PREFIX  install
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - rm -fv lib/*.a
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
