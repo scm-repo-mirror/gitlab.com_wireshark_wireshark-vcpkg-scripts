@@ -26,12 +26,26 @@ macos-minizip-ng:
   - if: '$CI_PIPELINE_SOURCE == "push"'
     when: manual
   script:
+  - install_prerequisites glib/glib-bundle-2.84.1-1-macos-universal.tar.xz
+  - install_prerequisites zlib-ng/zlib-ng-2.2.4-1-macos-universal.tar.xz
+  - install_prerequisites zstd/zstd-1.5.7-1-macos-universal.tar.xz
   - curl "${CURL_LOCAL_NAME_OPTS[@]}" minizip-ng-${MACOS_MINIZIP_NG_VERSION}.tar.gz https://github.com/zlib-ng/minizip-ng/archive/refs/tags/${MACOS_MINIZIP_NG_VERSION}.tar.gz
   - echo "$MACOS_MINIZIP_NG_SHA256  minizip-ng-${MACOS_MINIZIP_NG_VERSION}.tar.gz" | shasum --algorithm 256 --check
   - tar -xf minizip-ng-${MACOS_MINIZIP_NG_VERSION}.tar.gz
   - mkdir minizip-ng-${MACOS_MINIZIP_NG_VERSION}/_build
   - cd minizip-ng-${MACOS_MINIZIP_NG_VERSION}/_build
-  - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}" ..
+  # Both vcpkg and Homebrew set MZ_LIB_SUFFIX=-ng
+  - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}"
+    -DBUILD_SHARED_LIBS=ON
+    -DMZ_FETCH_LIBS=OFF
+    -DMZ_LIB_SUFFIX=-ng
+    -DMZ_OPENSSL=OFF
+    -DMZ_BZIP2=OFF
+    -DMZ_LIBCOMP=OFF
+    -DMZ_LZMA=OFF
+    -DMZ_ZLIB=ON
+    -DMZ_ZSTD=ON
+    ..
   - cmake --build . --parallel
   # - ctest
   - DESTDIR=$STAGING_PREFIX cmake --install .
