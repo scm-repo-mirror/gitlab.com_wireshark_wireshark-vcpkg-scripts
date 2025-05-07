@@ -53,6 +53,8 @@ macos-glib-bundle:
     when: manual
   script:
   # Gettext
+  # This requires libxml2. macos-setup.sh installs it separately, but it
+  # looks like it's included with newer versions of macOS.
   - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://ftp.gnu.org/pub/gnu/gettext/gettext-${MACOS_GETTEXT_VERSION}.tar.xz
   - echo "$MACOS_GETTEXT_SHA256  gettext-${MACOS_GETTEXT_VERSION}.tar.xz" | shasum --algorithm 256 --check
   - tar -xf gettext-${MACOS_GETTEXT_VERSION}.tar.xz
