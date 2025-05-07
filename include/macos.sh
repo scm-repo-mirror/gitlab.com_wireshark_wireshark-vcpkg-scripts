@@ -40,8 +40,9 @@ COMMON_CMAKE_FLAGS=(
 )
 
 function install_prerequisites() (
+    # To do: Switch this to a single prereq + SHA256 sum
     prereq_dir=/tmp/prerequisites
-    mkdir $prereq_dir
+    test -d $prereq_dir || mkdir $prereq_dir
     set -v
     for prereq in "${@}" ; do
         echo "Installing $prereq"
