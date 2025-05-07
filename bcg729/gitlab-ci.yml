@@ -2,7 +2,7 @@
 
 # release-monitoring-project-id: 14743
 
-bcg729:
+windows-bcg729:
   variables:
     PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
     PKG_VERSION: "1.1.1-1"
@@ -15,3 +15,30 @@ bcg729:
       - bcg729
     when: always
   needs: []
+
+macos-bcg729:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_BCG729_VERSION-$MACOS_BCG729_WS_REVISION"
+    ARTIFACT_NAME: "bcg729-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://gitlab.linphone.org/BC/public/bcg729/-/archive/${MACOS_BCG729_VERSION}/bcg729-${MACOS_BCG729_VERSION}.tar.gz
+  - echo "$MACOS_BCG729_SHA256  bcg729-${MACOS_BCG729_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf bcg729-${MACOS_BCG729_VERSION}.tar.gz
+  - mkdir bcg729-${MACOS_BCG729_VERSION}/_build
+  - cd bcg729-${MACOS_BCG729_VERSION}/_build
+  - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}"
+    -DENABLE_STATIC=OFF
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+    ..
+  - cmake --build . --parallel
+  - DESTDIR=$STAGING_PREFIX cmake --install .
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
