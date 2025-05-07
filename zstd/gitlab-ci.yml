@@ -2,10 +2,10 @@
 
 # release-monitoring-project-id: 12083
 
-zstd:
+windows-zstd:
   variables:
     PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
-    PKG_VERSION: "1.5.7"
+    PKG_VERSION: "${MACOS_ZSTD_VERSION}"
     WS_REVISION: "1"
   extends: .build-vcpkg-single
   rules:
@@ -16,3 +16,27 @@ zstd:
       - zstd
     when: always
   needs: []
+
+macos-zstd:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_ZSTD_VERSION-$MACOS_ZSTD_WS_REVISION"
+    ARTIFACT_NAME: "zstd-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://github.com/facebook/zstd/releases/download/v${MACOS_ZSTD_VERSION}/zstd-${MACOS_ZSTD_VERSION}.tar.gz
+  - echo "$MACOS_ZSTD_SHA256  zstd-${MACOS_ZSTD_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf zstd-${MACOS_ZSTD_VERSION}.tar.gz
+  - mkdir zstd-${MACOS_ZSTD_VERSION}/_build
+  - cd zstd-${MACOS_ZSTD_VERSION}/_build
+  - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}" ../build/cmake
+  - cmake --build . --parallel
+  - DESTDIR=$STAGING_PREFIX cmake --install .
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
