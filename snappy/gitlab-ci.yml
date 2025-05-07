@@ -32,8 +32,8 @@ macos-snappy:
   - cd snappy-${MACOS_SNAPPY_VERSION}/_build
   - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}"
     -DBUILD_SHARED_LIBS=ON
-    -DSNAPPY_BUILD_BENCHMARKS=NO
-    -DSNAPPY_BUILD_TESTS=NO
+    -DSNAPPY_BUILD_BENCHMARKS=OFF
+    -DSNAPPY_BUILD_TESTS=OFF
     ..
   - cmake --build . --parallel
   - DESTDIR=$STAGING_PREFIX cmake --install .
