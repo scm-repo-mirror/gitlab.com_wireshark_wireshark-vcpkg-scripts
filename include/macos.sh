@@ -54,6 +54,7 @@ function install_prerequisites() (
 )
 
 function check_dylibs() {
+    # Should we check for dependencies in /opt/homebew or /usr/local?
     for dylib in $(find . -type f -name "*.dylib" -o -name "*.so" ); do
         archs=$(lipo -archs "$dylib")
         if [[ $archs != "x86_64 arm64" ]] ; then

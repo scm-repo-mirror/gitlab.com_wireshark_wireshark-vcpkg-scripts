@@ -2,7 +2,7 @@
 
 # release-monitoring-project-id: 115592
 
-zlib-ng:
+windows-zlib-ng:
   variables:
     PORT_VCPKG_COMMIT: ${CURRENT_VCPKG_TAG}
     PKG_VERSION: "2.2.3-1"
@@ -15,3 +15,28 @@ zlib-ng:
       - zlib-ng
     when: always
   needs: []
+
+macos-zlib-ng:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_ZLIB_NG_VERSION-$MACOS_ZLIB_NG_WS_REVISION"
+    ARTIFACT_NAME: "zlib-ng-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - curl "${CURL_LOCAL_NAME_OPTS[@]}" zlib-ng-${MACOS_ZLIB_NG_VERSION}.tar.gz https://github.com/zlib-ng/zlib-ng/archive/refs/tags/${MACOS_ZLIB_NG_VERSION}.tar.gz
+  - echo "$MACOS_ZLIB_NG_SHA256  zlib-ng-${MACOS_ZLIB_NG_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf zlib-ng-${MACOS_ZLIB_NG_VERSION}.tar.gz
+  - mkdir zlib-ng-${MACOS_ZLIB_NG_VERSION}/_build
+  - cd zlib-ng-${MACOS_ZLIB_NG_VERSION}/_build
+  - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}" -DWITH_GTEST=OFF ..
+  - cmake --build . --parallel
+  - ctest
+  - DESTDIR=$STAGING_PREFIX cmake --install .
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME

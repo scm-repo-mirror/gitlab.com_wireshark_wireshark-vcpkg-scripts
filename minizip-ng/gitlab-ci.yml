@@ -2,7 +2,7 @@
 
 # release-monitoring-project-id: 301509
 
-minizip-ng:
+windows-minizip-ng:
   variables:
     PORT_VCPKG_COMMIT: ${CURRENT_VCPKG_TAG}
     PKG_VERSION: "4.0.8"
@@ -16,3 +16,28 @@ minizip-ng:
       - minizip-ng
     when: always
   needs: []
+
+macos-minizip-ng:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_MINIZIP_NG_VERSION-$MACOS_MINIZIP_NG_WS_REVISION"
+    ARTIFACT_NAME: "minizip-ng-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - curl "${CURL_LOCAL_NAME_OPTS[@]}" minizip-ng-${MACOS_MINIZIP_NG_VERSION}.tar.gz https://github.com/zlib-ng/minizip-ng/archive/refs/tags/${MACOS_MINIZIP_NG_VERSION}.tar.gz
+  - echo "$MACOS_MINIZIP_NG_SHA256  minizip-ng-${MACOS_MINIZIP_NG_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf minizip-ng-${MACOS_MINIZIP_NG_VERSION}.tar.gz
+  - mkdir minizip-ng-${MACOS_MINIZIP_NG_VERSION}/_build
+  - cd minizip-ng-${MACOS_MINIZIP_NG_VERSION}/_build
+  - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}" ..
+  - cmake --build . --parallel
+  # - ctest
+  - DESTDIR=$STAGING_PREFIX cmake --install .
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
