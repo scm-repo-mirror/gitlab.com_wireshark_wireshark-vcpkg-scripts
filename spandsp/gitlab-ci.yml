@@ -139,7 +139,7 @@ macos-spandsp:
   - tar -xf spandsp-${MACOS_SPANDSP_VERSION}.tar.gz
   - mkdir spandsp-${MACOS_SPANDSP_VERSION}/_build
   - cd spandsp-${MACOS_SPANDSP_VERSION}
-  - patch < $CI_PROJECT_DIR/spandsp/macos-spandsp-configure-patch
+  - patch < $CI_PROJECT_DIR/spandsp/macos-spandsp-configure.patch
   - patch < $CI_PROJECT_DIR/spandsp/macos-spandsp-no-tiff.patch
   - ./autogen.sh
   - cd _build
