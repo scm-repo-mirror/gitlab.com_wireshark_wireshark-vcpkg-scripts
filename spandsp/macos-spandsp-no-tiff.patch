@@ -1,0 +1,100 @@
+diff -ur ../spandsp-0.0.6.orig/configure.ac ./configure.ac
+--- ../spandsp-0.0.6.orig/configure.ac	2014-06-04 07:27:54
++++ ./configure.ac	2025-05-08 11:22:46
+@@ -513,7 +513,7 @@
+     AC_DEFINE([HAVE_LIBTIFF], [1], [Define to 1 if you have the `tiff' library (-ltiff).])
+ else
+     AC_CHECK_HEADERS([tiffio.h])
+-    AC_CHECK_LIB([tiff], [TIFFOpen], , AC_MSG_ERROR("Cannot build without libtiff (does your system require a libtiff-devel package?)"), -lm)
++    #AC_CHECK_LIB([tiff], [TIFFOpen], , AC_MSG_ERROR("Cannot build without libtiff (does your system require a libtiff-devel package?)"), -lm)
+ fi
+ AC_CHECK_HEADERS([jpeglib.h])
+ AC_CHECK_LIB([jpeg], [jpeg_start_compress])
+diff -ur ../spandsp-0.0.6.orig/src/Makefile.am ./src/Makefile.am
+--- ../spandsp-0.0.6.orig/src/Makefile.am	2014-06-04 07:36:12
++++ ./src/Makefile.am	2025-05-08 11:23:32
+@@ -104,8 +104,6 @@
+                         dds_int.c \
+                         dtmf.c \
+                         echo.c \
+-                        fax.c \
+-                        fax_modems.c \
+                         fsk.c \
+                         g711.c \
+                         g722.c \
+@@ -119,7 +117,6 @@
+                         gsm0610_short_term.c \
+                         hdlc.c \
+                         ima_adpcm.c \
+-                        image_translate.c \
+                         logging.c \
+                         lpc10_analyse.c \
+                         lpc10_decode.c \
+@@ -141,17 +138,6 @@
+                         super_tone_rx.c \
+                         super_tone_tx.c \
+                         swept_tone.c \
+-                        t4_rx.c \
+-                        t4_tx.c \
+-                        t30.c \
+-                        t30_api.c \
+-                        t30_logging.c \
+-                        t31.c \
+-                        t35.c \
+-                        t38_core.c \
+-                        t38_gateway.c \
+-                        t38_non_ecm_buffer.c \
+-                        t38_terminal.c \
+                         testcpuid.c \
+                         time_scale.c \
+                         timezone.c \
+diff -ur ../spandsp-0.0.6.orig/src/Makefile.in ./src/Makefile.in
+--- ../spandsp-0.0.6.orig/src/Makefile.in	2014-06-04 07:37:34
++++ ./src/Makefile.in	2025-05-08 11:23:32
+@@ -446,8 +446,6 @@
+                         dds_int.c \
+                         dtmf.c \
+                         echo.c \
+-                        fax.c \
+-                        fax_modems.c \
+                         fsk.c \
+                         g711.c \
+                         g722.c \
+@@ -461,7 +459,6 @@
+                         gsm0610_short_term.c \
+                         hdlc.c \
+                         ima_adpcm.c \
+-                        image_translate.c \
+                         logging.c \
+                         lpc10_analyse.c \
+                         lpc10_decode.c \
+@@ -483,17 +480,6 @@
+                         super_tone_rx.c \
+                         super_tone_tx.c \
+                         swept_tone.c \
+-                        t4_rx.c \
+-                        t4_tx.c \
+-                        t30.c \
+-                        t30_api.c \
+-                        t30_logging.c \
+-                        t31.c \
+-                        t35.c \
+-                        t38_core.c \
+-                        t38_gateway.c \
+-                        t38_non_ecm_buffer.c \
+-                        t38_terminal.c \
+                         testcpuid.c \
+                         time_scale.c \
+                         timezone.c \
+diff -ur ../spandsp-0.0.6.orig/src/spandsp.h.in ./src/spandsp.h.in
+--- ../spandsp-0.0.6.orig/src/spandsp.h.in	2014-06-04 07:37:21
++++ ./src/spandsp.h.in	2025-05-08 11:23:03
+@@ -40,7 +40,7 @@
+ #include <time.h>
+ @INSERT_MATH_HEADER@
+ @INSERT_STDBOOL_HEADER@
+-#include <tiffio.h>
++//#include <tiffio.h>
+ 
+ #include <spandsp/telephony.h>
+ #include <spandsp/fast_convert.h>

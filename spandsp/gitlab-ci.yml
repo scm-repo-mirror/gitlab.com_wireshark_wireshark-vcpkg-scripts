@@ -140,18 +140,18 @@ macos-spandsp:
   - mkdir spandsp-${MACOS_SPANDSP_VERSION}/_build
   - cd spandsp-${MACOS_SPANDSP_VERSION}
   - patch < $CI_PROJECT_DIR/spandsp/macos-spandsp-configure.patch
+  # Instead of linking with libtiff, omit code that uses it. We do the
+  # same thing for our Windows packages.
   - patch < $CI_PROJECT_DIR/spandsp/macos-spandsp-no-tiff.patch
-  - ./autogen.sh
+  - PATH="/opt/homebrew/opt/libtool/libexec/gnubin:$PATH" ./autogen.sh
   - cd _build
   - CFLAGS="$CFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
     CXXFLAGS="$CXXFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
     LDFLAGS="$LDFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
     ../configure "${CONFIGURE_OPTS[@]}" --disable-static
   - make V=0
-  # parser.test fails
-  # - make check
-  # - arch -x86_64 make check
-  - DESTDIR=$STAGING_PREFIX make install
+  - PATH="/opt/homebrew/opt/libtool/libexec/gnubin:$PATH" DESTDIR=$STAGING_PREFIX make install
+  - glibtool --finish /tmp/stage/tmp/inst/lib
   - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
   - check_dylibs
   - rpathify_dylibs
