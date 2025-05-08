@@ -76,8 +76,6 @@ sbc:
       - ${PORT_NAME}-*.zip
   needs: []
 
-https://www.kernel.org/pub/linux/bluetooth/sbc-$SBC_VERSION.tar.gz
-
 macos-sbc:
   variables:
     ARTIFACT_VERSION: "$MACOS_SBC_VERSION-$MACOS_SBC_WS_REVISION"
