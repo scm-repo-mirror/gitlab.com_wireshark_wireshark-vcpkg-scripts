@@ -139,7 +139,6 @@ macos-spandsp:
   - tar -xf spandsp-${MACOS_SPANDSP_VERSION}.tar.gz
   - mkdir spandsp-${MACOS_SPANDSP_VERSION}/_build
   - cd spandsp-${MACOS_SPANDSP_VERSION}
-  - patch < $CI_PROJECT_DIR/spandsp/macos-spandsp-configure.patch
   # Instead of linking with libtiff, omit code that uses it. We do the
   # same thing for our Windows packages.
   - patch < $CI_PROJECT_DIR/spandsp/macos-spandsp-no-tiff.patch
