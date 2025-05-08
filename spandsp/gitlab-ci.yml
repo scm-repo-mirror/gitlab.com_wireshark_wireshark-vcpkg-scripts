@@ -150,7 +150,7 @@ macos-spandsp:
     ../configure "${CONFIGURE_OPTS[@]}" --disable-static
   - make V=0
   - PATH="/opt/homebrew/opt/libtool/libexec/gnubin:$PATH" DESTDIR=$STAGING_PREFIX make install
-  - glibtool --finish /tmp/stage/tmp/inst/lib
+  - glibtool --finish $STAGING_PREFIX/$INSTALLATION_PREFIX/lib
   - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
   - check_dylibs
   - rpathify_dylibs
