@@ -94,3 +94,4 @@ macos-opencore-amr:
   - fixup_pkg_config
   - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
   - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
+  needs: []

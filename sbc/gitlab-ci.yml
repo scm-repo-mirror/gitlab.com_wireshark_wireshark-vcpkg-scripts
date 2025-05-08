@@ -75,3 +75,36 @@ sbc:
     paths:
       - ${PORT_NAME}-*.zip
   needs: []
+
+https://www.kernel.org/pub/linux/bluetooth/sbc-$SBC_VERSION.tar.gz
+
+macos-sbc:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_SBC_VERSION-$MACOS_SBC_WS_REVISION"
+    ARTIFACT_NAME: "sbc-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://www.kernel.org/pub/linux/bluetooth/sbc-${MACOS_SBC_VERSION}.tar.gz
+  - echo "$MACOS_SBC_SHA256  sbc-${MACOS_SBC_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf sbc-${MACOS_SBC_VERSION}.tar.gz
+  - mkdir sbc-${MACOS_SBC_VERSION}/_build
+  - cd sbc-${MACOS_SBC_VERSION}
+  - patch < $CI_PROJECT_DIR/sbc/macos-no-version-script.patch
+  - cd _build
+  - CFLAGS="$CFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS -U__ARM_NEON__"
+    CXXFLAGS="$CXXFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    LDFLAGS="$LDFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    ../configure "${CONFIGURE_OPTS[@]}" --enable-silent-rules --disable-tools --disable-tester --disable-static
+  - make V=0
+  - DESTDIR=$STAGING_PREFIX make install
+  - ./libtool --finish $STAGING_PREFIX/$INSTALLATION_PREFIX/lib
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
+  needs: []
