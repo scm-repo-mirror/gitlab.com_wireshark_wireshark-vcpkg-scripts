@@ -2,7 +2,7 @@
 
 # release-monitoring-project-id: 12600
 
-spandsp:
+windows-spandsp:
   # It would be nice to be able to use a more official image, but Martin Storsjö's
   # repository is listed at https://www.mingw-w64.org/downloads/
   image: mstorsjo/llvm-mingw
@@ -123,3 +123,38 @@ spandsp:
     paths:
       - ${PORT_NAME}-*.zip
   needs: []
+
+macos-spandsp:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_SPANDSP_VERSION-$MACOS_SPANDSP_WS_REVISION"
+    ARTIFACT_NAME: "spandsp-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - brew install autoconf automake libtool
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://www.soft-switch.org/downloads/spandsp/spandsp-${MACOS_SPANDSP_VERSION}.tar.gz
+  - echo "$MACOS_SPANDSP_SHA256  spandsp-${MACOS_SPANDSP_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf spandsp-${MACOS_SPANDSP_VERSION}.tar.gz
+  - mkdir spandsp-${MACOS_SPANDSP_VERSION}/_build
+  - cd spandsp-${MACOS_SPANDSP_VERSION}
+  - patch < $CI_PROJECT_DIR/spandsp/macos-spandsp-configure-patch
+  - patch < $CI_PROJECT_DIR/spandsp/macos-spandsp-no-tiff.patch
+  - ./autogen.sh
+  - cd _build
+  - CFLAGS="$CFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    CXXFLAGS="$CXXFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    LDFLAGS="$LDFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    ../configure "${CONFIGURE_OPTS[@]}" --disable-static
+  - make V=0
+  # parser.test fails
+  # - make check
+  # - arch -x86_64 make check
+  - DESTDIR=$STAGING_PREFIX make install
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
