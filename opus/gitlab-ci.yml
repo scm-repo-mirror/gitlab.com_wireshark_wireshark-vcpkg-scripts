@@ -2,7 +2,7 @@
 
 # release-monitoring-project-id: 11081
 
-opus:
+windows-opus:
   variables:
     PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
     PKG_VERSION: "1.5.1-1"
@@ -14,4 +14,31 @@ opus:
     changes:
       - opus
     when: always
+  needs: []
+
+macos-opus:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_OPUS_VERSION-$MACOS_OPUS_WS_REVISION"
+    ARTIFACT_NAME: "opus-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://downloads.xiph.org/releases/opus/opus-${MACOS_OPUS_VERSION}.tar.gz
+  - echo "$MACOS_OPUS_SHA256  opus-${MACOS_OPUS_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf opus-${MACOS_OPUS_VERSION}.tar.gz
+  - mkdir opus-${MACOS_OPUS_VERSION}/_build
+  - cd opus-${MACOS_OPUS_VERSION}/_build
+  - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}"
+    -DOPUS_BUILD_SHARED_LIBRARY=ON
+    ..
+  - cmake --build . --parallel
+  - DESTDIR=$STAGING_PREFIX cmake --install .
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
   needs: []
