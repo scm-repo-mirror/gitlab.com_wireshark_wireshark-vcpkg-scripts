@@ -4,7 +4,7 @@
 # release-monitoring-project-id: 21548
 
 # get-msys2-metadata.py opencore-amr
-opencore-amr:
+windows-opencore-amr:
   image: debian:stable
   stage: build
   variables:
@@ -66,3 +66,31 @@ opencore-amr:
     paths:
       - ${PORT_NAME}-*-ws.zip
   needs: []
+
+macos-opencore-amr:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_OPENCORE_AMR_VERSION-$MACOS_OPENCORE_AMR_WS_REVISION"
+    ARTIFACT_NAME: "opencore-amr-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://downloads.sourceforge.net/project/opencore-amr/opencore-amr/opencore-amr-${MACOS_OPENCORE_AMR_VERSION}.tar.gz
+  - echo "$MACOS_OPENCORE_AMR_SHA256  opencore-amr-${MACOS_OPENCORE_AMR_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf opencore-amr-${MACOS_OPENCORE_AMR_VERSION}.tar.gz
+  - mkdir opencore-amr-${MACOS_OPENCORE_AMR_VERSION}/_build
+  - cd opencore-amr-${MACOS_OPENCORE_AMR_VERSION}/_build
+  - CFLAGS="$CFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    CXXFLAGS="$CXXFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    LDFLAGS="$LDFLAGS $UNIVERSAL_FLAGS $VERSION_MIN_FLAGS"
+    ../configure "${CONFIGURE_OPTS[@]}" --enable-silent-rules --disable-static
+  - make V=0
+  - DESTDIR=$STAGING_PREFIX make install
+  - ./libtool --finish $STAGING_PREFIX/$INSTALLATION_PREFIX/lib
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
