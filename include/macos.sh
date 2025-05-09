@@ -57,37 +57,33 @@ function install_prerequisites() (
 function check_dylibs() {
     # Should we check for dependencies in /opt/homebew or /usr/local?
     for dylib in $(find . -type f -name "*.dylib" -o -name "*.so" ); do
-        archs=$(lipo -archs "$dylib")
-        if [[ $archs != "x86_64 arm64" ]] ; then
-            printf "Invalid architectures for %s: %s\\n" "$dylib" "$archs"
-            exit 1
-        fi
-        if ! vtool -arch arm64 -show-build "$dylib" | grep "minos $MIN_MACOS_TARGET" > /dev/null ; then
-            printf "Invalid arm64 minimum os version for %s\\n" "$dylib"
-            exit 1
-        fi
-        if ! vtool -arch x86_64 -show-build "$dylib" | grep "minos $MIN_MACOS_TARGET" > /dev/null ; then
-            printf "Invalid x86_64 minimum os version for %s\\n" "$dylib"
-            exit 1
-        fi
+        for arch in arm64 x86_64 ; do
+            if ! lipo "$dylib" -verify_arch $arch ; then
+                printf "%s doesn't support %s\\n" "$dylib" "$arch"
+                exit 1
+            fi
+            if ! vtool -arch $arch -show-build "$dylib" | grep "minos $MIN_MACOS_TARGET" > /dev/null ; then
+                printf "Invalid %s minimum os version for %s\\n" "$arch" "$dylib"
+                vtool -arch $arch -show-build "$dylib" | grep "minos"
+                exit 1
+            fi
+        done
     done
 }
 
 function check_static_libs() {
     for static_lib in $(find . -type f -name "*.a" ); do
-        archs=$(lipo -archs "$static_lib")
-        if [[ $archs != "x86_64 arm64" ]] ; then
-            printf "Invalid architectures for %s: %s\\n" "$static_lib" "$archs"
-            exit 1
-        fi
-        if otool -arch arm64 -l "$static_lib" | grep "minos" | grep -v "minos $MIN_MACOS_TARGET" > /dev/null ; then
-            printf "Invalid arm64 minimum os version for %s\\n" "$static_lib"
-            exit 1
-        fi
-        if otool -arch x86_64 -l "$static_lib" | grep "minos" | grep -v "minos $MIN_MACOS_TARGET" > /dev/null ; then
-            printf "Invalid x86_64 minimum os version for %s\\n" "$static_lib"
-            exit 1
-        fi
+        for arch in arm64 x86_64 ; do
+            if ! lipo "$static_lib" -verify_arch $arch ; then
+                printf "%s doesn't support %s\\n" "$static_lib" "$arch"
+                exit 1
+            fi
+            if otool -arch $arch -l "$static_lib" | grep "minos" | grep -v "minos $MIN_MACOS_TARGET" > /dev/null ; then
+                printf "Invalid %s minimum os version for %s\\n" "$arch" "$static_lib"
+                otool -arch $arch -l "$static_lib" | grep "minos" | grep -v "minos $MIN_MACOS_TARGET"
+                exit 1
+            fi
+        done
     done
 }
 
