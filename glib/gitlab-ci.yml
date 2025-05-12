@@ -42,7 +42,7 @@ vcpkg-export:
     paths:
       - ${PORT_NAME}-*.zip
 
-# Gettext, PCRE2, and GLib
+# Libxml2, Gettext, PCRE2, and GLib
 macos-glib-bundle:
   variables:
     ARTIFACT_VERSION: "$MACOS_GLIB_VERSION-$MACOS_GLIB_WS_REVISION"
@@ -52,9 +52,26 @@ macos-glib-bundle:
   - if: '$CI_PIPELINE_SOURCE == "push"'
     when: manual
   script:
+  # The macOS SDK includes libxml2, but there doesn't seem to be a way
+  # to target a specific version of that library. Include it here
+  # similar to the Windows bundle.
+  # XXX Should we bundle zlib as well?
+  #
+  # Libxml2
+  - major_minor_version="$( IFS=. ; set -- $MACOS_LIBXML2_VERSION ; printf "%d.%d\n" "$1" "$2" )"
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" "https://download.gnome.org/sources/libxml2/$major_minor_version/libxml2-${MACOS_LIBXML2_VERSION}.tar.xz"
+  - echo "$MACOS_LIBXML2_SHA256  libxml2-${MACOS_LIBXML2_VERSION}.tar.xz" | shasum --algorithm 256 --check
+  - tar -xf libxml2-${MACOS_LIBXML2_VERSION}.tar.xz
+  - mkdir libxml2-${MACOS_LIBXML2_VERSION}/_build
+  - cd libxml2-${MACOS_LIBXML2_VERSION}/_build
+  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS $UNIVERSAL_FLAGS"
+    CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS $UNIVERSAL_FLAGS"
+    LDLAGS="$LDLAGS $VERSION_MIN_FLAGS $UNIVERSAL_FLAGS"
+    ../configure "${CONFIGURE_OPTS[@]}" --without-python --without-lzma --disable-static --enable-silent-rules
+  - make V=0
+  - make check
+  - make install
   # Gettext
-  # This requires libxml2. macos-setup.sh installs it separately, but it
-  # looks like it's included with newer versions of macOS.
   - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://ftp.gnu.org/pub/gnu/gettext/gettext-${MACOS_GETTEXT_VERSION}.tar.xz
   - echo "$MACOS_GETTEXT_SHA256  gettext-${MACOS_GETTEXT_VERSION}.tar.xz" | shasum --algorithm 256 --check
   - tar -xf gettext-${MACOS_GETTEXT_VERSION}.tar.xz
