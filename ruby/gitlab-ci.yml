@@ -44,7 +44,7 @@ macos-ruby:
   - make DESTDIR=$STAGING_PREFIX install
   - major_minor_version="$( IFS=. ; set -- $MACOS_RUBY_VERSION ; printf "%d.%d\n" "$1" "$2" )"
   - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://cache.ruby-lang.org/pub/ruby/${major_minor_version}/ruby-${MACOS_RUBY_VERSION}.tar.gz
-  - echo "$MACOS_RUBY_SHA256  libsmi-${MACOS_RUBY_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - echo "$MACOS_RUBY_SHA256  ruby-${MACOS_RUBY_VERSION}.tar.gz" | shasum --algorithm 256 --check
   - tar -xf ruby-${MACOS_RUBY_VERSION}.tar.gz
   - mkdir ruby-${MACOS_RUBY_VERSION}/_build
   - cd ruby-${MACOS_RUBY_VERSION}/_build
