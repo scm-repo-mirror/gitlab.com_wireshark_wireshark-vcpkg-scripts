@@ -1,0 +1,109 @@
+# Build an x86_64-only version because it's easier and creates a smaller archive.
+macos-libsmi:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_RUBY_VERSION-$MACOS_RUBY_WS_REVISION"
+    ARTIFACT_NAME: "ruby-$ARTIFACT_VERSION-macos-x86_64.tar.xz"
+    # These aren't used for packages so jus put them here.
+    MACOS_OPENSSL_VERSION: "3.5.0"
+    MACOS_OPENSSL_SHA256: "344d0a79f1a9b08029b0744e2cc401a43f9c90acd1044d09a530b4885a8e9fc0"
+    MACOS_LIBYAML_VERSION: "0.2.5"
+    MACOS_LIBYAML_SHA256: "c642ae9b75fee120b2d96c712538bd2cf283228d2337df2cf2988e3c02678ef4"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - RUBY_INSTALLATION_PREFIX="$INSTALLATION_PREFIX/ruby"
+  - X86_64_CFLAGS="-arch x86_64"
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://github.com/openssl/openssl/releases/download/openssl-${MACOS_OPENSSL_VERSION}/openssl-${MACOS_OPENSSL_VERSION}.tar.gz
+  - echo "$MACOS_OPENSSL_SHA256  openssl-${MACOS_OPENSSL_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf openssl-${MACOS_OPENSSL_VERSION}.tar.gz
+  - mkdir openssl-${MACOS_OPENSSL_VERSION}/_build
+  - cd openssl-${MACOS_OPENSSL_VERSION}/_build
+  - ../Configure --prefix=$RUBY_INSTALLATION_PREFIX
+    darwin64-x86_64 no-docs no-shared no-asm no-dso no-module
+  - make V=0
+    CFLAGS="$CFLAGS $VERSION_MIN_FLAGS $X86_64_CFLAGS"
+    CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS $X86_64_CFLAGS"
+    LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS $X86_64_CFLAGS"
+    $MAKEFLAGS
+  - # make $MAKEFLAGS test
+  - make DESTDIR=$STAGING_PREFIX install
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://pyyaml.org/download/libyaml/yaml-${MACOS_LIBYAML_VERSION}.tar.gz
+  - echo "$MACOS_LIBYAML_SHA256  yaml-${MACOS_LIBYAML_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf yaml-${MACOS_LIBYAML_VERSION}.tar.gz
+  - mkdir yaml-${MACOS_LIBYAML_VERSION}/_build
+  - cd yaml-${MACOS_LIBYAML_VERSION}/_build
+  - ../configure
+    CFLAGS="$CFLAGS $X86_64_CFLAGS $VERSION_MIN_FLAGS"
+    CXXFLAGS="$CXXFLAGS $X86_64_CFLAGS $VERSION_MIN_FLAGS"
+    LDFLAGS="$LDFLAGS $X86_64_CFLAGS $VERSION_MIN_FLAGS"
+    --prefix=$RUBY_INSTALLATION_PREFIX --enable-silent-rules --disable-shared x86_64-apple-darwin
+  - make V=0 $MAKEFLAGS
+  - make test
+  - make DESTDIR=$STAGING_PREFIX install
+  - major_minor_version="$( IFS=. ; set -- $MACOS_RUBY_VERSION ; printf "%d.%d\n" "$1" "$2" )"
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://cache.ruby-lang.org/pub/ruby/${major_minor_version}/ruby-${MACOS_RUBY_VERSION}.tar.gz
+  - echo "$MACOS_RUBY_SHA256  libsmi-${MACOS_RUBY_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf ruby-${MACOS_RUBY_VERSION}.tar.gz
+  - mkdir ruby-${MACOS_RUBY_VERSION}/_build
+  - cd ruby-${MACOS_RUBY_VERSION}/_build
+  - ../configure
+    CFLAGS="-isystem $STAGING_PREFIX/$RUBY_INSTALLATION_PREFIX/include $CFLAGS $VERSION_MIN_FLAGS"
+    CXXFLAGS="-isystem $STAGING_PREFIX/$RUBY_INSTALLATION_PREFIX/include $CXXFLAGS $VERSION_MIN_FLAGS"
+    LDFLAGS="-L$STAGING_PREFIX/$RUBY_INSTALLATION_PREFIX/lib $LDFLAGS $VERSION_MIN_FLAGS"
+    --with-arch=x86_64
+    --prefix=$RUBY_INSTALLATION_PREFIX --enable-silent-rules --disable-shared --without-gmp
+    --disable-install-doc --disable-install-rdoc --disable-install-capi
+  - make V=0 $MAKEFLAGS
+  - make test
+  - make install
+  - # mv $STAGING_PREFIX/$RUBY_INSTALLATION_PREFIX/ssl $RUBY_INSTALLATION_PREFIX
+  - pushd $RUBY_INSTALLATION_PREFIX
+  - ln -sn /etc/ssl
+  - popd
+  - lipo $RUBY_INSTALLATION_PREFIX/bin/ruby -verify_arch x86_64
+  - lipo $RUBY_INSTALLATION_PREFIX/lib/libruby.3.4-static.a -verify_arch x86_64
+  - $RUBY_INSTALLATION_PREFIX/bin/ruby --version
+  - arch -x86_64 $RUBY_INSTALLATION_PREFIX/bin/ruby --version
+  # curl --silent https://raw.githubusercontent.com/Homebrew/homebrew-core/master/Formula/a/asciidoctor.rb | grep 'url.*rubygems.org/gems' | sed -e 's:.*/gems/::' -e 's:.gem"::'
+  # plus asciidoctor-epub3
+  - $RUBY_INSTALLATION_PREFIX/bin/gem install
+    polyglot:0.3.5
+    treetop:1.6.12
+    concurrent-ruby:1.2.3
+    ttfunk:1.7.0
+    pdf-core:0.9.0
+    prawn:2.4.0
+    prawn-icon:3.0.0
+    rexml:3.2.6
+    public_suffix:5.0.5
+    addressable:2.8.6
+    css_parser:1.17.1
+    prawn-svg:0.34.2
+    afm:0.2.2
+    hashery:2.1.2
+    ruby-rc4:0.1.5
+    Ascii85:1.1.1
+    pdf-reader:2.12.0
+    prawn-templates:0.1.2
+    prawn-table:0.2.2
+    pygments.rb:3.0.0
+    asciidoctor-pdf:2.3.15
+    coderay:1.1.3
+    rouge:4.2.1
+    asciidoctor-epub3:2.2.0
+  - rm $RUBY_INSTALLATION_PREFIX/lib/*.a
+  - rm -rf $RUBY_INSTALLATION_PREFIX/lib/pkgconfig
+  - rm -rf $RUBY_INSTALLATION_PREFIX/lib/ruby/gems/*/cache
+  - find "$RUBY_INSTALLATION_PREFIX" -type d -name man -exec rm -rf {} +
+  - find "$RUBY_INSTALLATION_PREFIX" -name \*.dSYM -exec rm -rf {} +
+  - for adutil in asciidoctor asciidoctor-epub3 asciidoctor-pdf coderay rougify ; do
+      install -m 0755 $CI_PROJECT_DIR/ruby/command-wrapper.sh $INSTALLATION_PREFIX/bin/$adutil ;
+      $INSTALLATION_PREFIX/bin/$adutil --version ;
+      arch -x86_64 $INSTALLATION_PREFIX/bin/$adutil --version ;
+    done
+  - rm -rf $RUBY_INSTALLATION_PREFIX/include $RUBY_INSTALLATION_PREFIX/share
+  - XZ_OPT=-9 tar --cd $INSTALLATION_PREFIX --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
+  needs: []
