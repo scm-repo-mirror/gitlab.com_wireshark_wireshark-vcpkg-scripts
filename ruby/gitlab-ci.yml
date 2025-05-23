@@ -66,8 +66,8 @@ macos-ruby:
   - lipo $RUBY_INSTALLATION_PREFIX/lib/libruby.3.4-static.a -verify_arch x86_64
   - $RUBY_INSTALLATION_PREFIX/bin/ruby --version
   - arch -x86_64 $RUBY_INSTALLATION_PREFIX/bin/ruby --version
-  # curl --silent https://raw.githubusercontent.com/Homebrew/homebrew-core/master/Formula/a/asciidoctor.rb | grep 'url.*rubygems.org/gems' | sed -e 's:.*/gems/::' -e 's:.gem"::'
-  # plus asciidoctor-epub3
+  - # curl --silent https://raw.githubusercontent.com/Homebrew/homebrew-core/master/Formula/a/asciidoctor.rb | grep 'url.*rubygems.org/gems' | sed -e 's:.*/gems/::' -e 's:.gem"::'
+  - # plus asciidoctor-epub3
   - $RUBY_INSTALLATION_PREFIX/bin/gem install
     polyglot:0.3.5
     treetop:1.6.12
