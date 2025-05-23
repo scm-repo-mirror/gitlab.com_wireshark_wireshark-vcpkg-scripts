@@ -8,6 +8,11 @@ macos-ruby:
     MACOS_OPENSSL_SHA256: "344d0a79f1a9b08029b0744e2cc401a43f9c90acd1044d09a530b4885a8e9fc0"
     MACOS_LIBYAML_VERSION: "0.2.5"
     MACOS_LIBYAML_SHA256: "c642ae9b75fee120b2d96c712538bd2cf283228d2337df2cf2988e3c02678ef4"
+    MACOS_DOCBOOK_XML_VERSION: "5.0"
+    MACOS_DOCBOOK_XML_SHA256: "3dcd65e1f5d9c0c891b3be204fa2bb418ce485d32310e1ca052e81d36623208e"
+    MACOS_DOCBOOK_XSL_VERSION: "1.79.2"
+    MACOS_DOCBOOK_XSL_SHA256: "853dce096f5b32fe0b157d8018d8fecf92022e9c79b5947a98b365679c7e31d7"
+    MACOS_DOCBOOK_XSL_NONS_SHA256: "ba41126fbf4021e38952f3074dc87cdf1e50f3981280c7a619f88acf31456822"
   extends: .build-macos
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
@@ -52,16 +57,16 @@ macos-ruby:
     CFLAGS="-isystem $STAGING_PREFIX/$RUBY_INSTALLATION_PREFIX/include $CFLAGS $VERSION_MIN_FLAGS"
     CXXFLAGS="-isystem $STAGING_PREFIX/$RUBY_INSTALLATION_PREFIX/include $CXXFLAGS $VERSION_MIN_FLAGS"
     LDFLAGS="-L$STAGING_PREFIX/$RUBY_INSTALLATION_PREFIX/lib $LDFLAGS $VERSION_MIN_FLAGS"
-    --with-arch=x86_64
+    x86_64-apple-darwin
     --prefix=$RUBY_INSTALLATION_PREFIX --enable-silent-rules --disable-shared --without-gmp
     --disable-install-doc --disable-install-rdoc --disable-install-capi
   - make V=0 $MAKEFLAGS
   - make test
   - make install
   # mv $STAGING_PREFIX/$RUBY_INSTALLATION_PREFIX/ssl $RUBY_INSTALLATION_PREFIX
-  - pushd $RUBY_INSTALLATION_PREFIX
+  - cd $RUBY_INSTALLATION_PREFIX
   - ln -sn /etc/ssl
-  - popd
+  - cd $CI_PROJECT_DIR
   - lipo $RUBY_INSTALLATION_PREFIX/bin/ruby -verify_arch x86_64
   - lipo $RUBY_INSTALLATION_PREFIX/lib/libruby.3.4-static.a -verify_arch x86_64
   - $RUBY_INSTALLATION_PREFIX/bin/ruby --version
@@ -93,11 +98,25 @@ macos-ruby:
     coderay:1.1.3
     rouge:4.2.1
     asciidoctor-epub3:2.2.0
+  - mkdir $RUBY_INSTALLATION_PREFIX/etc/xml
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://www.docbook.org/xml/${MACOS_DOCBOOK_XML_VERSION}/docbook-${MACOS_DOCBOOK_XML_VERSION}.zip
+  - echo "$MACOS_DOCBOOK_XML_SHA256  docbook-${MACOS_DOCBOOK_XML_VERSION}.zip" | shasum --algorithm 256 --check
+  - unzip -d $RUBY_INSTALLATION_PREFIX/etc/xml docbook-${MACOS_DOCBOOK_XML_VERSION}.zip
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://github.com/docbook/xslt10-stylesheets/releases/download/release%2F${MACOS_DOCBOOK_XSL_VERSION}/docbook-xsl-${MACOS_DOCBOOK_XSL_VERSION}.zip
+  - echo "$MACOS_DOCBOOK_XSL_SHA256  docbook-xsl-${MACOS_DOCBOOK_XSL_VERSION}.zip" | shasum --algorithm 256 --check
+  - unzip -d $RUBY_INSTALLATION_PREFIX/etc/xml docbook-xsl-${MACOS_DOCBOOK_XSL_VERSION}.zip
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://github.com/docbook/xslt10-stylesheets/releases/download/release%2F${MACOS_DOCBOOK_XSL_VERSION}/docbook-xsl-nons-${MACOS_DOCBOOK_XSL_VERSION}.zip
+  - echo "$MACOS_DOCBOOK_XSL_NONS_SHA256  docbook-xsl-nons-${MACOS_DOCBOOK_XSL_VERSION}.zip" | shasum --algorithm 256 --check
+  - unzip -d $RUBY_INSTALLATION_PREFIX/etc/xml docbook-xsl-nons${MACOS_DOCBOOK_XSL_VERSION}.zip
+  - install -m 0755 $CI_PROJECT_DIR/ruby/catalog.xml $RUBY_INSTALLATION_PREFIX/etc/xml
+  # We're done adding things; let's remove some things
   - rm $RUBY_INSTALLATION_PREFIX/lib/*.a
   - rm -rf $RUBY_INSTALLATION_PREFIX/lib/pkgconfig
   - rm -rf $RUBY_INSTALLATION_PREFIX/lib/ruby/gems/*/cache
   - find "$RUBY_INSTALLATION_PREFIX" -type d -name man -exec rm -rf {} +
   - find "$RUBY_INSTALLATION_PREFIX" -name \*.dSYM -exec rm -rf {} +
+  - rm -rf $RUBY_INSTALLATION_PREFIX/etc/xml/docbook*/tools
+  - rm -rf $RUBY_INSTALLATION_PREFIX/etc/xml/docbook*/docs
   - for adutil in asciidoctor asciidoctor-epub3 asciidoctor-pdf coderay rougify ; do
       install -m 0755 $CI_PROJECT_DIR/ruby/command-wrapper.sh $INSTALLATION_PREFIX/bin/$adutil ;
       $INSTALLATION_PREFIX/bin/$adutil --version ;
