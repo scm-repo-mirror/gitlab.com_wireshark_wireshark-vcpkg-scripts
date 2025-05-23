@@ -1,5 +1,5 @@
 # Build an x86_64-only version because it's easier and creates a smaller archive.
-macos-libsmi:
+macos-ruby:
   variables:
     ARTIFACT_VERSION: "$MACOS_RUBY_VERSION-$MACOS_RUBY_WS_REVISION"
     ARTIFACT_NAME: "ruby-$ARTIFACT_VERSION-macos-x86_64.tar.xz"
