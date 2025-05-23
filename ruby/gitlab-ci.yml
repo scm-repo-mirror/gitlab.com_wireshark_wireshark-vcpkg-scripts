@@ -27,7 +27,7 @@ macos-ruby:
     CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS $X86_64_CFLAGS"
     LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS $X86_64_CFLAGS"
     $MAKEFLAGS
-  - # make $MAKEFLAGS test
+  # make $MAKEFLAGS test
   - make DESTDIR=$STAGING_PREFIX install
   - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://pyyaml.org/download/libyaml/yaml-${MACOS_LIBYAML_VERSION}.tar.gz
   - echo "$MACOS_LIBYAML_SHA256  yaml-${MACOS_LIBYAML_VERSION}.tar.gz" | shasum --algorithm 256 --check
@@ -58,7 +58,7 @@ macos-ruby:
   - make V=0 $MAKEFLAGS
   - make test
   - make install
-  - # mv $STAGING_PREFIX/$RUBY_INSTALLATION_PREFIX/ssl $RUBY_INSTALLATION_PREFIX
+  # mv $STAGING_PREFIX/$RUBY_INSTALLATION_PREFIX/ssl $RUBY_INSTALLATION_PREFIX
   - pushd $RUBY_INSTALLATION_PREFIX
   - ln -sn /etc/ssl
   - popd
@@ -66,8 +66,8 @@ macos-ruby:
   - lipo $RUBY_INSTALLATION_PREFIX/lib/libruby.3.4-static.a -verify_arch x86_64
   - $RUBY_INSTALLATION_PREFIX/bin/ruby --version
   - arch -x86_64 $RUBY_INSTALLATION_PREFIX/bin/ruby --version
-  - # curl --silent https://raw.githubusercontent.com/Homebrew/homebrew-core/master/Formula/a/asciidoctor.rb | grep 'url.*rubygems.org/gems' | sed -e 's:.*/gems/::' -e 's:.gem"::'
-  - # plus asciidoctor-epub3
+  # curl --silent https://raw.githubusercontent.com/Homebrew/homebrew-core/master/Formula/a/asciidoctor.rb | grep 'url.*rubygems.org/gems' | sed -e 's:.*/gems/::' -e 's:.gem"::'
+  # plus asciidoctor-epub3
   - $RUBY_INSTALLATION_PREFIX/bin/gem install
     polyglot:0.3.5
     treetop:1.6.12
