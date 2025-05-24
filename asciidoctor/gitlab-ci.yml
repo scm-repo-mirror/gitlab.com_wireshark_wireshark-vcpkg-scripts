@@ -138,8 +138,8 @@ macos-asciidoctor-bundle:
   - XZ_OPT=-9 tar --cd $INSTALLATION_PREFIX --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
   - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
   - mkdir /tmp/oops
-  - mv $INSTALLATION_PREFIX/* /tmp/oops
+  - mv $INSTALLATION_PREFIX /tmp/oops
   - for adutil in asciidoctor asciidoctor-epub3 asciidoctor-pdf coderay rougify ; do
-      /tmp/oops/bin/$adutil --version
+      /tmp/oops/bin/$adutil --version ;
     done
   needs: []
