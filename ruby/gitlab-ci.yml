@@ -101,7 +101,7 @@ macos-ruby:
     coderay:1.1.3
     rouge:4.2.1
     asciidoctor-epub3:2.2.0
-  - mkdir $RUBY_INSTALLATION_PREFIX/etc/xml
+  - mkdir -p $RUBY_INSTALLATION_PREFIX/etc/xml
   - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://www.docbook.org/xml/${MACOS_DOCBOOK_XML_VERSION}/docbook-${MACOS_DOCBOOK_XML_VERSION}.zip
   - echo "$MACOS_DOCBOOK_XML_SHA256  docbook-${MACOS_DOCBOOK_XML_VERSION}.zip" | shasum --algorithm 256 --check
   - unzip -d $RUBY_INSTALLATION_PREFIX/etc/xml docbook-${MACOS_DOCBOOK_XML_VERSION}.zip
@@ -110,7 +110,7 @@ macos-ruby:
   - unzip -d $RUBY_INSTALLATION_PREFIX/etc/xml docbook-xsl-${MACOS_DOCBOOK_XSL_VERSION}.zip
   - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://github.com/docbook/xslt10-stylesheets/releases/download/release%2F${MACOS_DOCBOOK_XSL_VERSION}/docbook-xsl-nons-${MACOS_DOCBOOK_XSL_VERSION}.zip
   - echo "$MACOS_DOCBOOK_XSL_NONS_SHA256  docbook-xsl-nons-${MACOS_DOCBOOK_XSL_VERSION}.zip" | shasum --algorithm 256 --check
-  - unzip -d $RUBY_INSTALLATION_PREFIX/etc/xml docbook-xsl-nons${MACOS_DOCBOOK_XSL_VERSION}.zip
+  - unzip -d $RUBY_INSTALLATION_PREFIX/etc/xml docbook-xsl-nons-${MACOS_DOCBOOK_XSL_VERSION}.zip
   - install -m 0755 $CI_PROJECT_DIR/ruby/catalog.xml $RUBY_INSTALLATION_PREFIX/etc/xml
   # We're done adding things; let's remove some things
   - rm $RUBY_INSTALLATION_PREFIX/lib/*.a
