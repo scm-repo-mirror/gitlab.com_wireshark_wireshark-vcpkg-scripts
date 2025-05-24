@@ -1,7 +1,7 @@
-# Create a portable, standalone archive containing Ruby, Asciidoctor,
-# and DocBook. It doesn't seem to be documented, but Ruby's
+# Create a movable/portable, standalone archive containing Ruby,
+# Asciidoctor, and DocBook. It doesn't seem to be documented, but Ruby's
 # "--enable-load-relative" configure flag appears to arrange its
-# internal plumbing enough to allow portability. Build an x86_64-only
+# internal plumbing enough to allow it to be moved. Build an x86_64-only
 # version because it's easier and creates a smaller archive.
 macos-asciidoctor-bundle:
   variables:
@@ -137,9 +137,9 @@ macos-asciidoctor-bundle:
   - ARTIFACT_NAME="asciidoctor-bundle-$ARTIFACT_VERSION-macos-x86_64.tar.xz"
   - XZ_OPT=-9 tar --cd $INSTALLATION_PREFIX --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
   - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
-  - mkdir /tmp/oops
-  - mv $INSTALLATION_PREFIX /tmp/oops
+  - oops_prefix="${INSTALLATION_PREFIX}oops"
+  - mv $INSTALLATION_PREFIX $oops_prefix
   - for adutil in asciidoctor asciidoctor-epub3 asciidoctor-pdf coderay rougify ; do
-      /tmp/oops/bin/$adutil --version ;
+      $oops_prefix/bin/$adutil --version ;
     done
   needs: []
