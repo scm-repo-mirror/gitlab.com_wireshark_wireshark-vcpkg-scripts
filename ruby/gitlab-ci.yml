@@ -20,6 +20,8 @@ macos-ruby:
   script:
   - RUBY_INSTALLATION_PREFIX="$INSTALLATION_PREFIX/ruby"
   - X86_64_CFLAGS="-arch x86_64"
+  # Required to prevent build warnings and the Ruby config from failing.
+  - mkdir -p "$INSTALLATION_PREFIX/lib"
   - mkdir -p "$STAGING_PREFIX/$RUBY_INSTALLATION_PREFIX/lib"
   - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://github.com/openssl/openssl/releases/download/openssl-${MACOS_OPENSSL_VERSION}/openssl-${MACOS_OPENSSL_VERSION}.tar.gz
   - echo "$MACOS_OPENSSL_SHA256  openssl-${MACOS_OPENSSL_VERSION}.tar.gz" | shasum --algorithm 256 --check
@@ -58,7 +60,7 @@ macos-ruby:
     CFLAGS="-isystem $STAGING_PREFIX/$RUBY_INSTALLATION_PREFIX/include $CFLAGS $VERSION_MIN_FLAGS"
     CXXFLAGS="-isystem $STAGING_PREFIX/$RUBY_INSTALLATION_PREFIX/include $CXXFLAGS $VERSION_MIN_FLAGS"
     LDFLAGS="-L$STAGING_PREFIX/$RUBY_INSTALLATION_PREFIX/lib $LDFLAGS $VERSION_MIN_FLAGS"
-    x86_64-apple-darwin
+    x86_64-apple-darwin --with-arch=x86_64
     --prefix=$RUBY_INSTALLATION_PREFIX --enable-silent-rules --disable-shared --without-gmp
     --disable-install-doc --disable-install-rdoc --disable-install-capi
   - make V=0 $MAKEFLAGS
