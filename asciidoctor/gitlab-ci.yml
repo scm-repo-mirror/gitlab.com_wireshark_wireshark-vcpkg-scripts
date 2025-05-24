@@ -3,6 +3,11 @@
 # "--enable-load-relative" configure flag appears to arrange its
 # internal plumbing enough to allow it to be moved. Build an x86_64-only
 # version because it's easier and creates a smaller archive.
+
+# We should be able to do something similar on Windows, e.g. with
+# https://github.com/mstorsjo/llvm-mingw. We'd have to include our
+# own copy of xsltproc.
+
 macos-asciidoctor-bundle:
   variables:
     MACOS_ASCIIDOCTOR_VERSION: "2.0.23"
@@ -109,16 +114,8 @@ macos-asciidoctor-bundle:
     coderay:1.1.3
     rouge:4.2.1
     asciidoctor-epub3:2.2.0
+  # FetchArtifacts downloads the DocBook assets
   - mkdir -p $INSTALLATION_PREFIX/etc/xml
-  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://www.docbook.org/xml/${MACOS_DOCBOOK_XML_VERSION}/docbook-${MACOS_DOCBOOK_XML_VERSION}.zip
-  - echo "$MACOS_DOCBOOK_XML_SHA256  docbook-${MACOS_DOCBOOK_XML_VERSION}.zip" | shasum --algorithm 256 --check
-  - unzip -d $INSTALLATION_PREFIX/etc/xml docbook-${MACOS_DOCBOOK_XML_VERSION}.zip
-  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://github.com/docbook/xslt10-stylesheets/releases/download/release%2F${MACOS_DOCBOOK_XSL_VERSION}/docbook-xsl-${MACOS_DOCBOOK_XSL_VERSION}.zip
-  - echo "$MACOS_DOCBOOK_XSL_SHA256  docbook-xsl-${MACOS_DOCBOOK_XSL_VERSION}.zip" | shasum --algorithm 256 --check
-  - unzip -d $INSTALLATION_PREFIX/etc/xml docbook-xsl-${MACOS_DOCBOOK_XSL_VERSION}.zip
-  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://github.com/docbook/xslt10-stylesheets/releases/download/release%2F${MACOS_DOCBOOK_XSL_VERSION}/docbook-xsl-nons-${MACOS_DOCBOOK_XSL_VERSION}.zip
-  - echo "$MACOS_DOCBOOK_XSL_NONS_SHA256  docbook-xsl-nons-${MACOS_DOCBOOK_XSL_VERSION}.zip" | shasum --algorithm 256 --check
-  - unzip -d $INSTALLATION_PREFIX/etc/xml docbook-xsl-nons-${MACOS_DOCBOOK_XSL_VERSION}.zip
   - install -m 0755 $CI_PROJECT_DIR/asciidoctor/catalog.xml $INSTALLATION_PREFIX/etc/xml
   # We're done adding things; let's remove some things
   - rm $ASCIIDOCTOR_INSTALLATION_PREFIX/lib/*.a
@@ -126,14 +123,6 @@ macos-asciidoctor-bundle:
   - rm -rf $ASCIIDOCTOR_INSTALLATION_PREFIX/lib/ruby/gems/*/cache
   - find "$ASCIIDOCTOR_INSTALLATION_PREFIX" -type d -name man -exec rm -rf {} +
   - find "$ASCIIDOCTOR_INSTALLATION_PREFIX" -name \*.dSYM -exec rm -rf {} +
-  - rm -rf $INSTALLATION_PREFIX/etc/xml/docbook*/docs
-  - rm -rf $INSTALLATION_PREFIX/etc/xml/docbook*/htmlhelp
-  - rm -rf $INSTALLATION_PREFIX/etc/xml/docbook*/javahelp
-  - rm -rf $INSTALLATION_PREFIX/etc/xml/docbook*/manpages
-  - rm -rf $INSTALLATION_PREFIX/etc/xml/docbook*/RELEASE-NOTES.*
-  - rm -rf $INSTALLATION_PREFIX/etc/xml/docbook*/slides
-  - rm -rf $INSTALLATION_PREFIX/etc/xml/docbook*/tools
-  - rm -rf $INSTALLATION_PREFIX/etc/xml/docbook*/webhelp
   - mkdir -p "$INSTALLATION_PREFIX/bin"
   - for adutil in asciidoctor asciidoctor-epub3 asciidoctor-pdf coderay rougify ; do
       install -m 0755 $CI_PROJECT_DIR/asciidoctor/ruby-script-wrapper.sh $INSTALLATION_PREFIX/bin/$adutil ;
