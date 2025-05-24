@@ -111,7 +111,7 @@ macos-asciidoctor-bundle:
   - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://github.com/docbook/xslt10-stylesheets/releases/download/release%2F${MACOS_DOCBOOK_XSL_VERSION}/docbook-xsl-nons-${MACOS_DOCBOOK_XSL_VERSION}.zip
   - echo "$MACOS_DOCBOOK_XSL_NONS_SHA256  docbook-xsl-nons-${MACOS_DOCBOOK_XSL_VERSION}.zip" | shasum --algorithm 256 --check
   - unzip -d $ASCIIDOCTOR_INSTALLATION_PREFIX/etc/xml docbook-xsl-nons-${MACOS_DOCBOOK_XSL_VERSION}.zip
-  - install -m 0755 $CI_PROJECT_DIR/ruby/catalog.xml $ASCIIDOCTOR_INSTALLATION_PREFIX/etc/xml
+  - install -m 0755 $CI_PROJECT_DIR/asciidoctor/catalog.xml $ASCIIDOCTOR_INSTALLATION_PREFIX/etc/xml
   # We're done adding things; let's remove some things
   - rm $ASCIIDOCTOR_INSTALLATION_PREFIX/lib/*.a
   - rm -rf $ASCIIDOCTOR_INSTALLATION_PREFIX/lib/pkgconfig
@@ -120,8 +120,9 @@ macos-asciidoctor-bundle:
   - find "$ASCIIDOCTOR_INSTALLATION_PREFIX" -name \*.dSYM -exec rm -rf {} +
   - rm -rf $ASCIIDOCTOR_INSTALLATION_PREFIX/etc/xml/docbook*/tools
   - rm -rf $ASCIIDOCTOR_INSTALLATION_PREFIX/etc/xml/docbook*/docs
+  - mkdir -p "$INSTALLATION_PREFIX/bin"
   - for adutil in asciidoctor asciidoctor-epub3 asciidoctor-pdf coderay rougify ; do
-      install -m 0755 $CI_PROJECT_DIR/ruby/command-wrapper.sh $INSTALLATION_PREFIX/bin/$adutil ;
+      install -m 0755 $CI_PROJECT_DIR/asciidoctor/ruby-script-wrapper.sh $INSTALLATION_PREFIX/bin/$adutil ;
       $INSTALLATION_PREFIX/bin/$adutil --version ;
       arch -x86_64 $INSTALLATION_PREFIX/bin/$adutil --version ;
     done
