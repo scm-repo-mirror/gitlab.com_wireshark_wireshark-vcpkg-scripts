@@ -211,6 +211,7 @@ cache:
   needs: []
 
 include:
+  - local: 'asciidoctor/gitlab-ci.yml'
   - local: 'bcg729/gitlab-ci.yml'
   - local: 'brotli/gitlab-ci.yml'
   - local: 'c-ares/gitlab-ci.yml'
@@ -233,7 +234,6 @@ include:
   - local: 'minizip-ng/gitlab-ci.yml'
   - local: 'opencore-amr/gitlab-ci.yml'
   - local: 'opus/gitlab-ci.yml'
-  - local: 'ruby/gitlab-ci.yml'
   - local: 'sbc/gitlab-ci.yml'
   - local: 'snappy/gitlab-ci.yml'
   - local: 'spandsp/gitlab-ci.yml'
