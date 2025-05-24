@@ -5,7 +5,10 @@
 # version because it's easier and creates a smaller archive.
 macos-asciidoctor-bundle:
   variables:
+    MACOS_ASCIIDOCTOR_VERSION: "2.0.23"
     MACOS_ASCIIDOCTOR_WS_REVISION: "1"
+    ARTIFACT_VERSION: "$MACOS_ASCIIDOCTOR_VERSION-$MACOS_ASCIIDOCTOR_WS_REVISION"
+    ARTIFACT_NAME: "asciidoctor-bundle-$ARTIFACT_VERSION-macos-x86_64.tar.xz"
     # These aren't used for packages so just put them here.
     MACOS_OPENSSL_VERSION: "3.5.0"
     MACOS_OPENSSL_SHA256: "344d0a79f1a9b08029b0744e2cc401a43f9c90acd1044d09a530b4885a8e9fc0"
@@ -132,9 +135,6 @@ macos-asciidoctor-bundle:
       arch -x86_64 $INSTALLATION_PREFIX/bin/$adutil --version ;
     done
   - rm -rf $ASCIIDOCTOR_INSTALLATION_PREFIX/include $ASCIIDOCTOR_INSTALLATION_PREFIX/share
-  - asciidoctor_version=$( $INSTALLATION_PREFIX/bin/asciidoctor --version | head --lines=1 | cut -f2 -d' ' )
-  - ARTIFACT_VERSION="$asciidoctor_version-$MACOS_ASCIIDOCTOR_WS_REVISION"
-  - ARTIFACT_NAME="asciidoctor-bundle-$ARTIFACT_VERSION-macos-x86_64.tar.xz"
   - XZ_OPT=-9 tar --cd $INSTALLATION_PREFIX --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
   - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
   - oops_prefix="${INSTALLATION_PREFIX}oops"
