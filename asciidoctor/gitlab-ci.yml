@@ -1,8 +1,8 @@
 # Create a portable, standalone archive containing Ruby, Asciidoctor,
-# and DocBook. Build an x86_64-only version because it's easier and
-# creates a smaller archive. It doesn't seem to be documented, but
-# Ruby's "--enable-load-relative" configure flag appears to arrange its
-# internal plumbing enough to allow portability.
+# and DocBook. It doesn't seem to be documented, but Ruby's
+# "--enable-load-relative" configure flag appears to arrange its
+# internal plumbing enough to allow portability. Build an x86_64-only
+# version because it's easier and creates a smaller archive.
 macos-asciidoctor-bundle:
   variables:
     MACOS_ASCIIDOCTOR_WS_REVISION: "1"
