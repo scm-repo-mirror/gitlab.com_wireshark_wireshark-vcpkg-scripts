@@ -20,6 +20,7 @@ macos-ruby:
   script:
   - RUBY_INSTALLATION_PREFIX="$INSTALLATION_PREFIX/ruby"
   - X86_64_CFLAGS="-arch x86_64"
+  - mkdir -p "$STAGING_PREFIX/$RUBY_INSTALLATION_PREFIX/lib"
   - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://github.com/openssl/openssl/releases/download/openssl-${MACOS_OPENSSL_VERSION}/openssl-${MACOS_OPENSSL_VERSION}.tar.gz
   - echo "$MACOS_OPENSSL_SHA256  openssl-${MACOS_OPENSSL_VERSION}.tar.gz" | shasum --algorithm 256 --check
   - tar -xf openssl-${MACOS_OPENSSL_VERSION}.tar.gz
