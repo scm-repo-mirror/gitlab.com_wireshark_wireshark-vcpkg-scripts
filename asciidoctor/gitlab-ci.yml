@@ -1,13 +1,18 @@
-# Build an x86_64-only version because it's easier and creates a smaller archive.
+# Create a portable, standalone archive containing Ruby, Asciidoctor,
+# and DocBook. Build an x86_64-only version because it's easier and
+# creates a smaller archive. It doesn't seem to be documented, but
+# Ruby's "--enable-load-relative" configure flag appears to arrange its
+# internal plumbing enough to allow portability.
 macos-asciidoctor-bundle:
   variables:
-    ARTIFACT_VERSION: "$MACOS_RUBY_VERSION-$MACOS_RUBY_WS_REVISION"
-    ARTIFACT_NAME: "asciidoctor-bundle-$ARTIFACT_VERSION-macos-x86_64.tar.xz"
-    # These aren't used for packages so jus put them here.
+    MACOS_ASCIIDOCTOR_WS_REVISION: "1"
+    # These aren't used for packages so just put them here.
     MACOS_OPENSSL_VERSION: "3.5.0"
     MACOS_OPENSSL_SHA256: "344d0a79f1a9b08029b0744e2cc401a43f9c90acd1044d09a530b4885a8e9fc0"
     MACOS_LIBYAML_VERSION: "0.2.5"
     MACOS_LIBYAML_SHA256: "c642ae9b75fee120b2d96c712538bd2cf283228d2337df2cf2988e3c02678ef4"
+    MACOS_RUBY_VERSION: "3.4.4"
+    MACOS_RUBY_SHA256: "a0597bfdf312e010efd1effaa8d7f1d7833146fdc17950caa8158ffa3dcbfa85"
     MACOS_DOCBOOK_XML_VERSION: "5.0"
     MACOS_DOCBOOK_XML_SHA256: "3dcd65e1f5d9c0c891b3be204fa2bb418ce485d32310e1ca052e81d36623208e"
     MACOS_DOCBOOK_XSL_VERSION: "1.79.2"
@@ -60,7 +65,7 @@ macos-asciidoctor-bundle:
     CFLAGS="-isystem $STAGING_PREFIX/$ASCIIDOCTOR_INSTALLATION_PREFIX/include $CFLAGS $VERSION_MIN_FLAGS"
     CXXFLAGS="-isystem $STAGING_PREFIX/$ASCIIDOCTOR_INSTALLATION_PREFIX/include $CXXFLAGS $VERSION_MIN_FLAGS"
     LDFLAGS="-L$STAGING_PREFIX/$ASCIIDOCTOR_INSTALLATION_PREFIX/lib $LDFLAGS $VERSION_MIN_FLAGS"
-    x86_64-apple-darwin --with-arch=x86_64
+    x86_64-apple-darwin --with-arch=x86_64 --enable-load-relative
     --prefix=$ASCIIDOCTOR_INSTALLATION_PREFIX --enable-silent-rules --disable-shared --without-gmp
     --disable-install-doc --disable-install-rdoc --disable-install-capi
   - make V=0 $MAKEFLAGS
@@ -127,6 +132,14 @@ macos-asciidoctor-bundle:
       arch -x86_64 $INSTALLATION_PREFIX/bin/$adutil --version ;
     done
   - rm -rf $ASCIIDOCTOR_INSTALLATION_PREFIX/include $ASCIIDOCTOR_INSTALLATION_PREFIX/share
+  - asciidoctor_version=$( $INSTALLATION_PREFIX/bin/asciidoctor --version | head --lines=1 | cut -f2 -d' ' )
+  - ARTIFACT_VERSION="$asciidoctor_version-$MACOS_ASCIIDOCTOR_WS_REVISION"
+  - ARTIFACT_NAME="asciidoctor-bundle-$ARTIFACT_VERSION-macos-x86_64.tar.xz"
   - XZ_OPT=-9 tar --cd $INSTALLATION_PREFIX --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
   - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
+  - mkdir /tmp/oops
+  - mv $INSTALLATION_PREFIX/* /tmp/oops
+  - for adutil in asciidoctor asciidoctor-epub3 asciidoctor-pdf coderay rougify ; do
+      /tmp/oops/bin/$adutil --version
+    done
   needs: []
