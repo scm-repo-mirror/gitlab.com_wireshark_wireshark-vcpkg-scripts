@@ -16,6 +16,7 @@ windows-asciidoctor-bundle:
     ARTIFACT_DIRECTORY: "asciidoctor-bundle-$ARTIFACT_VERSION-x64-windows-ws"
     ARTIFACT_NAME: "$ARTIFACT_DIRECTORY.zip"
     WINDOWS_RUBY_VERSION: "3.4.4-2"
+  stage: build
   tags: [ saas-windows-medium-amd64 ]
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
