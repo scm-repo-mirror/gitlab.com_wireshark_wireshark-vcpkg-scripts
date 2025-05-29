@@ -14,7 +14,7 @@ windows-asciidoctor-bundle:
     WINDOWS_ASCIIDOCTOR_WS_REVISION: "1"
     ARTIFACT_VERSION: "$WINDOWS_ASCIIDOCTOR_VERSION-$WINDOWS_ASCIIDOCTOR_WS_REVISION"
     ARTIFACT_DIRECTORY: "asciidoctor-bundle-$ARTIFACT_VERSION-x64-windows-ws"
-    ARTIFACT_NAME: "$ARTIFACT_DIRECTORY.zip"
+    ARTIFACT_NAME: "$ARTIFACT_DIRECTORY.7z"
     WINDOWS_RUBY_VERSION: "3.4.4-2"
   stage: build
   tags: [ saas-windows-medium-amd64 ]
@@ -63,7 +63,7 @@ windows-asciidoctor-bundle:
   - Remove-Item -Recurse -Force $ARTIFACT_DIRECTORY\lib\lib*.dll.a
   - Remove-Item -Recurse -Force $ARTIFACT_DIRECTORY\share
   - $du=[long]0;Get-ChildItem $ARTIFACT_DIRECTORY -File -r -fo -ea Silent|%{$du+=$_.Length};$du
-  - 7z a -tzip "$ARTIFACT_NAME" "$ARTIFACT_DIRECTORY"
+  - 7z a -t7z -mx=9 "$ARTIFACT_NAME" "$ARTIFACT_DIRECTORY"
   - $(Get-FileHash "$ARTIFACT_NAME").Hash.ToLower()
   artifacts:
     name: "$CI_JOB_NAME-$WINDOWS_ASCIIDOCTOR_VERSION"
