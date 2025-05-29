@@ -27,7 +27,7 @@ windows-asciidoctor-bundle:
   - Move-Item "rubyinstaller-$($WINDOWS_RUBY_VERSION)-x64" "$ARTIFACT_DIRECTORY"
   # curl --silent https://raw.githubusercontent.com/Homebrew/homebrew-core/master/Formula/a/asciidoctor.rb | grep 'url.*rubygems.org/gems' | sed -e 's:.*/gems/::' -e 's:.gem"::'
   # plus asciidoctor-epub3
-  - cmd.exe /c "$DIRECTORY_NAME\bin\gem.cmd" install
+  - cmd.exe /c "$ARTIFACT_DIRECTORY\bin\gem.cmd" install
     polyglot:0.3.5
     treetop:1.6.12
     concurrent-ruby:1.2.3
@@ -56,13 +56,13 @@ windows-asciidoctor-bundle:
   - New-Item "$ARTIFACT_DIRECTORY\etc\xml" -ItemType Directory -Force
   - Copy-Item "$CI_PROJECT_DIR/asciidoctor/catalog.xml" "$ARTIFACT_DIRECTORY\etc\xml"
   # We're done adding things; let's remove some things
-  - $du=[long]0;Get-ChildItem $DIRECTORY_NAME -File -r -fo -ea Silent|%{$du+=$_.Length};$du
-  - Remove-Item -Recurse -Force $DIRECTORY_NAME\include
-  - Remove-Item -Recurse -Force $DIRECTORY_NAME\lib\pkgconfig
-  - Remove-Item -Recurse -Force $DIRECTORY_NAME\lib\ruby\gems\*\cache
-  - Remove-Item -Recurse -Force $DIRECTORY_NAME\lib\lib*.dll.a
-  - Remove-Item -Recurse -Force $DIRECTORY_NAME\share
-  - $du=[long]0;Get-ChildItem $DIRECTORY_NAME -File -r -fo -ea Silent|%{$du+=$_.Length};$du
+  - $du=[long]0;Get-ChildItem $ARTIFACT_DIRECTORY -File -r -fo -ea Silent|%{$du+=$_.Length};$du
+  - Remove-Item -Recurse -Force $ARTIFACT_DIRECTORY\include
+  - Remove-Item -Recurse -Force $ARTIFACT_DIRECTORY\lib\pkgconfig
+  - Remove-Item -Recurse -Force $ARTIFACT_DIRECTORY\lib\ruby\gems\*\cache
+  - Remove-Item -Recurse -Force $ARTIFACT_DIRECTORY\lib\lib*.dll.a
+  - Remove-Item -Recurse -Force $ARTIFACT_DIRECTORY\share
+  - $du=[long]0;Get-ChildItem $ARTIFACT_DIRECTORY -File -r -fo -ea Silent|%{$du+=$_.Length};$du
   - 7z a -tzip "$ARTIFACT_NAME" "$ARTIFACT_DIRECTORY"
   artifacts:
     name: "$CI_JOB_NAME-$WINDOWS_ASCIIDOCTOR_VERSION"
