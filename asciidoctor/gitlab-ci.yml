@@ -24,7 +24,7 @@ windows-asciidoctor-bundle:
   script:
   - curl.exe --fail-with-body --location --remote-name https://github.com/oneclick/rubyinstaller2/releases/download/RubyInstaller-$($WINDOWS_RUBY_VERSION)/rubyinstaller-$($WINDOWS_RUBY_VERSION)-x64.7z
   - 7z x rubyinstaller-$($WINDOWS_RUBY_VERSION)-x64.7z
-  - Move-Item "rubyinstaller-$($WINDOWS_RUBY_VERSION)-x64" "$DIRECTORY_NAME"
+  - Move-Item "rubyinstaller-$($WINDOWS_RUBY_VERSION)-x64" "$ARTIFACT_DIRECTORY"
   # curl --silent https://raw.githubusercontent.com/Homebrew/homebrew-core/master/Formula/a/asciidoctor.rb | grep 'url.*rubygems.org/gems' | sed -e 's:.*/gems/::' -e 's:.gem"::'
   # plus asciidoctor-epub3
   - cmd.exe /c "$DIRECTORY_NAME\bin\gem.cmd" install
@@ -52,6 +52,10 @@ windows-asciidoctor-bundle:
     coderay:1.1.3
     rouge:4.2.1
     asciidoctor-epub3:2.2.0
+  # FetchArtifacts downloads the DocBook assets
+  - New-Item "$ARTIFACT_DIRECTORY\etc\xml" -ItemType Directory -Force
+  - Copy-Item "$CI_PROJECT_DIR/asciidoctor/catalog.xml" "$ARTIFACT_DIRECTORY\etc\xml"
+  # We're done adding things; let's remove some things
   - $du=[long]0;Get-ChildItem $DIRECTORY_NAME -File -r -fo -ea Silent|%{$du+=$_.Length};$du
   - Remove-Item -Recurse -Force $DIRECTORY_NAME\include
   - Remove-Item -Recurse -Force $DIRECTORY_NAME\lib\pkgconfig
@@ -59,6 +63,7 @@ windows-asciidoctor-bundle:
   - Remove-Item -Recurse -Force $DIRECTORY_NAME\lib\lib*.dll.a
   - Remove-Item -Recurse -Force $DIRECTORY_NAME\share
   - $du=[long]0;Get-ChildItem $DIRECTORY_NAME -File -r -fo -ea Silent|%{$du+=$_.Length};$du
+  - 7z a -tzip "$ARTIFACT_NAME" "$ARTIFACT_DIRECTORY"
   artifacts:
     name: "$CI_JOB_NAME-$WINDOWS_ASCIIDOCTOR_VERSION"
     paths:
