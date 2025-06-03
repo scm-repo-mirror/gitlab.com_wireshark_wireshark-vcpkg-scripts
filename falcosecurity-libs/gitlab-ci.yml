@@ -57,10 +57,10 @@ windows-falcosecurity-plugins:
   image: mstorsjo/llvm-mingw
   stage: build
   variables:
-    PLUGINS_COMMIT: "e09e250"
+    PLUGINS_COMMIT: "4f49079842b0b58bb552b8bf519baead41c6cf7a"
     # PKG_VERSION is derived from the commit date below.
-    WS_REVISION: "2"
-    GO_VERSION: "1.23.2"
+    WS_REVISION: "1"
+    GO_VERSION: "1.24.3"
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
     when: manual
@@ -75,6 +75,7 @@ windows-falcosecurity-plugins:
     - curl -JLO https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz
     - tar -xf go${GO_VERSION}.linux-amd64.tar.gz
     - export PATH=$PATH:${CI_PROJECT_DIR}/go/bin
+    - git clone https://github.com/geraldcombs/falcosecurity-plugins.git falcosecurity-plugins
     - git clone https://github.com/falcosecurity/plugins.git falcosecurity-plugins
     - cd falcosecurity-plugins/plugins
     - git checkout $PLUGINS_COMMIT
@@ -211,7 +212,8 @@ macos-falcosecurity-plugins:
     when: manual
   script:
   - brew install go
-  - git clone https://github.com/falcosecurity/plugins.git falcosecurity-plugins
+  - git clone https://github.com/geraldcombs/falcosecurity-plugins.git falcosecurity-plugins
+  # - git clone https://github.com/falcosecurity/plugins.git falcosecurity-plugins
   - cd falcosecurity-plugins
   - git checkout $MACOS_FALCO_PLUGINS_COMMIT
   - rm -rf "$STAGING_PREFIX"/*
