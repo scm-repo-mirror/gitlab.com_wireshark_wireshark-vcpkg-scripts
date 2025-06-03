@@ -111,8 +111,8 @@ windows-falcosecurity-plugins:
     - cd "${CI_PROJECT_DIR}"
     - cp falcosecurity-libs/README.plugins.md ${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/README.md
     - cp falcosecurity-libs/README.plugins.md ${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/README.md
-    - 7zz a -tzip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws.zip" "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws"
-    - 7zz a -tzip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws.zip" "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws"
+    - 7z a -tzip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws.zip" "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws"
+    - 7z a -tzip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws.zip" "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws"
     - sha256sum ${PORT_NAME}-*.zip
   artifacts:
     name: "$CI_JOB_NAME-$PLUGINS_COMMIT-$WS_REVISION"
