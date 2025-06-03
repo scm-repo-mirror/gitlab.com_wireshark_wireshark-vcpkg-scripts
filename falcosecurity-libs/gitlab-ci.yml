@@ -6,7 +6,7 @@ windows-falcosecurity-libs:
   extends: .build-vcpkg
   stage: build
   variables:
-    PKG_VERSION: "0.18.1"
+    PKG_VERSION: "0.21.0"
     WS_REVISION: "1"
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
