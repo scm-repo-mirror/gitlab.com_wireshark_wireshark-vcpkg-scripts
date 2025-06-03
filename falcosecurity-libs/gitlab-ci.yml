@@ -1,6 +1,6 @@
 # Build libsinsp and libscap
 
-windows-falcosecurity-libs:
+windows-falcosecurity-libs-bundle:
   # It would be nice to be able to use a more official image, but Martin Storsjö's
   # repository is listed at https://www.mingw-w64.org/downloads/
   extends: .build-vcpkg
