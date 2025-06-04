@@ -199,6 +199,10 @@ macos-falcosecurity-libs-bundle:
   - check_dylibs
   - rpathify_dylibs
   - fixup_pkg_config
+  # Requiring zlib fails on the macOS package builder and doesn't seem
+  # to be required in our case.
+  - sed -i .bak '/Requires.*zlib/d' lib/pkgconfig/libscap.pc
+  - rm lib/pkgconfig/libscap.pc.bak
   - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
   - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
   needs: []
