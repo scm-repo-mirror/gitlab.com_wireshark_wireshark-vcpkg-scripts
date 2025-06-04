@@ -43,8 +43,8 @@ windows-falcosecurity-libs-bundle:
     - msbuild /m INSTALL.vcxproj
     - copy uthash-prefix\src\uthash\src\uthash.h "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws\installed\x64-windows\include\falcosecurity\"
     - cd "${CI_PROJECT_DIR}"
-    - 7z a -t7z -mx=9 "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws.7z" "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws"
-    - 7z a -t7z -mx=9 "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws.7z" "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws"
+    - cmake -E tar cf "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws.7z" --format=7zip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws"
+    - cmake -E tar cf "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws.7z" --format=7zip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws"
     - Get-ChildItem -path ${PORT_NAME}-*.7z | Get-Filehash -algorithm SHA256
   artifacts:
     name: "$ARTIFACT_NAME"
@@ -73,7 +73,7 @@ windows-falcosecurity-plugins:
   script:
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update
-    - apt-get --yes install 7zip coreutils curl git make xz-utils
+    - apt-get --yes install cmake coreutils curl git make xz-utils
     - curl -JLO https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz
     - tar -xf go${GO_VERSION}.linux-amd64.tar.gz
     - export PATH=$PATH:${CI_PROJECT_DIR}/go/bin
@@ -113,8 +113,8 @@ windows-falcosecurity-plugins:
     - cd "${CI_PROJECT_DIR}"
     - cp falcosecurity-libs/README.plugins.md ${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/README.md
     - cp falcosecurity-libs/README.plugins.md ${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/README.md
-    - 7z a -t7z -mx=9 "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws.7z" "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws"
-    - 7z a -t7z -mx=9 "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws.7z" "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws"
+    - cmake -E tar cf "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws.7z" --format=7zip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws"
+    - cmake -E tar cf "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws.7z" --format=7zip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws"
     - sha256sum ${PORT_NAME}-*.7z
   artifacts:
     name: "$CI_JOB_NAME-$PLUGINS_COMMIT-$WS_REVISION"
