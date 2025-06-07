@@ -7,7 +7,9 @@ windows-libgcrypt-bundle:
   image: debian:stable
   stage: build
   variables:
-    PKG_VERSION: "1.11.0-2"
+    PKG_VERSION: "1.11.1-1"
+    GPG_ERROR_VERSION: "1.55-1"
+    ARTIFACT_NAME: "libgcrypt-bundle-${PKG_VERSION}"
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
     when: manual
@@ -16,25 +18,25 @@ windows-libgcrypt-bundle:
     changes:
       - libgcrypt
   script:
-    - version=1.11.0-2
+    - version=${PKG_VERSION}
     - DEBIAN_FRONTEND=noninteractive apt-get update
     - DEBIAN_FRONTEND=noninteractive apt-get --yes install binutils curl zip zstd
     # Use MSYS2's CLANG64 and CLANGARM64 since they support the architectures we need and they link with the UCRT
     # https://www.msys2.org/docs/environments/
     - |
       urls=(
-        https://repo.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libgcrypt-1.11.0-2-any.pkg.tar.zst
-        https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libgcrypt-1.11.0-2-any.pkg.tar.zst
-        https://repo.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libgpg-error-1.51-1-any.pkg.tar.zst
-        https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libgpg-error-1.51-1-any.pkg.tar.zst
+        https://repo.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libgcrypt-${version}-any.pkg.tar.zst
+        https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libgcrypt-${version}-any.pkg.tar.zst
+        https://repo.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libgpg-error-${GPG_ERROR_VERSION}-any.pkg.tar.zst
+        https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libgpg-error-${GPG_ERROR_VERSION}-any.pkg.tar.zst
       )
     - for url in "${urls[@]}"; do curl -JLO $url ; done
     - |
       sha256sum --check <<SHA256
-      c3e2798d317217b00ba3c5aa008be58a86c88a54ca40f886d1a6659469318ad1  mingw-w64-clang-aarch64-libgcrypt-1.11.0-2-any.pkg.tar.zst
-      3956a4582dd3b85910af9d914899de71355dc23b8a076f38d4f3f27823cd7f34  mingw-w64-clang-aarch64-libgpg-error-1.51-1-any.pkg.tar.zst
-      e5b2bbafdc62c2d8b166d27e3b8f6c4c2a573c6de234c623173910ed350df5fe  mingw-w64-clang-x86_64-libgcrypt-1.11.0-2-any.pkg.tar.zst
-      650e9289f793120646914aa360ec8edd22ea0d24b01824140778e9430b3ab56d  mingw-w64-clang-x86_64-libgpg-error-1.51-1-any.pkg.tar.zst
+      d303ef68eded0db84f3505585ec719597a68065c76b6e7a926244015f20f325b  mingw-w64-clang-aarch64-libgcrypt-${version}-any.pkg.tar.zst
+      87c04fbbbd70009a014d3b1cb1956b3751e708fb671d6033b6452199fbb09868  mingw-w64-clang-aarch64-libgpg-error-${GPG_ERROR_VERSION}-any.pkg.tar.zst
+      e860d4a25e4ca4128ab8bc1b1153531b41782301cd2f4e8d563798486eca8cfd  mingw-w64-clang-x86_64-libgcrypt-${version}-any.pkg.tar.zst
+      a98b503333c48522fe11194f18335b334f1674d693bae3d38871212312c99b93  mingw-w64-clang-x86_64-libgpg-error-${GPG_ERROR_VERSION}-any.pkg.tar.zst
       SHA256
     - for _f in mingw-w64-*.tar.zst ; do zstdcat $_f | tar -xf -; done
     # Don't redefine ssize_t
@@ -43,8 +45,8 @@ windows-libgcrypt-bundle:
       for prefix in clang* ; do
         # Use vcpkg's triplet names
         case $prefix in
-          clang64) destdir=libgcrypt-$version-x64-mingw-dynamic-ws ;;
-          clangarm64) destdir=libgcrypt-$version-arm64-mingw-dynamic-ws ;;
+          clang64) destdir=${ARTIFACT_NAME}-x64-mingw-dynamic-ws ;;
+          clangarm64) destdir=${ARTIFACT_NAME}-arm64-mingw-dynamic-ws ;;
           *) continue ;;
         esac
         rm -rf "$destdir" "$destdir.zip"
@@ -67,11 +69,11 @@ windows-libgcrypt-bundle:
         # Create zip, but without extra info such as timestamp and uid/gid (-X)
         zip -Xr "$destdir.zip" "$destdir"
       done
-    - ls -l libgcrypt-*-ws.zip
-    - sha256sum libgcrypt-*-ws.zip
+    - ls -l ${ARTIFACT_NAME}-*-ws.zip
+    - sha256sum ${ARTIFACT_NAME}-*-ws.zip
   artifacts:
     paths:
-      - ${PORT_NAME}-*.zip
+      - ${ARTIFACT_NAME}-*.zip
   needs: []
 
 # Libgpg-error and Libgcrypt
