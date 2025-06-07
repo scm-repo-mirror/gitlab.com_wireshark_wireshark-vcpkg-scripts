@@ -5,8 +5,9 @@
 windows-minizip-ng:
   variables:
     PORT_VCPKG_COMMIT: ${CURRENT_VCPKG_TAG}
-    PKG_VERSION: "4.0.8"
+    PKG_VERSION: "4.0.9"
     WS_REVISION: "1"
+    PORT_NAME: "minizip-ng"
   extends: .build-vcpkg-single
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
