@@ -12,7 +12,7 @@ variables:
   # fd766eba2 fixes https://github.com/microsoft/vcpkg/pull/28919
   # 69efe9cc2 fixes https://github.com/microsoft/vcpkg/pull/30546
   # Tag at https://github.com/microsoft/vcpkg
-  CURRENT_VCPKG_TAG: "2025.04.09"
+  CURRENT_VCPKG_TAG: "2025.06.13"
 
 stages:
   - build-export-prereqs
@@ -236,5 +236,6 @@ include:
   - local: 'snappy/gitlab-ci.yml'
   - local: 'spandsp/gitlab-ci.yml'
   - local: 'speexdsp/gitlab-ci.yml'
+  - local: 'xxhash/gitlab-ci.yml'
   - local: 'zlib-ng/gitlab-ci.yml'
   - local: 'zstd/gitlab-ci.yml'

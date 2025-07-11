@@ -1,0 +1,20 @@
+# Build zlib-ng from https://github.com/microsoft/vcpkg/tree/master/ports/xxhash
+
+# release-monitoring-project-id: 
+
+windows-xxhash:
+  variables:
+    PORT_VCPKG_COMMIT: ${CURRENT_VCPKG_TAG}
+    PKG_VERSION: "0.8.3-1"
+  extends: .build-vcpkg-single
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    changes:
+      - xxhash
+    when: always
+  needs: []
+
+
+  # https://github.com/Cyan4973/xxHash/archive/refs/tags/v0.8.3.tar.gz
