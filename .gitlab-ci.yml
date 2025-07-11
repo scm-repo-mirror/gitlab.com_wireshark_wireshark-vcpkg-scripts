@@ -67,7 +67,7 @@ cache:
   artifacts:
     name: "$CI_JOB_NAME-$PKG_VERSION"
     paths:
-      - *-windows-ws.zip
+      - ./*-windows-ws.zip
 
 .build-macos: &build-macos
   stage: build
