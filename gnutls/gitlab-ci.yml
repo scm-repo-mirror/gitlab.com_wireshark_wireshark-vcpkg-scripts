@@ -133,9 +133,7 @@ windows-gnutls-bundle:
         cmake -E tar cf "$destdir.7z" --format=7zip "$destdir"
       done
       set +x
-    - sha256sum gnutls*.7z
-    - pwd
-    - echo $CI_PROJECT_DIR
+    - sha256sum $CI_PROJECT_DIR/*-ws.7z
   needs: []
 
 # GMP, Nettle, Libtasn1, p11-kit, and GnuTLS
