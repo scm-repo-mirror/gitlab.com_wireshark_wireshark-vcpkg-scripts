@@ -194,7 +194,7 @@ macos-asciidoctor-bundle:
       arch -x86_64 $INSTALLATION_PREFIX/bin/$adutil --version ;
     done
   - rm -rf $ASCIIDOCTOR_INSTALLATION_PREFIX/include $ASCIIDOCTOR_INSTALLATION_PREFIX/share
-  - tar --cd $INSTALLATION_PREFIX --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - tar --cd $INSTALLATION_PREFIX --create --verbose --xz --options xz:compression-level=9,xz:threads=0 --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
   - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
   - oops_prefix="${INSTALLATION_PREFIX}oops"
   - mv $INSTALLATION_PREFIX $oops_prefix

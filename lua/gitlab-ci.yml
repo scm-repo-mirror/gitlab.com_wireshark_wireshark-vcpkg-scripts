@@ -19,5 +19,5 @@ macos-lua:
   - make INSTALL_TOP="$STAGING_PREFIX" install
   - cd $STAGING_PREFIX
   - check_static_libs
-  - tar --create --verbose --xz --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - tar --create --verbose --xz --options xz:compression-level=9,xz:threads=0 --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
   - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
