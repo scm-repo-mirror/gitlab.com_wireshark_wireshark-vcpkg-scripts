@@ -133,7 +133,11 @@ windows-gnutls-bundle:
         cmake -E tar cf "$destdir.7z" --format=7zip "$destdir"
       done
       set +x
-    - sha256sum $CI_PROJECT_DIR/*-ws.7z
+    - sha256sum *-ws.7z
+  artifacts:
+    name: "$CI_JOB_NAME-$PKG_VERSION"
+    paths:
+      - ./*-ws.7z
   needs: []
 
 # GMP, Nettle, Libtasn1, p11-kit, and GnuTLS
