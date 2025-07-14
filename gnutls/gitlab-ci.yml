@@ -100,6 +100,7 @@ windows-gnutls-bundle:
         rm -rf gnutls-$PKG_VERSION
         tar -xf gnutls-$PKG_VERSION.tar.xz
         cd gnutls-$PKG_VERSION
+        patch < $CI_PROJECT_DIR/gnutls/windows-fix-build-with-mingw-w64-clang.patch
         ./configure \
           CC=${tool_prefix}clang \
           CFLAGS="-I$msys2_dir/include -D_POSIX_C_SOURCE -Wno-int-conversion" \
