@@ -134,6 +134,8 @@ windows-gnutls-bundle:
       done
       set +x
     - sha256sum gnutls*.7z
+    - pwd
+    - echo $CI_PROJECT_DIR
   needs: []
 
 # GMP, Nettle, Libtasn1, p11-kit, and GnuTLS
@@ -287,7 +289,7 @@ macos-gnutls-bundle:
   # - make V=0 check
   - DESTDIR=$STAGING_PREFIX make install
   - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
-  - for dylib in $(find lib -type f -name "*.dylib") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ${STAGING_PREFIX}_x86_64/$INSTALLATION_PREFIX/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
+  - for dylib in $(find lib -type f -name "*.dylib" -o -name "*.so") ; do mv $dylib ${dylib}.arm64 ; lipo -create -output $dylib ${STAGING_PREFIX}_x86_64/$INSTALLATION_PREFIX/$dylib ${dylib}.arm64 ; rm ${dylib}.arm64 ; done
   - tar -cf $CI_PROJECT_DIR/p11-kit-subpackage.tar .
   - tar --cd $INSTALLATION_PREFIX -xf $CI_PROJECT_DIR/p11-kit-subpackage.tar
   #
