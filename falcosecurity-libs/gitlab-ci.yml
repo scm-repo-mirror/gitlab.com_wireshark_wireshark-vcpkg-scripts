@@ -49,7 +49,7 @@ windows-falcosecurity-libs-bundle:
   artifacts:
     name: "$ARTIFACT_NAME"
     paths:
-      - ${PORT_NAME}-*.7z
+      - ./*-ws.7z
   needs: []
 
 # I initially tried building using go and zig https://stackoverflow.com/a/67927465/82195
@@ -119,7 +119,7 @@ windows-falcosecurity-plugins:
   artifacts:
     name: "$CI_JOB_NAME-$PLUGINS_COMMIT-$WS_REVISION"
     paths:
-      - ${PORT_NAME}-*.7z
+      - ./*-ws.7z
   needs: []
 
 macos-falcosecurity-libs-bundle:
