@@ -3,6 +3,7 @@
 import argparse
 import os
 import re
+import sys
 
 # To use this, you must first download and extract
 # https://repo.msys2.org/mingw/clang64/clang64.db.tar.zst
@@ -11,7 +12,7 @@ import re
 packages = []
 
 def get_package_info(package, db_dir):
-    print(f'Getting dependency info for {package}')
+    sys.stderr.write(f'Getting dependency info for {package}\n')
     pkg_re = re.compile(rf'^{package}-\d+.*-\d+')
     matches = [p for p in packages if pkg_re.match(p)]
     if len(matches) < 1:
