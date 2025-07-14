@@ -22,7 +22,7 @@ windows-gnutls-bundle:
     when: always
   script:
     - DEBIAN_FRONTEND=noninteractive apt-get update
-    - DEBIAN_FRONTEND=noninteractive apt-get --yes install zstd
+    - DEBIAN_FRONTEND=noninteractive apt-get --yes install cmake zstd
     - curl -JLO https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-${PKG_VERSION}.tar.xz
     # ./tools/get-msys2-metadata.py --database-directory /tmp/msys gettext-runtime gmp libffi libiconv libtasn1 libwinpthread nettle p11-kit
     - |
@@ -130,15 +130,10 @@ windows-gnutls-bundle:
           echo "- gnutls was compiled with the --with-included-unistring, --without-idn, and --enable-openssl-compatibility flags"
           echo "- lib/*.dll.a files were moved to bin/*.lib (including a version number based on the lib/*.dll file)"
         } | sed 's/$/\r/' > "$destdir/README.Wireshark"
-        # Create zip, but without extra info such as timestamp and uid/gid (-X)
-        zip -Xr "$destdir.zip" "$destdir"
+        cmake -E tar cf "$destdir.7z" --format=7zip "$destdir"
       done
       set +x
-    - sha256sum gnutls*.zip
-  artifacts:
-    name: "$CI_JOB_NAME-$PKG_VERSION"
-    paths:
-      - ${PORT_NAME}-*.zip
+    - sha256sum gnutls*.7z
   needs: []
 
 # GMP, Nettle, Libtasn1, p11-kit, and GnuTLS
