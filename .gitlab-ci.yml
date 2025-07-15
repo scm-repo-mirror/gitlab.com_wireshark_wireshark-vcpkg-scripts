@@ -45,7 +45,7 @@ cache:
 # - PORT_NAME: The name of the port, e.g. libpcap.
 # - PORT_VCPKG_COMMIT: Any commit that a) includes the desired version and b) works.
 #   https://github.com/microsoft/vcpkg/issues/1681
-# - PKG_VERSION: A version number for the generated .zip files, usually of the form
+# - PKG_VERSION: A version number for the generated .7z files, usually of the form
 #   major.minor.micro-pkgrev, e.g. "1.9.1-1".
 .build-vcpkg-single:
   extends: .build-vcpkg
@@ -58,10 +58,14 @@ cache:
     - cmake -E tar xzf cmake-$MINIMUM_CMAKE_VERSION-windows-x86_64.zip
     - vcpkg remove ${PORT_NAME}:arm64-windows ${PORT_NAME}:x64-windows
     - vcpkg install ${PORT_NAME}:arm64-windows ${PORT_NAME}:x64-windows
-    - vcpkg export ${PORT_NAME}:arm64-windows --output=$PORT_NAME-$PKG_VERSION-arm64-windows-ws --raw
-    - vcpkg export ${PORT_NAME}:x64-windows --output=$PORT_NAME-$PKG_VERSION-x64-windows-ws --raw
-    - Invoke-Expression "$env:CI_PROJECT_DIR\cmake-$MINIMUM_CMAKE_VERSION-windows-x86_64\bin\cmake.exe -E tar cf $PORT_NAME-$PKG_VERSION-arm64-windows-ws.7z --format=7zip $PORT_NAME-$PKG_VERSION-arm64-windows-ws"
-    - Invoke-Expression "$env:CI_PROJECT_DIR\cmake-$MINIMUM_CMAKE_VERSION-windows-x86_64\bin\cmake.exe -E tar cf $PORT_NAME-$PKG_VERSION-x64-windows-ws.7z --format=7zip $PORT_NAME-$PKG_VERSION-x64-windows-ws"
+    - vcpkg export ${PORT_NAME}:arm64-windows --output-dir=$env:CI_PROJECT_DIR --output=$PORT_NAME-$PKG_VERSION-arm64-windows-ws --raw
+    - vcpkg export ${PORT_NAME}:x64-windows --output-dir=$env:CI_PROJECT_DIR --output=$PORT_NAME-$PKG_VERSION-x64-windows-ws --raw
+    # Create the .7z archives with CMake so that we have a reasonable expectation that
+    # users will be able to extract them. Alternatively we could try passing "-myv1900"
+    # to 7zip.
+    # https://sourceforge.net/p/sevenzip/discussion/45797/thread/7e8a02dac8/
+    - Invoke-Expression "cmake-$MINIMUM_CMAKE_VERSION-windows-x86_64\bin\cmake.exe -E tar cf $PORT_NAME-$PKG_VERSION-arm64-windows-ws.7z --format=7zip $PORT_NAME-$PKG_VERSION-arm64-windows-ws"
+    - Invoke-Expression "cmake-$MINIMUM_CMAKE_VERSION-windows-x86_64\bin\cmake.exe -E tar cf $PORT_NAME-$PKG_VERSION-x64-windows-ws.7z --format=7zip $PORT_NAME-$PKG_VERSION-x64-windows-ws"
     - Get-ChildItem -path ${PORT_NAME}-*.7z | Get-Filehash -algorithm SHA256
   artifacts:
     name: "$CI_JOB_NAME-$PKG_VERSION"
