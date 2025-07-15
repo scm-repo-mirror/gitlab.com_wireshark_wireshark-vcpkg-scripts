@@ -1,6 +1,6 @@
 #!/bin/bash
 
-CURL_REMOTE_NAME_OPTS=(--fail-with-body --location --remote-name)
+CURL_REMOTE_NAME_OPTS=(--fail-with-body --location --remote-name --remote-header-name)
 CURL_LOCAL_NAME_OPTS=(--fail-with-body --location --output)
 
 #
