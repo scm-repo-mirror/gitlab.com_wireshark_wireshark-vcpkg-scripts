@@ -1,8 +1,9 @@
 # Build xxhash from https://github.com/microsoft/vcpkg/tree/master/ports/xxhash
 
-# release-monitoring-project-id: 
+# release-monitoring-project-id: 17583
+# https://github.com/Cyan4973/xxHash/archive/refs/tags/v0.8.3.tar.gz
 
-xxhash:
+windows-xxhash:
   variables:
     PORT_VCPKG_COMMIT: ${CURRENT_VCPKG_TAG}
     PKG_VERSION: "0.8.3-1"
@@ -16,5 +17,26 @@ xxhash:
     when: always
   needs: []
 
-
-  # https://github.com/Cyan4973/xxHash/archive/refs/tags/v0.8.3.tar.gz
+macos-xxhash:
+  variables:
+    ARTIFACT_VERSION: "$MACOS_XXHASH_VERSION-$MACOS_XXHASH_WS_REVISION"
+    ARTIFACT_NAME: "xxhash-$ARTIFACT_VERSION-macos-universal.tar.xz"
+  extends: .build-macos
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  script:
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://github.com/Cyan4973/xxHash/archive/refs/tags/v${MACOS_XXHASH_VERSION}.tar.gz
+  - echo "$MACOS_XXHASH_SHA256  xxHash-${MACOS_XXHASH_VERSION}.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf xxHash-${MACOS_XXHASH_VERSION}.tar.gz
+  - mkdir xxHash-${MACOS_XXHASH_VERSION}/_build
+  - cd xxHash-${MACOS_XXHASH_VERSION}/_build
+  - cmake -G Ninja "${COMMON_CMAKE_FLAGS[@]}" ../cmake_unofficial
+  - cmake --build . --parallel
+  - DESTDIR=$STAGING_PREFIX cmake --install .
+  - cd $STAGING_PREFIX/$INSTALLATION_PREFIX
+  - check_dylibs
+  - rpathify_dylibs
+  - fixup_pkg_config
+  - tar --create --verbose --xz --options xz:compression-level=9,xz:threads=0 --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
