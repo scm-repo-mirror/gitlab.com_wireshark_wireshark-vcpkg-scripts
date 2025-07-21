@@ -126,7 +126,7 @@ macos-libssh:
   - if: '$CI_PIPELINE_SOURCE == "push"'
     when: manual
   script:
-  - install_prerequisites libgcrypt/libgcrypt-bundle-$MACOS_LIBSSH_VERSION-1-macos-universal.tar.xz
+  - install_prerequisites libgcrypt/libgcrypt-bundle-$MACOS_LIBGCRYPT_VERSION-1-macos-universal.tar.xz
   - major_minor_version="$( IFS=. ; set -- $MACOS_LIBSSH_VERSION ; printf "%d.%d\n" "$1" "$2" )"
   - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://www.libssh.org/files/$major_minor_version/libssh-${MACOS_LIBSSH_VERSION}.tar.xz
   - echo "$MACOS_LIBSSH_SHA256  libssh-${MACOS_LIBSSH_VERSION}.tar.xz" | shasum --algorithm 256 --check
