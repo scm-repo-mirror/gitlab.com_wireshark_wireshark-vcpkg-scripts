@@ -2,18 +2,13 @@
 # The whole bundle takes more than 1 hour to build, so separate libiconv
 # and gettext into their own jobs.
 
-# XXX Rename this to "glib-bundle" to match macOS.
-.build-vcpkg-export:
+windows-glib-bundle:
   variables:
-    PORT_NAME: ${CI_JOB_NAME}
+    PORT_NAME: "glib-bundle"
     PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
     PKG_VERSION: "${CURRENT_VCPKG_TAG}"
     WS_REVISION: "1"
   extends: .build-vcpkg
-
-# XXX Rename to windows-glib-bundle
-vcpkg-export:
-  extends: .build-vcpkg-export
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
     when: manual
