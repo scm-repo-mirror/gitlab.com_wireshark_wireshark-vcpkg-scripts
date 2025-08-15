@@ -33,14 +33,14 @@ vcpkg-export:
     - vcpkg install @arm64Ports @x64Ports
     - vcpkg export @arm64Ports --output=${PORT_NAME}-${PKG_VERSION}-arm64-windows-ws --raw
     - vcpkg export @x64Ports --output=${PORT_NAME}-${PKG_VERSION}-x64-windows-ws --raw
-    - 7z a -tzip "${PORT_NAME}-${PKG_VERSION}-arm64-windows-ws.zip" "${PORT_NAME}-${PKG_VERSION}-arm64-windows-ws"
-    - 7z a -tzip "${PORT_NAME}-${PKG_VERSION}-x64-windows-ws.zip" "${PORT_NAME}-${PKG_VERSION}-x64-windows-ws"
+    - cmake -E tar cf "${PORT_NAME}-${PKG_VERSION}-arm64-windows-ws.7z" --format=7zip "${PORT_NAME}-${PKG_VERSION}-arm64-windows-ws"
+    - cmake -E tar cf "${PORT_NAME}-${PKG_VERSION}-x64-windows-ws.7z" --format=7zip "${PORT_NAME}-${PKG_VERSION}-x64-windows-ws"
     - Set-Location -verbose $env:CI_PROJECT_DIR
-    - Move-Item -verbose -path C:\Vcpkg\$PORT_NAME-*.zip -destination .
+    - Move-Item -verbose -path C:\Vcpkg\$PORT_NAME-*.7z -destination .
     - Get-ChildItem -path ${PORT_NAME}-*.zip | Get-Filehash -algorithm SHA256
   artifacts:
     paths:
-      - ${PORT_NAME}-*.zip
+      - ${PORT_NAME}-*.7z
 
 # Libxml2, Gettext, PCRE2, and GLib
 macos-glib-bundle:
