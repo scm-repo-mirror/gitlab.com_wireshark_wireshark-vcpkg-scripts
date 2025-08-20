@@ -59,10 +59,10 @@ windows-falcosecurity-plugins:
   stage: build
   variables:
     PORT_NAME: "falcosecurity-plugins"
-    PLUGINS_COMMIT: "4c35a977921cb649b518a8682e06c0c41ea4b68c"
+    PLUGINS_COMMIT: "d9ccd92136df7f9e5e3b73470496048e7489555a"
     # PKG_VERSION is derived from the commit date below.
     WS_REVISION: "1"
-    GO_VERSION: "1.24.3"
+    GO_VERSION: "1.24.6"
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
     when: manual
@@ -77,8 +77,8 @@ windows-falcosecurity-plugins:
     - curl -JLO https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz
     - tar -xf go${GO_VERSION}.linux-amd64.tar.gz
     - export PATH=$PATH:${CI_PROJECT_DIR}/go/bin
-    - git clone https://github.com/geraldcombs/falcosecurity-plugins.git falcosecurity-plugins
-    # - git clone https://github.com/falcosecurity/plugins.git falcosecurity-plugins
+    # - git clone https://github.com/geraldcombs/falcosecurity-plugins.git falcosecurity-plugins
+    - git clone https://github.com/falcosecurity/plugins.git falcosecurity-plugins
     - cd falcosecurity-plugins/plugins
     - git checkout $PLUGINS_COMMIT
     - PKG_VERSION=$( git show --no-patch --format=%cd --date=short HEAD )
@@ -90,26 +90,22 @@ windows-falcosecurity-plugins:
     - export GOARCH=arm64
     - export CC=/opt/llvm-mingw/bin/aarch64-w64-mingw32-gcc
     - export CXX=/opt/llvm-mingw/bin/aarch64-w64-mingw32-g++
-    - cd cloudtrail
-    - make clean
-    - make
-    - mv libcloudtrail.so "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/cloudtrail.dll"
-    - cd ../gcpaudit
-    - make clean
-    - make
-    - mv libgcpaudit.so "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/gcpaudit.dll"
+    - for PLUGIN in cloudtrail gcpaudit k8saudit ; do
+        cd $CI_PROJECT_DIR/falcosecurity-plugins/plugins/$PLUGIN ;
+        make clean ;
+        make ;
+        mv lib${PLUGIN}.so "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/${PLUGIN}.dll" ;
+      done
     # x64
     - export GOARCH=amd64
     - export CC=/opt/llvm-mingw/bin/x86_64-w64-mingw32-gcc
     - export CXX=/opt/llvm-mingw/bin/x86_64-w64-mingw32-g++
-    - cd ../cloudtrail
-    - make clean
-    - make
-    - mv libcloudtrail.so "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/cloudtrail.dll"
-    - cd ../gcpaudit
-    - make clean
-    - make
-    - mv libgcpaudit.so "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/gcpaudit.dll"
+    - for PLUGIN in cloudtrail gcpaudit k8saudit ; do
+        cd $CI_PROJECT_DIR/falcosecurity-plugins/plugins/$PLUGIN ;
+        make clean ;
+        make ;
+        mv lib${PLUGIN}.so "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/${PLUGIN}.dll" ;
+      done
     - cd "${CI_PROJECT_DIR}"
     - cp falcosecurity-libs/README.plugins.md ${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/README.md
     - cp falcosecurity-libs/README.plugins.md ${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/README.md
@@ -209,6 +205,7 @@ macos-falcosecurity-libs-bundle:
 
 macos-falcosecurity-plugins:
   variables:
+    # MACOS_FALCO_PLUGINS_VERSION=$(git show --no-patch --format=%cd --date=short $MACOS_FALCO_PLUGINS_WS_REVISION)
     ARTIFACT_VERSION: "$MACOS_FALCO_PLUGINS_VERSION-$MACOS_FALCO_PLUGINS_WS_REVISION"
     ARTIFACT_NAME: "falcosecurity-plugins-$ARTIFACT_VERSION-macos-universal.tar.xz"
     PLUGIN_PREFIX: "$STAGING_PREFIX/lib/falco/plugins"
@@ -218,8 +215,8 @@ macos-falcosecurity-plugins:
     when: manual
   script:
   - brew install go
-  - git clone https://github.com/geraldcombs/falcosecurity-plugins.git falcosecurity-plugins
-  # - git clone https://github.com/falcosecurity/plugins.git falcosecurity-plugins
+  # - git clone https://github.com/geraldcombs/falcosecurity-plugins.git falcosecurity-plugins
+  - git clone https://github.com/falcosecurity/plugins.git falcosecurity-plugins
   - cd falcosecurity-plugins
   - git checkout $MACOS_FALCO_PLUGINS_COMMIT
   - rm -rf "$STAGING_PREFIX"/*
@@ -227,22 +224,15 @@ macos-falcosecurity-plugins:
   - export CGO_CFLAGS="$VERSION_MIN_FLAGS"
   - export CGO_LDFLAGS="$VERSION_MIN_FLAGS"
   - export CGO_ENABLED=1
-  # cloudtrail
-  - cd $CI_PROJECT_DIR/falcosecurity-plugins/plugins/cloudtrail
-  - make clean
-  - GOARCH=amd64 make
-  - mv libcloudtrail.so libcloudtrail.so.amd64
-  - GOARCH=arm64 make
-  - mv libcloudtrail.so libcloudtrail.so.arm64
-  - lipo -create -output "$PLUGIN_PREFIX/libcloudtrail.so" libcloudtrail.so.{amd64,arm64}
-  # gcpaudit
-  - cd $CI_PROJECT_DIR/falcosecurity-plugins/plugins/gcpaudit
-  - make clean
-  - GOARCH=amd64 make
-  - mv libgcpaudit.so libgcpaudit.so.amd64
-  - GOARCH=arm64 make
-  - mv libgcpaudit.so libgcpaudit.so.arm64
-  - lipo -create -output "$PLUGIN_PREFIX/libgcpaudit.so" libgcpaudit.so.{amd64,arm64}
+  - for PLUGIN in cloudtrail gcpaudit k8saudit ; do
+      cd $CI_PROJECT_DIR/falcosecurity-plugins/plugins/$PLUGIN ;
+      make clean ;
+      GOARCH=amd64 make ;
+      mv lib${PLUGIN}.so lib${PLUGIN}.so.amd64 ;
+      GOARCH=arm64 make ;
+      mv lib${PLUGIN}.so lib${PLUGIN}.so.arm64 ;
+      lipo -create -output "$PLUGIN_PREFIX/lib${PLUGIN}.so" lib${PLUGIN}.so.{amd64,arm64} ;
+    done
   - cd $STAGING_PREFIX
   - check_dylibs
   - tar --create --verbose --xz --options xz:compression-level=9,xz:threads=0 --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
