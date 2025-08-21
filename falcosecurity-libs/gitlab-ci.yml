@@ -55,7 +55,9 @@ windows-falcosecurity-libs-bundle:
 # I initially tried building using go and zig https://stackoverflow.com/a/67927465/82195
 # but didn't end up with runnable Arm64 DLLs.
 windows-falcosecurity-plugins:
-  image: mstorsjo/llvm-mingw
+  # https://github.com/mstorsjo/llvm-mingw/releases
+  # https://hub.docker.com/r/mstorsjo/llvm-mingw/tags
+  image: mstorsjo/llvm-mingw:20250709
   stage: build
   variables:
     PORT_NAME: "falcosecurity-plugins"
@@ -79,7 +81,7 @@ windows-falcosecurity-plugins:
     - export PATH=$PATH:${CI_PROJECT_DIR}/go/bin
     # - git clone https://github.com/geraldcombs/falcosecurity-plugins.git falcosecurity-plugins
     - git clone https://github.com/falcosecurity/plugins.git falcosecurity-plugins
-    - cd falcosecurity-plugins/plugins
+    - cd falcosecurity-plugins
     - git checkout $PLUGINS_COMMIT
     - PKG_VERSION=$( git show --no-patch --format=%cd --date=short HEAD )
     - mkdir "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws"
