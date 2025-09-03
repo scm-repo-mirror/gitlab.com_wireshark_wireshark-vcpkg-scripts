@@ -74,48 +74,49 @@ windows-falcosecurity-plugins:
     changes:
       - falcosecurity-libs
   script:
-    - export DEBIAN_FRONTEND=noninteractive
-    - apt-get update
-    - apt-get --yes install cmake coreutils curl git make xz-utils
-    - curl -JLO https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz
-    - echo "$GO_SHA256  go${GO_VERSION}.linux-amd64.tar.gz" | shasum --algorithm 256 --check
-    - tar -xf go${GO_VERSION}.linux-amd64.tar.gz
-    - export PATH=$PATH:${CI_PROJECT_DIR}/go/bin
-    # - git clone https://github.com/geraldcombs/falcosecurity-plugins.git falcosecurity-plugins
-    - git clone https://github.com/falcosecurity/plugins.git falcosecurity-plugins
-    - cd falcosecurity-plugins
-    - git checkout $PLUGINS_COMMIT
-    - PKG_VERSION=$( git show --no-patch --format=%cd --date=short HEAD )
-    - mkdir "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws"
-    - mkdir "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws"
-    - export CGO_ENABLED=1
-    - export GOOS=windows
-    # Arm64
-    - export GOARCH=arm64
-    - export CC=/opt/llvm-mingw/bin/aarch64-w64-mingw32-gcc
-    - export CXX=/opt/llvm-mingw/bin/aarch64-w64-mingw32-g++
-    - for PLUGIN in cloudtrail gcpaudit k8saudit ; do
-        cd $CI_PROJECT_DIR/falcosecurity-plugins/plugins/$PLUGIN ;
-        make clean ;
-        make ;
-        mv lib${PLUGIN}.so "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/${PLUGIN}.dll" ;
-      done
-    # x64
-    - export GOARCH=amd64
-    - export CC=/opt/llvm-mingw/bin/x86_64-w64-mingw32-gcc
-    - export CXX=/opt/llvm-mingw/bin/x86_64-w64-mingw32-g++
-    - for PLUGIN in cloudtrail gcpaudit k8saudit ; do
-        cd $CI_PROJECT_DIR/falcosecurity-plugins/plugins/$PLUGIN ;
-        make clean ;
-        make ;
-        mv lib${PLUGIN}.so "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/${PLUGIN}.dll" ;
-      done
-    - cd "${CI_PROJECT_DIR}"
-    - cp falcosecurity-libs/README.plugins.md ${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/README.md
-    - cp falcosecurity-libs/README.plugins.md ${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/README.md
-    - cmake -E tar cf "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws.7z" --format=7zip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws"
-    - cmake -E tar cf "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws.7z" --format=7zip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws"
-    - sha256sum ${PORT_NAME}-*.7z
+  - export DEBIAN_FRONTEND=noninteractive
+  - apt-get update
+  - apt-get --yes install cmake coreutils curl git make xz-utils
+  - curl -JLO https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz
+  - echo "$GO_SHA256  go${GO_VERSION}.linux-amd64.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf go${GO_VERSION}.linux-amd64.tar.gz
+  - export PATH=$PATH:${CI_PROJECT_DIR}/go/bin
+  - go version
+  # - git clone https://github.com/geraldcombs/falcosecurity-plugins.git falcosecurity-plugins
+  - git clone https://github.com/falcosecurity/plugins.git falcosecurity-plugins
+  - cd falcosecurity-plugins
+  - git checkout $PLUGINS_COMMIT
+  - PKG_VERSION=$( git show --no-patch --format=%cd --date=short HEAD )
+  - mkdir "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws"
+  - mkdir "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws"
+  - export CGO_ENABLED=1
+  - export GOOS=windows
+  # Arm64
+  - export GOARCH=arm64
+  - export CC=/opt/llvm-mingw/bin/aarch64-w64-mingw32-gcc
+  - export CXX=/opt/llvm-mingw/bin/aarch64-w64-mingw32-g++
+  - for PLUGIN in cloudtrail gcpaudit k8saudit ; do
+      cd $CI_PROJECT_DIR/falcosecurity-plugins/plugins/$PLUGIN ;
+      make clean ;
+      make ;
+      mv lib${PLUGIN}.so "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/${PLUGIN}.dll" ;
+    done
+  # x64
+  - export GOARCH=amd64
+  - export CC=/opt/llvm-mingw/bin/x86_64-w64-mingw32-gcc
+  - export CXX=/opt/llvm-mingw/bin/x86_64-w64-mingw32-g++
+  - for PLUGIN in cloudtrail gcpaudit k8saudit ; do
+      cd $CI_PROJECT_DIR/falcosecurity-plugins/plugins/$PLUGIN ;
+      make clean ;
+      make ;
+      mv lib${PLUGIN}.so "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/${PLUGIN}.dll" ;
+    done
+  - cd "${CI_PROJECT_DIR}"
+  - cp falcosecurity-libs/README.plugins.md ${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/README.md
+  - cp falcosecurity-libs/README.plugins.md ${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/README.md
+  - cmake -E tar cf "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws.7z" --format=7zip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws"
+  - cmake -E tar cf "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws.7z" --format=7zip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws"
+  - sha256sum ${PORT_NAME}-*.7z
   artifacts:
     name: "$CI_JOB_NAME-$PLUGINS_COMMIT-$WS_REVISION"
     paths:
@@ -226,6 +227,7 @@ macos-falcosecurity-plugins:
   - echo "$GO_SHA256  go${GO_VERSION}.darwin-arm64.tar.gz" | shasum --algorithm 256 --check
   - tar -xf go${GO_VERSION}.darwin-arm64.tar.gz
   - export PATH=$PATH:${CI_PROJECT_DIR}/go/bin
+  - go version
   # - git clone https://github.com/geraldcombs/falcosecurity-plugins.git falcosecurity-plugins
   - git clone https://github.com/falcosecurity/plugins.git falcosecurity-plugins
   - cd falcosecurity-plugins
