@@ -65,6 +65,7 @@ windows-falcosecurity-plugins:
     # PKG_VERSION is derived from the commit date below.
     WS_REVISION: "1"
     GO_VERSION: "1.24.6"
+    GO_SHA256: "bbca37cc395c974ffa4893ee35819ad23ebb27426df87af92e93a9ec66ef8712"
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
     when: manual
@@ -77,6 +78,7 @@ windows-falcosecurity-plugins:
     - apt-get update
     - apt-get --yes install cmake coreutils curl git make xz-utils
     - curl -JLO https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz
+    - echo "$GO_SHA256  go${GO_VERSION}.linux-amd64.tar.gz" | shasum --algorithm 256 --check
     - tar -xf go${GO_VERSION}.linux-amd64.tar.gz
     - export PATH=$PATH:${CI_PROJECT_DIR}/go/bin
     # - git clone https://github.com/geraldcombs/falcosecurity-plugins.git falcosecurity-plugins
@@ -211,12 +213,18 @@ macos-falcosecurity-plugins:
     ARTIFACT_VERSION: "$MACOS_FALCO_PLUGINS_VERSION-$MACOS_FALCO_PLUGINS_WS_REVISION"
     ARTIFACT_NAME: "falcosecurity-plugins-$ARTIFACT_VERSION-macos-universal.tar.xz"
     PLUGIN_PREFIX: "$STAGING_PREFIX/lib/falco/plugins"
+    GO_VERSION: "1.24.6"
   extends: .build-macos
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
     when: manual
   script:
-  - brew install go
+  - brew uninstall go --force
+  - asdf uninstall go || true
+  - curl -JLO https://go.dev/dl/go${GO_VERSION}.darwin-arm64.tar.gz
+  - echo "$GO_SHA256  go${GO_VERSION}.darwin-arm64.tar.gz" | shasum --algorithm 256 --check
+  - tar -xf go${GO_VERSION}.darwin-arm64.tar.gz
+  - export PATH=$PATH:${CI_PROJECT_DIR}/go/bin
   # - git clone https://github.com/geraldcombs/falcosecurity-plugins.git falcosecurity-plugins
   - git clone https://github.com/falcosecurity/plugins.git falcosecurity-plugins
   - cd falcosecurity-plugins
