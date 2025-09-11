@@ -61,7 +61,7 @@ windows-falcosecurity-plugins:
   stage: build
   variables:
     PORT_NAME: "falcosecurity-plugins"
-    PLUGINS_COMMIT: "d9ccd92136df7f9e5e3b73470496048e7489555a"
+    PLUGINS_COMMIT: "3916d85377a5ead47081451af2e4238aea2fdcec"
     # PKG_VERSION is derived from the commit date below.
     WS_REVISION: "1"
     GO_VERSION: "1.24.6"
