@@ -125,7 +125,7 @@ macos-libgcrypt-bundle:
   #
   # The assembler language code is not compatible with the macOS
   # x86 assembler (or is it an x86-64 vs. x86-32 issue?).
-  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -Wl,-rpath,$INSTALLATION_PREFIX/lib -arch x86_64"
+  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -Wl,-rpath,$INSTALLATION_PREFIX/lib -arch x86_64 -DHAVE_GCC_STORAGE_CLASS__THREAD"
     CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -Wl,-rpath,$INSTALLATION_PREFIX/lib -arch x86_64"
     LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -L$INSTALLATION_PREFIX/lib -arch x86_64"
     ../configure "${CONFIGURE_OPTS[@]}" "${GCRYPT_CONFIGURE_OPTS[@]}" --host=x86_64-apple-darwin
@@ -133,7 +133,7 @@ macos-libgcrypt-bundle:
   - make check
   - DESTDIR=${STAGING_PREFIX}_x86_64 make install
   - cd ../_build_arm64
-  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -Wl,-rpath,$INSTALLATION_PREFIX/lib -arch arm64"
+  - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS -Wl,-rpath,$INSTALLATION_PREFIX/lib -arch arm64 -DHAVE_GCC_STORAGE_CLASS__THREAD"
     CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS -Wl,-rpath,$INSTALLATION_PREFIX/lib -arch arm64"
     LDFLAGS="$LDFLAGS $VERSION_MIN_FLAGS -L$INSTALLATION_PREFIX/lib -arch arm64"
     ../configure "${CONFIGURE_OPTS[@]}" "${GCRYPT_CONFIGURE_OPTS[@]}"
