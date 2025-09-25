@@ -7,7 +7,7 @@ windows-libgcrypt-bundle:
   image: debian:stable
   stage: build
   variables:
-    PKG_VERSION: "1.11.1-1"
+    PKG_VERSION: "1.11.2-1"
     GPG_ERROR_VERSION: "1.55-1"
     ARTIFACT_NAME: "libgcrypt-bundle-${PKG_VERSION}"
   rules:
@@ -25,18 +25,18 @@ windows-libgcrypt-bundle:
     # https://www.msys2.org/docs/environments/
     - |
       urls=(
-        https://repo.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libgcrypt-${version}-any.pkg.tar.zst
-        https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libgcrypt-${version}-any.pkg.tar.zst
-        https://repo.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libgpg-error-${GPG_ERROR_VERSION}-any.pkg.tar.zst
-        https://repo.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libgpg-error-${GPG_ERROR_VERSION}-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libgcrypt-1.11.2-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clangarm64/mingw-w64-clang-aarch64-libgpg-error-1.55-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libgcrypt-1.11.2-1-any.pkg.tar.zst
+        https://mirror.msys2.org/mingw/clang64/mingw-w64-clang-x86_64-libgpg-error-1.55-1-any.pkg.tar.zst
       )
     - for url in "${urls[@]}"; do curl -JLO $url ; done
     - |
       sha256sum --check <<SHA256
-      d303ef68eded0db84f3505585ec719597a68065c76b6e7a926244015f20f325b  mingw-w64-clang-aarch64-libgcrypt-${version}-any.pkg.tar.zst
-      87c04fbbbd70009a014d3b1cb1956b3751e708fb671d6033b6452199fbb09868  mingw-w64-clang-aarch64-libgpg-error-${GPG_ERROR_VERSION}-any.pkg.tar.zst
-      e860d4a25e4ca4128ab8bc1b1153531b41782301cd2f4e8d563798486eca8cfd  mingw-w64-clang-x86_64-libgcrypt-${version}-any.pkg.tar.zst
-      a98b503333c48522fe11194f18335b334f1674d693bae3d38871212312c99b93  mingw-w64-clang-x86_64-libgpg-error-${GPG_ERROR_VERSION}-any.pkg.tar.zst
+      dd21d65387e55963669a97e0694cf63d342be9a7dad43caa6d1e7c0376e0b2cd  mingw-w64-clang-aarch64-libgcrypt-1.11.2-1-any.pkg.tar.zst
+      87c04fbbbd70009a014d3b1cb1956b3751e708fb671d6033b6452199fbb09868  mingw-w64-clang-aarch64-libgpg-error-1.55-1-any.pkg.tar.zst
+      a546ae5ad0f3472f6d63770fc0cbfc474f2353eddec6e437da479b0f6d75daad  mingw-w64-clang-x86_64-libgcrypt-1.11.2-1-any.pkg.tar.zst
+      a98b503333c48522fe11194f18335b334f1674d693bae3d38871212312c99b93  mingw-w64-clang-x86_64-libgpg-error-1.55-1-any.pkg.tar.zst
       SHA256
     - for _f in mingw-w64-*.tar.zst ; do zstdcat $_f | tar -xf -; done
     # Don't redefine ssize_t
