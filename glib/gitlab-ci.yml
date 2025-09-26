@@ -32,7 +32,7 @@ windows-glib-bundle:
     - cmake -E tar cf "${PORT_NAME}-${PKG_VERSION}-x64-windows-ws.7z" --format=7zip "${PORT_NAME}-${PKG_VERSION}-x64-windows-ws"
     - Set-Location -verbose $env:CI_PROJECT_DIR
     - Move-Item -verbose -path C:\Vcpkg\$PORT_NAME-*.7z -destination .
-    - Get-ChildItem -path ${PORT_NAME}-*.zip | Get-Filehash -algorithm SHA256
+    - Get-ChildItem -path ${PORT_NAME}-*.7z | Get-Filehash -algorithm SHA256
   artifacts:
     paths:
       - ${PORT_NAME}-*.7z

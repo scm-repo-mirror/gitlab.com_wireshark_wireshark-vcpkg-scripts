@@ -64,7 +64,7 @@ windows-asciidoctor-bundle:
   - Remove-Item -Recurse -Force $ARTIFACT_DIRECTORY\share
   - $du=[long]0;Get-ChildItem $ARTIFACT_DIRECTORY -File -r -fo -ea Silent|%{$du+=$_.Length};$du
   - 7z a -t7z -mx=9 "$ARTIFACT_NAME" "$ARTIFACT_DIRECTORY"
-  - $(Get-FileHash "$ARTIFACT_NAME").Hash.ToLower()
+  - $(Get-FileHash -algorithm SHA256 "$ARTIFACT_NAME").Hash.ToLower()
   artifacts:
     name: "$CI_JOB_NAME-$WINDOWS_ASCIIDOCTOR_VERSION"
     paths:
