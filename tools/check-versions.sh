@@ -95,6 +95,9 @@ for PKG in "${RMO_PACKAGES[@]}" ; do
         curl --silent "https://release-monitoring.org/api/v2/versions/?project_id=$RMO_PROJ" |
             jq --raw-output '.latest_version'
     )
+    if [[ $PKG == krb5 ]] ; then
+        RMO_VER=${RMO_VER%-final}
+    fi
 
     APPEND=""
     if [ "$OUR_VER" != "$RMO_VER" ] ; then
