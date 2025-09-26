@@ -21,7 +21,7 @@ windows-spandsp:
   script:
     - build_prefix=$( pwd )
     - DEBIAN_FRONTEND=noninteractive apt-get update
-    - DEBIAN_FRONTEND=noninteractive apt-get --yes install libtool libtool-bin libltdl-dev
+    - DEBIAN_FRONTEND=noninteractive apt-get --yes install cmake libtool libtool-bin libltdl-dev
     # soft-switch.org has an invalid certificate. Follow Homebrew's lead:
     - curl -JLO https://web.archive.org/web/20220329161120/https://www.soft-switch.org/downloads/spandsp/spandsp-${PKG_VERSION}.tar.gz
     - |
@@ -113,15 +113,14 @@ windows-spandsp:
           echo "- Fax support was stripped out (fax.c, fax_modems.c, image_translate.c, t4_rx.c, t4_tx.c, t30.c, t30_api.c, t30_logging.c, t31.c, t35.c, t38_core.c, t38_gateway.c, t38_non_ecm_buffer, t38_terminal.c)"
           echo "- lib/*.dll.a files were moved to bin/*.lib (including a version number based on the lib/*.dll file)"
         } | sed 's/$/\r/' > "$destdir/README.Wireshark"
-        # Create zip, but without extra info such as timestamp and uid/gid (-X)
-        zip -Xr "$destdir.zip" "$destdir"
+        cmake -E tar cf "$destdir.7z" --format=7zip "$destdir"
       done
       set +x
-    - sha256sum spandsp*.zip
+    - sha256sum spandsp*.7z
   artifacts:
     name: "$CI_JOB_NAME-$PKG_VERSION"
     paths:
-      - ${PORT_NAME}-*.zip
+      - ${PORT_NAME}-*.7z
   needs: []
 
 macos-spandsp:

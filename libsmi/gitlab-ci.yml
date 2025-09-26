@@ -16,7 +16,7 @@ windows-libsmi:
     when: always
   script:
     - DEBIAN_FRONTEND=noninteractive apt-get update
-    - DEBIAN_FRONTEND=noninteractive apt-get --yes install bison flex libtool libtool-bin
+    - DEBIAN_FRONTEND=noninteractive apt-get --yes install bison cmake flex libtool libtool-bin
     - build_prefix=$( pwd )
     - |
       set -x
@@ -64,15 +64,14 @@ windows-libsmi:
           printf "\nOther comments:\n"
           echo "- lib/*.dll.a files were moved to bin/*.lib (including a version number based on the lib/*.dll file)"
         } | sed 's/$/\r/' > "$destdir/README.Wireshark"
-        # Create zip, but without extra info such as timestamp and uid/gid (-X)
-        zip -Xr "$destdir.zip" "$destdir"
+        cmake -E tar cf "$destdir.7z" --format=7zip "$destdir"
       done
       set +x
-    - sha256sum ${PORT_NAME}-*.zip
+    - sha256sum ${PORT_NAME}-*.7z
   artifacts:
     name: "$CI_JOB_NAME-$PKG_VERSION"
     paths:
-      - ${PORT_NAME}-*.zip
+      - ${PORT_NAME}-*.7z
   needs: []
 
 macos-libsmi:

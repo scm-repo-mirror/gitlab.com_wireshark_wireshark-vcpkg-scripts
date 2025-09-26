@@ -21,11 +21,8 @@ windows-libilbc:
   script:
     - build_prefix=$( pwd )
     - DEBIAN_FRONTEND=noninteractive apt-get update
-    - DEBIAN_FRONTEND=noninteractive apt-get --yes install bison flex libtool libtool-bin
-    #- DEBIAN_FRONTEND=noninteractive apt-get --yes install bison flex libtool libtool-bin zstd cmake
+    - DEBIAN_FRONTEND=noninteractive apt-get --yes install bison cmake flex libtool libtool-bin
     - curl -JLO https://github.com/TimothyGu/libilbc/releases/download/v2.0.2/libilbc-${PKG_VERSION}.tar.bz2
-    #  Requires cmake
-    #- curl -JLO https://github.com/TimothyGu/libilbc/releases/download/v${PKG_VERSION}/libilbc-${PKG_VERSION}.tar.zst
     - |
       sha256sum --check <<SHA256
       88e2dc14e1fccd7b7a0d7f84e96ac22a33c3c86820cee4b0a05e3dcc08c2b096  libilbc-${PKG_VERSION}.tar.bz2
@@ -64,15 +61,14 @@ windows-libilbc:
           printf "\nOther comments:\n"
           echo "- lib/*.dll.a files were moved to bin/*.lib (including a version number based on the lib/*.dll file)"
         } | sed 's/$/\r/' > "$destdir/README.Wireshark"
-        # Create zip, but without extra info such as timestamp and uid/gid (-X)
-        zip -Xr "$destdir.zip" "$destdir"
+        cmake -E tar cf "$destdir.7z" --format=7zip "$destdir"
       done
       set +x
-    - sha256sum libilbc*.zip
+    - sha256sum libilbc*.7z
   artifacts:
     name: "$CI_JOB_NAME-$PKG_VERSION"
     paths:
-      - ${PORT_NAME}-*.zip
+      - ${PORT_NAME}-*.7z
   needs: []
 
 macos-libilbc:

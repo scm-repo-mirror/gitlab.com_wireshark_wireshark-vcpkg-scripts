@@ -19,7 +19,7 @@ windows-opencore-amr:
   script:
     - msys2_version=0.1.6-1
     - DEBIAN_FRONTEND=noninteractive apt-get update
-    - DEBIAN_FRONTEND=noninteractive apt-get --yes install binutils curl zip zstd
+    - DEBIAN_FRONTEND=noninteractive apt-get --yes install binutils cmake curl zip zstd
     # Use MSYS2's CLANG64 and CLANGARM64 since they support the architectures we need and they link with the UCRT
     # https://www.msys2.org/docs/environments/
     - |
@@ -57,14 +57,13 @@ windows-opencore-amr:
           printf "\nOther comments:\n"
           echo "- lib/*.dll.a files were moved to bin/*.lib (including a version number based on the lib/*.dll file)"
         } | sed 's/$/\r/' > "$destdir/README.Wireshark"
-        # Create zip, but without extra info such as timestamp and uid/gid (-X)
-        zip -Xr "$destdir.zip" "$destdir"
+        cmake -E tar cf "$destdir.7z" --format=7zip "$destdir"
       done
-    - ls -l ${PORT_NAME}-*-ws.zip
-    - sha256sum ${PORT_NAME}-*-ws.zip
+    - ls -l ${PORT_NAME}-*-ws.7z
+    - sha256sum ${PORT_NAME}-*-ws.7z
   artifacts:
     paths:
-      - ${PORT_NAME}-*-ws.zip
+      - ${PORT_NAME}-*-ws.7z
   needs: []
 
 macos-opencore-amr:
