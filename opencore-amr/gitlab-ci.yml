@@ -42,7 +42,7 @@ windows-opencore-amr:
           clangarm64) destdir=${PORT_NAME}-$msys2_version-arm64-mingw-dynamic-ws ;;
           *) continue ;;
         esac
-        rm -rf "$destdir" "$destdir.zip"
+        rm -rf "$destdir" "$destdir.7z"
         mkdir --mode=755 "$destdir" "$destdir/bin" "$destdir/lib"
         cp -va "$prefix/include" "$destdir/"
         cp -va "$prefix/lib/libopencore-amrnb.dll.a" "$destdir/lib/libopencore-amrnb-0.lib"

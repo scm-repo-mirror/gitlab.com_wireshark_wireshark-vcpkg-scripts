@@ -49,7 +49,7 @@ windows-libgcrypt-bundle:
           clangarm64) destdir=${ARTIFACT_NAME}-arm64-mingw-dynamic-ws ;;
           *) continue ;;
         esac
-        rm -rf "$destdir" "$destdir.zip"
+        rm -rf "$destdir" "$destdir.7z"
         mkdir --mode=755 "$destdir" "$destdir/bin" "$destdir/lib"
         cp -va "$prefix/include" "$destdir/"
         cp -va "$prefix/lib/libgcrypt.dll.a" "$destdir/lib/libgcrypt-20.lib"
