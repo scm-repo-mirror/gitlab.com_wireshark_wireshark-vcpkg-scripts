@@ -68,11 +68,11 @@ windows-libgcrypt-bundle:
         } | sed 's/$/\r/' > "$destdir/README.Wireshark"
         cmake -E tar cf "$destdir.7z" --format=7zip "$destdir"
       done
-    - ls -l ${ARTIFACT_NAME}-*-ws.zip
-    - sha256sum ${ARTIFACT_NAME}-*-ws.zip
+    - ls -l ${ARTIFACT_NAME}-*-ws.7z
+    - sha256sum ${ARTIFACT_NAME}-*-ws.7z
   artifacts:
     paths:
-      - ${ARTIFACT_NAME}-*.zip
+      - ${ARTIFACT_NAME}-*.7z
   needs: []
 
 # Libgpg-error and Libgcrypt
