@@ -63,7 +63,9 @@ krb5:
   #
   - Set-Location $env:CI_PROJECT_DIR
   - Copy-Item -Path "krb5\README.Wireshark" -Destination $Krb5X64WindowsBundleDirectory
-  - 7z a -tzip ($Krb5X64WindowsBundleDirectory + ".zip") $Krb5X64WindowsBundleDirectory
+  - $artifactName = ($Krb5X64WindowsBundleDirectory + ".7z")
+  - cmake -E tar cf $artifactName --format=7zip $Krb5X64WindowsBundleDirectory
+  - $(Get-FileHash -algorithm SHA256 "$artifactName").Hash.ToLower()
   #
   - Set-Location ($env:CI_PROJECT_DIR + "\build\krb5")
   - git clean -dffx
@@ -97,6 +99,8 @@ krb5:
   - Remove-Item -Recurse -Force ($env:KRB_INSTALL_DIR + "\include")
   #
   - Set-Location $env:CI_PROJECT_DIR
+  - $artifactName = ($Krb5Arm64WindowsBundleDirectory + ".7z")
   - Copy-Item -Path "krb5\README.Wireshark" -Destination $Krb5Arm64WindowsBundleDirectory
-  - 7z a -tzip ($Krb5Arm64WindowsBundleDirectory + ".zip") $Krb5Arm64WindowsBundleDirectory
+  - cmake -E tar cf ($Krb5Arm64WindowsBundleDirectory + ".7z") --format=7zip $Krb5Arm64WindowsBundleDirectory
+  - $(Get-FileHash -algorithm SHA256 "$artifactName").Hash.ToLower()
   needs: []
