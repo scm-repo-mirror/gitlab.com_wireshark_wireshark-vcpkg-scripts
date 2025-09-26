@@ -79,8 +79,11 @@ printf "release-monitoring.org\n"
 printf "%-15s %10s %10s\n" "Package" "Our ver" "r-m.org ver"
 
 for PKG in "${RMO_PACKAGES[@]}" ; do
-    OUR_VER=$(grep '^  *PKG_VERSION:' "$REPO_DIR/$PKG/gitlab-ci.yml" | awk '{gsub(/"/, "", $2); print $2}')
+    OUR_VER=$(grep '^  *PKG_VERSION:' "$REPO_DIR/$PKG/gitlab-ci.yml" | awk '{gsub(/["${}]/, "", $2); print $2}')
     OUR_VER=${OUR_VER%-*}
+    if [[ $OUR_VER == MACOS_*_VERSION ]] ; then
+        OUR_VER=$(grep "${OUR_VER}:" "$REPO_DIR/.gitlab-ci.yml" | awk '{gsub(/"/, "", $2); print $2}')
+    fi
 
     RMO_PROJ=$(grep '# release-monitoring-project-id:' "$REPO_DIR/$PKG/gitlab-ci.yml" | awk '{print $3}')
 
