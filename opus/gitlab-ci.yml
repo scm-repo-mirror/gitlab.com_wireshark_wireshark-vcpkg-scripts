@@ -1,11 +1,12 @@
 # Build opus from https://github.com/microsoft/vcpkg/tree/master/ports/opus
+# https://opus-codec.org/
 
 # release-monitoring-project-id: 11081
 
 windows-opus:
   variables:
     PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
-    PKG_VERSION: "1.5.1-1"
+    PKG_VERSION: "1.5.2-1"
   extends: .build-vcpkg-single
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
