@@ -1,6 +1,6 @@
 # Build minizip from https://github.com/microsoft/vcpkg/tree/master/ports/minizip
 
-# release-monitoring-project-id: 17546
+# release-monitoring-project-id: 5303
 
 minizip:
   variables:
