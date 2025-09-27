@@ -15,8 +15,11 @@ printf "vcpkg single\n"
 printf "%-15s %10s %10s\n" "Package" "Our ver" "vcpkg ver"
 
 for PKG in "${SINGLE_PACKAGES[@]}" ; do
-    OUR_VER=$(grep '^  *PKG_VERSION' "$REPO_DIR/$PKG/gitlab-ci.yml" | awk '{gsub(/"/, "", $2); print $2}')
-    OUR_VER=${OUR_VER%-*}
+    WIN_VER=$(grep '^  *PKG_VERSION' "$REPO_DIR/$PKG/gitlab-ci.yml" | awk '{gsub(/["${}]/, "", $2); print $2}')
+    WIN_VER=${WIN_VER%-*}
+    if [[ $WIN_VER == MACOS_*_VERSION ]] ; then
+        WIN_VER=$(grep "${WIN_VER}:" "$REPO_DIR/.gitlab-ci.yml" | awk '{gsub(/"/, "", $2); print $2}')
+    fi
 
     VCPKG_VER=$(
         curl --silent "https://raw.githubusercontent.com/microsoft/vcpkg/master/ports/$PKG/vcpkg.json" |
@@ -26,11 +29,11 @@ for PKG in "${SINGLE_PACKAGES[@]}" ; do
     VCPKG_VER=${VCPKG_VER#\"}
 
     APPEND=""
-    if [ "$OUR_VER" != "$VCPKG_VER" ] ; then
+    if [ "$WIN_VER" != "$VCPKG_VER" ] ; then
         APPEND=" ⬅︎"
     fi
 
-    printf "%-15s %10s %10s%s\n" "$PKG" "$OUR_VER" "$VCPKG_VER" "$APPEND"
+    printf "%-15s %10s %10s%s\n" "$PKG" "$WIN_VER" "$VCPKG_VER" "$APPEND"
 done
 
 # glib bundle
@@ -47,7 +50,7 @@ printf "%-15s %10s %10s\n" "Package" "Our ver" "vcpkg ver"
 
 # XXX Add libiconv and zlib when we have a commit that includes vcpkg.json.
 for PKG in gettext glib libxml2 ; do
-    OUR_VER=$(
+    WIN_VER=$(
         curl --silent "https://raw.githubusercontent.com/microsoft/vcpkg/$VE_COMMIT/ports/$PKG/vcpkg.json" |
             jq --raw-output '.version // ."version-string" // ."version-semver"'
     )
@@ -58,11 +61,11 @@ for PKG in gettext glib libxml2 ; do
     )
 
     APPEND=""
-    if [ "$OUR_VER" != "$VCPKG_VER" ] ; then
+    if [ "$WIN_VER" != "$VCPKG_VER" ] ; then
         APPEND=" ⬅︎"
     fi
 
-    printf "%-15s %10s %10s%s\n" "$PKG" "$OUR_VER" "$VCPKG_VER" "$APPEND"
+    printf "%-15s %10s %10s%s\n" "$PKG" "$WIN_VER" "$VCPKG_VER" "$APPEND"
 done
 
 # release-monitoring.org
@@ -76,13 +79,22 @@ done < <( grep -l '# release-monitoring-project-id:' "$REPO_DIR"/*/gitlab-ci.yml
 
 printf "\n"
 printf "release-monitoring.org\n"
-printf "%-15s %10s %10s\n" "Package" "Our ver" "r-m.org ver"
+printf "%-15s %12s %12s %12s\n" "Package" "Windows ver" "macOS ver" "r-m.org ver"
 
 for PKG in "${RMO_PACKAGES[@]}" ; do
-    OUR_VER=$(grep '^  *PKG_VERSION:' "$REPO_DIR/$PKG/gitlab-ci.yml" | awk '{gsub(/["${}]/, "", $2); print $2}')
-    OUR_VER=${OUR_VER%-*}
-    if [[ $OUR_VER == MACOS_*_VERSION ]] ; then
-        OUR_VER=$(grep "${OUR_VER}:" "$REPO_DIR/.gitlab-ci.yml" | awk '{gsub(/"/, "", $2); print $2}')
+    WIN_VER=$(grep '^  *PKG_VERSION:' "$REPO_DIR/$PKG/gitlab-ci.yml" | awk '{gsub(/["${}]/, "", $2); print $2}')
+    WIN_VER=${WIN_VER%-*}
+    if [[ $WIN_VER == MACOS_*_VERSION ]] ; then
+        WIN_VER=$(grep "${WIN_VER}:" "$REPO_DIR/.gitlab-ci.yml" | awk '{gsub(/"/, "", $2); print $2}')
+    fi
+
+    if [[ $PKG =~ ^(libpcap|krb5)$ ]] ; then
+        MAC_VER="-"
+    else
+        PKG_UPPER=$(echo "$PKG" | tr '[:lower:]' '[:upper:]' | tr '-' '_')
+        MAC_VER=$(grep "MACOS_${PKG_UPPER}_VERSION:" .gitlab-ci.yml)
+        MAC_VER=${MAC_VER#*\"}
+        MAC_VER=${MAC_VER%*\"}
     fi
 
     RMO_PROJ=$(grep '# release-monitoring-project-id:' "$REPO_DIR/$PKG/gitlab-ci.yml" | awk '{print $3}')
@@ -100,9 +112,9 @@ for PKG in "${RMO_PACKAGES[@]}" ; do
     fi
 
     APPEND=""
-    if [ "$OUR_VER" != "$RMO_VER" ] ; then
+    if [[ $WIN_VER != "$RMO_VER" ]] || [[ ! $MAC_VER =~ ^(-|$RMO_VER) ]] ; then
         APPEND=" ⬅︎"
     fi
 
-    printf "%-15s %10s %10s%s\n" "$PKG" "$OUR_VER" "$RMO_VER" "$APPEND"
+    printf "%-15s %12s %12s %12s%s\n" "$PKG" "$MAC_VER" "$WIN_VER" "$RMO_VER" "$APPEND"
 done
