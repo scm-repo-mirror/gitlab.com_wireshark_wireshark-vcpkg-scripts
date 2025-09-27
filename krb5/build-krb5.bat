@@ -11,7 +11,7 @@ rem - Run this from a fresh command prompt.
 
 rem Running from a fresh command prompt is recommended.
 
-set KRB_VERSION=1.21.3
+set KRB_VERSION=1.22.1
 set PKG_VERSION=-1
 set KRB_WS_DIR=%~dp0
 set KRB_GIT_DIR=%KRB_WS_DIR%\krb5
@@ -74,7 +74,7 @@ rm -rf %KRB_INSTALL_DIR%\include || goto error
 
 cd %KRB_WS_DIR%
 cp -vf build-krb5.bat README.wireshark %KRB_X64_WINDOWS_BUNDLE_DIR% || goto error
-7z a -tzip %KRB_X64_WINDOWS_BUNDLE_DIR%.zip %KRB_X64_WINDOWS_BUNDLE_DIR% || goto error
+cmake -E tar cf %KRB_X64_WINDOWS_BUNDLE_DIR%.7z --format=7zip %KRB_X64_WINDOWS_BUNDLE_DIR% || goto error
 
 cd %KRB_GIT_DIR%
 git clean -dffx || goto error
@@ -106,9 +106,9 @@ rm -rf %KRB_INSTALL_DIR%\include || goto error
 
 cd %KRB_WS_DIR%
 cp -vf build-krb5.bat README.wireshark %KRB_ARM64_WINDOWS_BUNDLE_DIR% || goto error
-7z a -tzip %KRB_ARM64_WINDOWS_BUNDLE_DIR%.zip %KRB_ARM64_WINDOWS_BUNDLE_DIR% || goto error
+cmake -E tar cf %KRB_ARM64_WINDOWS_BUNDLE_DIR%.7z --format=7zip %KRB_ARM64_WINDOWS_BUNDLE_DIR% || goto error
 
-sha256sum %KRB_X64_WINDOWS_BUNDLE_DIR%.zip %KRB_ARM64_WINDOWS_BUNDLE_DIR%.zip
+sha256sum %KRB_X64_WINDOWS_BUNDLE_DIR%.7z %KRB_ARM64_WINDOWS_BUNDLE_DIR%.7z
 
 goto :EOF
 
