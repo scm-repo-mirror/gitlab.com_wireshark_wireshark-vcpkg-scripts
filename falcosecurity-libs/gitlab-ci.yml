@@ -45,7 +45,8 @@ windows-falcosecurity-libs-bundle:
     - cd "${CI_PROJECT_DIR}"
     - cmake -E tar cf "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws.7z" --format=7zip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws"
     - cmake -E tar cf "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws.7z" --format=7zip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws"
-    - Get-ChildItem -path ${PORT_NAME}-*.7z | Get-Filehash -algorithm SHA256
+    - $artifacts = Get-ChildItem "${PORT_NAME}-*.7z"
+    - foreach ($artifact in $artifacts) { Write-Host $artifact.name $(Get-Filehash -Algorithm SHA256 $artifact).Hash.ToLower() $artifact.length "bytes" }
   artifacts:
     name: "$ARTIFACT_NAME"
     paths:
