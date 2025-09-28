@@ -116,5 +116,5 @@ for PKG in "${RMO_PACKAGES[@]}" ; do
         APPEND=" ⬅︎"
     fi
 
-    printf "%-15s %12s %12s %12s%s\n" "$PKG" "$MAC_VER" "$WIN_VER" "$RMO_VER" "$APPEND"
+    printf "%-15s %12s %12s %12s%s\n" "$PKG" "$WIN_VER" "$MAC_VER" "$RMO_VER" "$APPEND"
 done
