@@ -3,6 +3,18 @@
 
 # release-monitoring-project-id: 1221
 
+variables:
+  COMMON_GNUTLS_CONFIGURE_OPTS: |
+    --enable-shared --disable-static
+    --with-included-unistring
+    --disable-cxx
+    --disable-doc
+    --disable-guile
+    --disable-libdane
+    --without-idn
+    --with-brotli=no
+    --with-zstd=no
+
 # get-msys2-metadata.py gettext-runtime gmp libffi libiconv libtasn1 libwinpthread-git nettle p11-kit
 windows-gnutls-bundle:
   # It would be nice to be able to use a more official image, but Martin Storsjö's
@@ -107,14 +119,9 @@ windows-gnutls-bundle:
           CXXFLAGS="-D_POSIX_C_SOURCE -Wno-int-conversion" \
           CXX=${tool_prefix}clang++ \
           LDFLAGS="-L$msys2_dir/lib" \
+          ${COMMON_GNUTLS_CONFIGURE_OPTS} \
           --with-system-priority-file= \
-          --with-included-unistring \
-          --without-idn \
-          --enable-shared --disable-static \
-          --disable-cxx \
-          --disable-doc \
           --enable-openssl-compatibility \
-          --disable-libdane \
           --disable-tests \
           "${extra_config[@]}" \
           --host=$host_triplet \
@@ -299,15 +306,7 @@ macos-gnutls-bundle:
   # GnuTLS
   #
   - GNUTLS_CONFIGURE_OPTS=(
-    --disable-static
-    --disable-cxx
-    --with-system-priority-file=
-    --with-included-unistring
-    --disable-doc
-    --disable-guile
-    --with-brotli=no
-    --with-zstd=no
-    --without-idn
+    ${COMMON_GNUTLS_CONFIGURE_OPTS}
     )
   - cd $CI_PROJECT_DIR
   - rm -rf $STAGING_PREFIX/* ${STAGING_PREFIX}_x86_64/*
