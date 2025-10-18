@@ -11,7 +11,7 @@ windows-gnutls-bundle:
   stage: build
   variables:
     PKG_VERSION: "3.8.10"
-    WS_REVISION: "1"
+    WS_REVISION: "2"
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
     when: manual
@@ -107,6 +107,7 @@ windows-gnutls-bundle:
           CXXFLAGS="-D_POSIX_C_SOURCE -Wno-int-conversion" \
           CXX=${tool_prefix}clang++ \
           LDFLAGS="-L$msys2_dir/lib" \
+          --with-system-priority-file= \
           --with-included-unistring \
           --without-idn \
           --enable-shared --disable-static \
@@ -300,7 +301,9 @@ macos-gnutls-bundle:
   - GNUTLS_CONFIGURE_OPTS=(
     --disable-static
     --disable-cxx
+    --with-system-priority-file=
     --with-included-unistring
+    --disable-doc
     --disable-guile
     --with-brotli=no
     --with-zstd=no
