@@ -2,6 +2,7 @@
 
 CURL_REMOTE_NAME_OPTS=(--fail-with-body --location --remote-name --remote-header-name)
 CURL_LOCAL_NAME_OPTS=(--fail-with-body --location --output)
+TAR_CREATE_XZ_OPTS=(--create --verbose --xz --options xz:compression-level=9,xz:threads=0)
 
 #
 # Configure scripts tend to set CFLAGS and CXXFLAGS to "-g -O2" if

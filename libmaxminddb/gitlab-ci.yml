@@ -40,5 +40,5 @@ macos-libmaxminddb:
   - check_dylibs
   - rpathify_dylibs
   - fixup_pkg_config
-  - tar --create --verbose --xz --options xz:compression-level=9,xz:threads=0 --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - tar "${TAR_CREATE_XZ_OPTS[@]}" --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
   - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME

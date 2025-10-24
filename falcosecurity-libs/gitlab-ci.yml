@@ -205,7 +205,7 @@ macos-falcosecurity-libs-bundle:
   # to be required in our case.
   - sed -i .bak '/Requires.*zlib/d' lib/pkgconfig/libscap.pc
   - rm lib/pkgconfig/libscap.pc.bak
-  - tar --create --verbose --xz --options xz:compression-level=9,xz:threads=0 --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - tar "${TAR_CREATE_XZ_OPTS[@]}" --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
   - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
   needs: []
 
@@ -249,6 +249,6 @@ macos-falcosecurity-plugins:
     done
   - cd $STAGING_PREFIX
   - check_dylibs
-  - tar --create --verbose --xz --options xz:compression-level=9,xz:threads=0 --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
+  - tar "${TAR_CREATE_XZ_OPTS[@]}" --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
   - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
   needs: []
