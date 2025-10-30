@@ -7,7 +7,7 @@ windows-falcosecurity-libs-bundle:
   stage: build
   variables:
     PORT_NAME: "falcosecurity-libs"
-    PKG_VERSION: "0.21.0"
+    PKG_VERSION: "0.22.1"
     WS_REVISION: "1"
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
