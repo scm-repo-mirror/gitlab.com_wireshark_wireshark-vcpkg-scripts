@@ -28,6 +28,7 @@ windows-glib-bundle:
     - vcpkg install @arm64Ports @x64Ports
     - vcpkg export @arm64Ports --output=${PORT_NAME}-${PKG_VERSION}-arm64-windows-ws --raw
     - vcpkg export @x64Ports --output=${PORT_NAME}-${PKG_VERSION}-x64-windows-ws --raw
+    - Get-ChildItem "$PORT_NAME-$PKG_VERSION-*-windows-ws\vcpkg.exe" | foreach { Remove-Item -Force $_ }
     - cmake -E tar cf "${PORT_NAME}-${PKG_VERSION}-arm64-windows-ws.7z" --format=7zip "${PORT_NAME}-${PKG_VERSION}-arm64-windows-ws"
     - cmake -E tar cf "${PORT_NAME}-${PKG_VERSION}-x64-windows-ws.7z" --format=7zip "${PORT_NAME}-${PKG_VERSION}-x64-windows-ws"
     - Set-Location -verbose $env:CI_PROJECT_DIR
