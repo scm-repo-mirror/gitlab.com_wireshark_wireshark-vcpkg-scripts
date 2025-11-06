@@ -41,10 +41,10 @@ windows-winsparkle:
         msbuild -m -p:Platform=$arch -p:Configuration=Release -p:RestorePackagesConfig=true -restore ;
         msbuild -m -p:Platform=$arch -p:Configuration=Debug ;
         "bin", "debug\bin", "debug\lib", "lib", "share\WinSparkle" | Foreach-Object { New-Item -Type directory "$($vcpkgRoot)\$_" } ;
-        Get-ChildItem "$($arch)\Release\*.dll", "$($arch)\Release\*.exe", "$($arch)\Release\*.pdb" | Foreach-Object { Copy-Item -Destination "$($vcpkgRoot)\bin" $_ } ;
-        Get-ChildItem "$($arch)\Release\*.lib" | Foreach-Object { Copy-Item -Destination "$($vcpkgRoot)\lib" $_ } ;
-        Get-ChildItem "$($arch)\Debug\*.dll", "$($arch)\Debug\*.pdb" | Foreach-Object { Copy-Item -Destination "$($vcpkgRoot)\debug\bin" $_ } ;
-        Get-ChildItem "$($arch)\Debug\*.lib" | Foreach-Object { Copy-Item -Destination "$($vcpkgRoot)\debug\lib" $_ } ;
+        Get-ChildItem "$($arch)\Release\WinSparkle.dll", "$($arch)\Release\*.exe", "$($arch)\Release\WinSparkle.pdb" | Foreach-Object { Copy-Item -Destination "$($vcpkgRoot)\bin" $_ } ;
+        Get-ChildItem "$($arch)\Release\WinSparkle.lib" | Foreach-Object { Copy-Item -Destination "$($vcpkgRoot)\lib" $_ } ;
+        Get-ChildItem "$($arch)\Debug\WinSparkle.dll", "$($arch)\Debug\WinSparkle.pdb" | Foreach-Object { Copy-Item -Destination "$($vcpkgRoot)\debug\bin" $_ } ;
+        Get-ChildItem "$($arch)\Debug\WinSparkle.lib" | Foreach-Object { Copy-Item -Destination "$($vcpkgRoot)\debug\lib" $_ } ;
         Copy-Item -Destination "$($vcpkgRoot)\share\WinSparkle\copyright" "COPYING" ;
         cmake -E tar cf "..\$($artifactRoot).7z" --format=7zip "$($artifactRoot)"
     }
