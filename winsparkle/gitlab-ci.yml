@@ -30,7 +30,7 @@ windows-winsparkle:
   # https://learn.microsoft.com/en-us/vcpkg/reference/installation-tree-layout
   - |
     foreach ($arch in "arm64", "x64") {
-        $artifactRoot = "WinSparkle-${PKG_VERSION}-${WS_REVISION}-$($arch)-ws" ;
+        $artifactRoot = "WinSparkle-${PKG_VERSION}-${WS_REVISION}-$($arch)-windows-ws" ;
         Remove-Item -Force -Recurse $artifactRoot ;
         New-Item -Type directory -Path $artifactRoot ;
         "AUTHORS", "COPYING", "NEWS", "README.md", "README.Wireshark" | Foreach-Object { Copy-Item -Destination $artifactRoot $_ } ;
