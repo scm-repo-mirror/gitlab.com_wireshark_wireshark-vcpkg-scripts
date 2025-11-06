@@ -16,16 +16,18 @@ WinSparkle:
   script:
   # .build-vcpkg leaves us in C:\vcpkg
   - cd "${CI_PROJECT_DIR}"
-  - git git@github.com:geraldcombs/winsparkle.git winsparkle
+  - git clone git@github.com:geraldcombs/winsparkle.git winsparkle
   - cd winsparkle
   - git switch -c v${PKG_VERSION}-no-openssl v${PKG_VERSION}-no-openssl
+  # Build and install into a vcpkg layout:
+  # https://learn.microsoft.com/en-us/vcpkg/reference/installation-tree-layout
   - |
     foreach ($arch in "arm64", "x64") {
         $artifactRoot = "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-$($arch)-ws" ;
         Remove-Item -Force -Recurse $artifactRoot ;
         New-Item -Type directory -Path $artifactRoot ;
         "AUTHORS", "COPYING", "NEWS", "README.md", "README.Wireshark" | Foreach-Object { Copy-Item -Destination $artifactRoot $_ } ;
-        Copy-Item 3rdparty\expat\README.md "$($artifactRoot)\README.expat" ;
+        Copy-Item 3rdparty\expat\README.md "$($artifactRoot)\README.expat.md" ;
         $vcpkgRoot = "$($artifactRoot)\installed\$($arch)-windows" ;
         New-Item -Type directory -Path $vcpkgRoot ;
         Copy-Item -Destination $vcpkgRoot -Recurse include ;
