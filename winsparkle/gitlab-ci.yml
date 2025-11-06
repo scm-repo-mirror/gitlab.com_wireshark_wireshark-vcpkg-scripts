@@ -1,0 +1,49 @@
+# Build WinSparkle from https://github.com/microsoft/vcpkg/tree/master/ports/libpcap
+
+WinSparkle:
+  variables:
+    PORT_VCPKG_COMMIT: "${CURRENT_VCPKG_TAG}"
+    PKG_VERSION: "0.9.2"
+    WS_REVISION: "1"
+  extends: .build-vcpkg
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    when: manual
+  - if: '$CI_PIPELINE_SOURCE == "push"'
+    changes:
+      - WinSparkle
+    when: always
+  script:
+  # .build-vcpkg leaves us in C:\vcpkg
+  - cd "${CI_PROJECT_DIR}"
+  - git git@github.com:geraldcombs/winsparkle.git winsparkle
+  - cd winsparkle
+  - git switch -c v${PKG_VERSION}-no-openssl v${PKG_VERSION}-no-openssl
+  - |
+    foreach ($arch in "arm64", "x64") {
+        $artifactRoot = "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-$($arch)-ws" ;
+        Remove-Item -Force -Recurse $artifactRoot ;
+        New-Item -Type directory -Path $artifactRoot ;
+        "AUTHORS", "COPYING", "NEWS", "README.md", "README.Wireshark" | Foreach-Object { Copy-Item -Destination   - $artifactRoot $_ } ;
+        Copy-Item 3rdparty\expat\README.md "$($artifactRoot)\README.expat" ;
+        $vcpkgRoot = "$($artifactRoot)\installed\$($arch)-windows" ;
+        New-Item -Type directory -Path $vcpkgRoot ;
+        Copy-Item -Destination $vcpkgRoot -Recurse include ;
+        msbuild -m -p:Platform=$arch -p:Configuration=Release -p:RestorePackagesConfig=true -restore ;
+        msbuild -m -p:Platform=$arch -p:Configuration=Debug ;
+        "bin", "debug\bin", "debug\lib", "lib", "share\WinSparkle" | Foreach-Object { New-Item -Type directory "$  - ($vcpkgRoot)\$_" } ;
+        Get-ChildItem "$($arch)\Release\*.dll", "$($arch)\Release\*.exe", "$($arch)\Release\*.pdb" |   - Foreach-Object { Copy-Item -Destination "$($vcpkgRoot)\bin" $_ } ;
+        Get-ChildItem "$($arch)\Release\*.lib" | Foreach-Object { Copy-Item -Destination "$($vcpkgRoot)\lib" $_ } ;
+        Get-ChildItem "$($arch)\Debug\*.dll", "$($arch)\Debug\*.pdb" | Foreach-Object { Copy-Item -Destination "$  - ($vcpkgRoot)\debug\bin" $_ } ;
+        Get-ChildItem "$($arch)\Debug\*.lib" | Foreach-Object { Copy-Item -Destination "$($vcpkgRoot)\debug\lib"   - $_ } ;
+        Copy-Item -Destination "$($vcpkgRoot)\share\WinSparkle\copyright" "COPYING"
+        cmake -E tar cf "..\$($artifactRoot).7z" --format=7zip "$($artifactRoot)"
+    }
+  - cd "${CI_PROJECT_DIR}"
+  - $artifacts = Get-ChildItem "${PORT_NAME}-*.7z"
+  - foreach ($artifact in $artifacts) { Write-Host $artifact.name $(Get-Filehash -Algorithm SHA256 $artifact).Hash.ToLower() $artifact.length "bytes" }
+  artifacts:
+    name: "$ARTIFACT_NAME"
+    paths:
+      - ./*-ws.7z
+  needs: []
