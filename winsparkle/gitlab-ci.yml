@@ -24,18 +24,18 @@ WinSparkle:
         $artifactRoot = "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-$($arch)-ws" ;
         Remove-Item -Force -Recurse $artifactRoot ;
         New-Item -Type directory -Path $artifactRoot ;
-        "AUTHORS", "COPYING", "NEWS", "README.md", "README.Wireshark" | Foreach-Object { Copy-Item -Destination   - $artifactRoot $_ } ;
+        "AUTHORS", "COPYING", "NEWS", "README.md", "README.Wireshark" | Foreach-Object { Copy-Item -Destination $artifactRoot $_ } ;
         Copy-Item 3rdparty\expat\README.md "$($artifactRoot)\README.expat" ;
         $vcpkgRoot = "$($artifactRoot)\installed\$($arch)-windows" ;
         New-Item -Type directory -Path $vcpkgRoot ;
         Copy-Item -Destination $vcpkgRoot -Recurse include ;
         msbuild -m -p:Platform=$arch -p:Configuration=Release -p:RestorePackagesConfig=true -restore ;
         msbuild -m -p:Platform=$arch -p:Configuration=Debug ;
-        "bin", "debug\bin", "debug\lib", "lib", "share\WinSparkle" | Foreach-Object { New-Item -Type directory "$  - ($vcpkgRoot)\$_" } ;
-        Get-ChildItem "$($arch)\Release\*.dll", "$($arch)\Release\*.exe", "$($arch)\Release\*.pdb" |   - Foreach-Object { Copy-Item -Destination "$($vcpkgRoot)\bin" $_ } ;
+        "bin", "debug\bin", "debug\lib", "lib", "share\WinSparkle" | Foreach-Object { New-Item -Type directory "$($vcpkgRoot)\$_" } ;
+        Get-ChildItem "$($arch)\Release\*.dll", "$($arch)\Release\*.exe", "$($arch)\Release\*.pdb" | Foreach-Object { Copy-Item -Destination "$($vcpkgRoot)\bin" $_ } ;
         Get-ChildItem "$($arch)\Release\*.lib" | Foreach-Object { Copy-Item -Destination "$($vcpkgRoot)\lib" $_ } ;
-        Get-ChildItem "$($arch)\Debug\*.dll", "$($arch)\Debug\*.pdb" | Foreach-Object { Copy-Item -Destination "$  - ($vcpkgRoot)\debug\bin" $_ } ;
-        Get-ChildItem "$($arch)\Debug\*.lib" | Foreach-Object { Copy-Item -Destination "$($vcpkgRoot)\debug\lib"   - $_ } ;
+        Get-ChildItem "$($arch)\Debug\*.dll", "$($arch)\Debug\*.pdb" | Foreach-Object { Copy-Item -Destination "$($vcpkgRoot)\debug\bin" $_ } ;
+        Get-ChildItem "$($arch)\Debug\*.lib" | Foreach-Object { Copy-Item -Destination "$($vcpkgRoot)\debug\lib" $_ } ;
         Copy-Item -Destination "$($vcpkgRoot)\share\WinSparkle\copyright" "COPYING" ;
         cmake -E tar cf "..\$($artifactRoot).7z" --format=7zip "$($artifactRoot)"
     }
