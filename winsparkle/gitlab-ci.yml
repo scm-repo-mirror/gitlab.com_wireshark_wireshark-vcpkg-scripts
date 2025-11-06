@@ -36,7 +36,7 @@ WinSparkle:
         Get-ChildItem "$($arch)\Release\*.lib" | Foreach-Object { Copy-Item -Destination "$($vcpkgRoot)\lib" $_ } ;
         Get-ChildItem "$($arch)\Debug\*.dll", "$($arch)\Debug\*.pdb" | Foreach-Object { Copy-Item -Destination "$  - ($vcpkgRoot)\debug\bin" $_ } ;
         Get-ChildItem "$($arch)\Debug\*.lib" | Foreach-Object { Copy-Item -Destination "$($vcpkgRoot)\debug\lib"   - $_ } ;
-        Copy-Item -Destination "$($vcpkgRoot)\share\WinSparkle\copyright" "COPYING"
+        Copy-Item -Destination "$($vcpkgRoot)\share\WinSparkle\copyright" "COPYING" ;
         cmake -E tar cf "..\$($artifactRoot).7z" --format=7zip "$($artifactRoot)"
     }
   - cd "${CI_PROJECT_DIR}"
