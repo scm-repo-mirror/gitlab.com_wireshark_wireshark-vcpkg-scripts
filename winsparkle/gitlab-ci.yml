@@ -19,7 +19,8 @@ windows-winsparkle:
   # vcpkg has a WinSparkle port, but we want it without OpenSSL.
   - git clone https://github.com/geraldcombs/winsparkle.git winsparkle-build
   - cd winsparkle-build
-  - git switch -c v${PKG_VERSION}-no-openssl v${PKG_VERSION}-no-openssl
+  - git fetch origin v${PKG_VERSION}-no-openssl
+  - git switch -c v${PKG_VERSION}-no-openssl FETCH_HEAD
   # Build and install into a vcpkg layout:
   # https://learn.microsoft.com/en-us/vcpkg/reference/installation-tree-layout
   - |
