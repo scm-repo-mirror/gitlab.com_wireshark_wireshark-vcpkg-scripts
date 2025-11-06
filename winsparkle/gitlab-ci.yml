@@ -16,7 +16,8 @@ windows-winsparkle:
   script:
   # .build-vcpkg leaves us in C:\vcpkg
   - cd "${CI_PROJECT_DIR}"
-  - git clone git@github.com:geraldcombs/winsparkle.git winsparkle-build
+  # vcpkg has a WinSparkle port, but we want it without OpenSSL.
+  - git clone https://github.com/geraldcombs/winsparkle.git winsparkle-build
   - cd winsparkle-build
   - git switch -c v${PKG_VERSION}-no-openssl v${PKG_VERSION}-no-openssl
   # Build and install into a vcpkg layout:
