@@ -21,6 +21,9 @@ windows-winsparkle:
   - cd winsparkle-build
   - git fetch origin v${PKG_VERSION}-no-openssl
   - git switch -c v${PKG_VERSION}-no-openssl FETCH_HEAD
+  # https://help.appveyor.com/discussions/questions/18777-how-to-use-vcvars64bat-from-powershell
+  - cmd.exe /c "call `"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat`" arm64 && set > %temp%\vcvars.txt"
+  - Get-Content "$env:temp\vcvars.txt" | Foreach-Object { if ($_ -match "^(.*?)=(.*)$") { Set-Content "env:\$($matches[1])" $matches[2] } }
   # Build and install into a vcpkg layout:
   # https://learn.microsoft.com/en-us/vcpkg/reference/installation-tree-layout
   - |
