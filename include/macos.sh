@@ -247,3 +247,10 @@ function fixup_pkg_config() (
         rm "$pcfile.fixed"
     done
 )
+
+function remove_extraneous_files() (
+    rm -rvf man
+    rm -rvf share/doc
+    rm -rvf share/info
+    rm -rvf share/man
+)

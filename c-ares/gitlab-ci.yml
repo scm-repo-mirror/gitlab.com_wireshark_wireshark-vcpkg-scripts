@@ -38,5 +38,6 @@ macos-c-ares:
   - check_dylibs
   - rpathify_dylibs
   - fixup_pkg_config
+  - remove_extraneous_files
   - tar "${TAR_CREATE_XZ_OPTS[@]}" --file $CI_PROJECT_DIR/$ARTIFACT_NAME .
   - sha256sum $CI_PROJECT_DIR/$ARTIFACT_NAME
