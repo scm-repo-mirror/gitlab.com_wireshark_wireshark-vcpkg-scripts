@@ -11,6 +11,7 @@ variables:
     --disable-doc
     --disable-guile
     --disable-libdane
+    --disable-manpages
     --without-idn
     --with-brotli=no
     --with-zstd=no
@@ -113,6 +114,7 @@ windows-gnutls-bundle:
         tar -xf gnutls-$PKG_VERSION.tar.xz
         cd gnutls-$PKG_VERSION
         patch -p1 < $CI_PROJECT_DIR/gnutls/windows-fix-build-with-mingw-w64-clang.patch
+        autoreconf
         ./configure \
           CC=${tool_prefix}clang \
           CFLAGS="-I$msys2_dir/include -D_POSIX_C_SOURCE -Wno-int-conversion" \
