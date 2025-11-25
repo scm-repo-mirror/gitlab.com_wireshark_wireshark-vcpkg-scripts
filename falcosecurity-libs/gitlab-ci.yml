@@ -241,8 +241,10 @@ macos-falcosecurity-plugins:
   - for PLUGIN in cloudtrail gcpaudit k8saudit ; do
       cd $CI_PROJECT_DIR/falcosecurity-plugins/plugins/$PLUGIN ;
       make clean ;
+      go clean -modcache
       GOARCH=amd64 make ;
       mv lib${PLUGIN}.so lib${PLUGIN}.so.amd64 ;
+      go clean -modcache
       GOARCH=arm64 make ;
       mv lib${PLUGIN}.so lib${PLUGIN}.so.arm64 ;
       lipo -create -output "$PLUGIN_PREFIX/lib${PLUGIN}.so" lib${PLUGIN}.so.{amd64,arm64} ;
