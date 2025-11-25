@@ -7,7 +7,7 @@ windows-falcosecurity-libs-bundle:
   stage: build
   variables:
     PORT_NAME: "falcosecurity-libs"
-    PKG_VERSION: "0.22.1"
+    PKG_VERSION: "0.22.2"
     WS_REVISION: "1"
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
@@ -62,7 +62,7 @@ windows-falcosecurity-plugins:
   stage: build
   variables:
     PORT_NAME: "falcosecurity-plugins"
-    PLUGINS_COMMIT: "3916d85377a5ead47081451af2e4238aea2fdcec"
+    PLUGINS_COMMIT: "ce0b941f51c0114a2c012b516e654e9f8332925f"
     # PKG_VERSION is derived from the commit date below.
     WS_REVISION: "1"
     GO_VERSION: "1.24.6"
@@ -98,6 +98,7 @@ windows-falcosecurity-plugins:
   - export CXX=/opt/llvm-mingw/bin/aarch64-w64-mingw32-g++
   - for PLUGIN in cloudtrail gcpaudit k8saudit ; do
       cd $CI_PROJECT_DIR/falcosecurity-plugins/plugins/$PLUGIN ;
+      go clean -modcache
       make clean ;
       make ;
       mv lib${PLUGIN}.so "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/${PLUGIN}.dll" ;
@@ -108,6 +109,7 @@ windows-falcosecurity-plugins:
   - export CXX=/opt/llvm-mingw/bin/x86_64-w64-mingw32-g++
   - for PLUGIN in cloudtrail gcpaudit k8saudit ; do
       cd $CI_PROJECT_DIR/falcosecurity-plugins/plugins/$PLUGIN ;
+      go clean -modcache
       make clean ;
       make ;
       mv lib${PLUGIN}.so "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/${PLUGIN}.dll" ;
