@@ -98,7 +98,7 @@ windows-falcosecurity-plugins:
   - export CXX=/opt/llvm-mingw/bin/aarch64-w64-mingw32-g++
   - for PLUGIN in cloudtrail gcpaudit k8saudit ; do
       cd $CI_PROJECT_DIR/falcosecurity-plugins/plugins/$PLUGIN ;
-      go clean -modcache
+      go clean -modcache ;
       make clean ;
       make ;
       mv lib${PLUGIN}.so "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/${PLUGIN}.dll" ;
@@ -109,7 +109,7 @@ windows-falcosecurity-plugins:
   - export CXX=/opt/llvm-mingw/bin/x86_64-w64-mingw32-g++
   - for PLUGIN in cloudtrail gcpaudit k8saudit ; do
       cd $CI_PROJECT_DIR/falcosecurity-plugins/plugins/$PLUGIN ;
-      go clean -modcache
+      go clean -modcache ;
       make clean ;
       make ;
       mv lib${PLUGIN}.so "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/${PLUGIN}.dll" ;
@@ -243,10 +243,10 @@ macos-falcosecurity-plugins:
   - for PLUGIN in cloudtrail gcpaudit k8saudit ; do
       cd $CI_PROJECT_DIR/falcosecurity-plugins/plugins/$PLUGIN ;
       make clean ;
-      go clean -modcache
+      go clean -modcache ;
       GOARCH=amd64 make ;
       mv lib${PLUGIN}.so lib${PLUGIN}.so.amd64 ;
-      go clean -modcache
+      go clean -modcache ;
       GOARCH=arm64 make ;
       mv lib${PLUGIN}.so lib${PLUGIN}.so.arm64 ;
       lipo -create -output "$PLUGIN_PREFIX/lib${PLUGIN}.so" lib${PLUGIN}.so.{amd64,arm64} ;
