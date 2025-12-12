@@ -58,8 +58,8 @@ cache:
     - cmake -E tar xzf cmake-$MINIMUM_CMAKE_VERSION-windows-x86_64.zip
     - vcpkg remove ${PORT_NAME}:arm64-windows ${PORT_NAME}:x64-windows
     - vcpkg install ${PORT_NAME}:arm64-windows ${PORT_NAME}:x64-windows
-    - vcpkg export ${PORT_NAME}:arm64-windows --output-dir=$env:CI_PROJECT_DIR --output=$PORT_NAME-$PKG_VERSION-arm64-windows-ws --raw
-    - vcpkg export ${PORT_NAME}:x64-windows --output-dir=$env:CI_PROJECT_DIR --output=$PORT_NAME-$PKG_VERSION-x64-windows-ws --raw
+    - vcpkg export ${PORT_NAME}:arm64-windows --output-dir=$env:CI_PROJECT_DIR --output=$PORT_NAME-$PKG_VERSION-$WS_REVISION-arm64-windows-ws --raw
+    - vcpkg export ${PORT_NAME}:x64-windows --output-dir=$env:CI_PROJECT_DIR --output=$PORT_NAME-$PKG_VERSION-$WS_REVISION-x64-windows-ws --raw
     - Get-ChildItem "$PORT_NAME-$PKG_VERSION-*-windows-ws\vcpkg.exe" | foreach { Remove-Item -Force $_ }
     # Create the .7z archives with CMake so that we have a reasonable expectation that
     # users will be able to extract them. Alternatively we could try passing "-myv1900"
