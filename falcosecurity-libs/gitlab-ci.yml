@@ -217,20 +217,21 @@ macos-falcosecurity-plugins:
     ARTIFACT_VERSION: "$MACOS_FALCO_PLUGINS_VERSION-$MACOS_FALCO_PLUGINS_WS_REVISION"
     ARTIFACT_NAME: "falcosecurity-plugins-$ARTIFACT_VERSION-macos-universal.tar.xz"
     PLUGIN_PREFIX: "$STAGING_PREFIX/lib/falco/plugins"
-    GO_VERSION: "1.24.6"
-    GO_SHA256: "4e29202c49573b953be7cc3500e1f8d9e66ddd12faa8cf0939a4951411e09a2a"
+    GO_VERSION: "1.24.11"
+    GO_SHA256: "a9c90c786e75d5d1da0547de2d1199034df6a4b163af2fa91b9168c65f229c12"
   extends: .build-macos
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
     when: manual
   script:
+  # Competing versions of Go might have been installed via Homebrew or ASDF.
   - brew uninstall go --force
-  - asdf uninstall go || true
+  - rm -rf "${ASDF_DATA_DIR:-$HOME/.asdf}"
   - curl -JLO https://go.dev/dl/go${GO_VERSION}.darwin-arm64.tar.gz
   - echo "$GO_SHA256  go${GO_VERSION}.darwin-arm64.tar.gz" | shasum --algorithm 256 --check
   - tar -xf go${GO_VERSION}.darwin-arm64.tar.gz
-  - export PATH=$PATH:${CI_PROJECT_DIR}/go/bin
-  - go version
+  - export PATH=${CI_PROJECT_DIR}/go/bin:$PATH
+  - go version | grep "$GO_VERSION"
   # - git clone https://github.com/geraldcombs/falcosecurity-plugins.git falcosecurity-plugins
   - git clone https://github.com/falcosecurity/plugins.git falcosecurity-plugins
   - cd falcosecurity-plugins
