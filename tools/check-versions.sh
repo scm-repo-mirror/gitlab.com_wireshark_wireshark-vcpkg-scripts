@@ -93,7 +93,7 @@ for PKG in "${RMO_PACKAGES[@]}" ; do
         WIN_VER=$(grep "${WIN_VER}:" "$REPO_DIR/.gitlab-ci.yml" | awk '{gsub(/"/, "", $2); print $2}')
     fi
 
-    if [[ $PKG =~ ^(libpcap|krb5)$ ]] ; then
+    if [[ $PKG =~ ^(krb5)$ ]] ; then
         MAC_VER="-"
     else
         PKG_UPPER=$(echo "$PKG" | tr '[:lower:]' '[:upper:]' | tr '-' '_')

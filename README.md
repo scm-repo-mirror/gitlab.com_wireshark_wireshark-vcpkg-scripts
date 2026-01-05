@@ -46,7 +46,7 @@ Helper definitions and functions for both of these tasks can be found in `includ
 
 - Update your package's version and git commit in its `gitlab-ci.yml` file.
 
-__PORT_NAME__: The name of the port, e.g. c-ares or libpcap.
+__PORT_NAME__: The name of the port, e.g. c-ares or libssh.
 Usually not needed.
 
 __PORT_VCPKG_COMMIT__: This should preferably be `${CURRENT_VCPKG_TAG}` as defined in the top-level `.gitlab-ci.yml`, but can be a specific commit hash if needed.

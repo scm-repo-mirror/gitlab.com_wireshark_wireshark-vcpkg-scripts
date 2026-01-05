@@ -42,7 +42,7 @@ cache:
   needs: []
 
 # Template for building a single package. The following variables must be set:
-# - PORT_NAME: The name of the port, e.g. libpcap.
+# - PORT_NAME: The name of the port, e.g. brotli.
 # - PORT_VCPKG_COMMIT: Any commit that a) includes the desired version and b) works.
 #   https://github.com/microsoft/vcpkg/issues/1681
 # - PKG_VERSION: A version number for the generated .7z files, usually of the form
@@ -230,7 +230,6 @@ include:
   - local: 'libgcrypt/gitlab-ci.yml'
   - local: 'libilbc/gitlab-ci.yml'
   - local: 'libmaxminddb/gitlab-ci.yml'
-  - local: 'libpcap/gitlab-ci.yml'
   - local: 'libsmi/gitlab-ci.yml'
   - local: 'libssh/gitlab-ci.yml'
   - local: 'lua/gitlab-ci.yml'

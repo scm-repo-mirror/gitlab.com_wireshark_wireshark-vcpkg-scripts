@@ -1,4 +1,4 @@
-# Build WinSparkle from https://github.com/microsoft/vcpkg/tree/master/ports/libpcap
+# Build WinSparkle from https://github.com/geraldcombs/winsparkle.git
 
 windows-winsparkle:
   variables:
