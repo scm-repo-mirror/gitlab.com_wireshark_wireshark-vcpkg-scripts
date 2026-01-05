@@ -11,7 +11,7 @@ variables:
   # fd766eba2 fixes https://github.com/microsoft/vcpkg/pull/28919
   # 69efe9cc2 fixes https://github.com/microsoft/vcpkg/pull/30546
   # Tag at https://github.com/microsoft/vcpkg
-  CURRENT_VCPKG_TAG: "2987f110f3"
+  CURRENT_VCPKG_TAG: "1d798ff256"
 
 stages:
   - build-export-prereqs
