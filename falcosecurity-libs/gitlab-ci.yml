@@ -18,7 +18,6 @@ windows-falcosecurity-libs-bundle:
       - falcosecurity-libs
     when: always
   script:
-    - $env:Configuration = "RelWithDebInfo"
     # .build-vcpkg leaves us in C:\vcpkg
     - cd "${CI_PROJECT_DIR}"
     - git clone https://github.com/falcosecurity/libs falcosecurity-libs-build
@@ -27,21 +26,50 @@ windows-falcosecurity-libs-bundle:
     # https://help.appveyor.com/discussions/questions/18777-how-to-use-vcvars64bat-from-powershell
     - cmd.exe /c "call `"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat`" arm64 && set > %temp%\vcvars.txt"
     - Get-Content "$env:temp\vcvars.txt" | Foreach-Object { if ($_ -match "^(.*?)=(.*)$") { Set-Content "env:\$($matches[1])" $matches[2] } }
-    - mkdir build-arm64
-    - cd build-arm64
-    - cmake -A arm64 -G "Visual Studio 17 2022" -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL -DMINIMAL_BUILD=ON -DUSE_BUNDLED_DEPS=ON -DBUILD_LIBSINSP_EXAMPLES=OFF -DCREATE_TEST_TARGETS=OFF -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX="${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/installed/arm64-windows" ..
-    - msbuild /m falcosecurity-libs.sln
-    - msbuild /m INSTALL.vcxproj
+    - $env:COMMON_CMAKE_FLAGS="-DMINIMAL_BUILD=ON -DUSE_BUNDLED_DEPS=ON -DBUILD_LIBSINSP_EXAMPLES=OFF -DCREATE_TEST_TARGETS=OFF"
+    - mkdir build-arm64-relwithdebinfo
+    - cd build-arm64-relwithdebinfo
+    - cmake -A arm64 -G "Visual Studio 17 2022"
+      $env:COMMON_CMAKE_FLAGS.split()
+      -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL
+      -DCMAKE_BUILD_TYPE=RelWithDebInfo
+      -DCMAKE_INSTALL_PREFIX="${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/installed/arm64-windows" ..
+    - msbuild /maxcpucount /verbosity:minimal /property:Configuration=RelWithDebInfo falcosecurity-libs.sln
+    - msbuild /maxcpucount INSTALL.vcxproj
     - copy uthash-prefix\src\uthash\src\uthash.h "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws\installed\arm64-windows\include\falcosecurity\"
+    - cd ..
+    - mkdir build-arm64-debug
+    - cd build-arm64-debug
+    - cmake -A arm64 -G "Visual Studio 17 2022"
+      $env:COMMON_CMAKE_FLAGS.split()
+      -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDebugDLL
+      -DCMAKE_BUILD_TYPE=Debug
+      -DCMAKE_INSTALL_PREFIX="${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/installed/arm64-windows/debug" ..
+    - msbuild /maxcpucount /verbosity:minimal /property:Configuration=Debug falcosecurity-libs.sln
+    - msbuild /maxcpucount INSTALL.vcxproj
     - cd ..
     - cmd.exe /c "call `"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat`" x64 && set > %temp%\vcvars.txt"
     - Get-Content "$env:temp\vcvars.txt" | Foreach-Object { if ($_ -match "^(.*?)=(.*)$") { Set-Content "env:\$($matches[1])" $matches[2] } }
-    - mkdir build-x64
-    - cd build-x64
-    - cmake -A x64 -G "Visual Studio 17 2022"-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL -DMINIMAL_BUILD=ON -DUSE_BUNDLED_DEPS=ON -DBUILD_LIBSINSP_EXAMPLES=OFF -DCREATE_TEST_TARGETS=OFF -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_INSTALL_PREFIX="${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/installed/x64-windows" ..
-    - msbuild /m falcosecurity-libs.sln
-    - msbuild /m INSTALL.vcxproj
+    - mkdir build-x64-relwithdebinfo
+    - cd build-x64-relwithdebinfo
+    - cmake -A x64 -G "Visual Studio 17 2022"
+      $env:COMMON_CMAKE_FLAGS.split()
+      -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL
+      -DCMAKE_BUILD_TYPE=RelWithDebInfo
+      -DCMAKE_INSTALL_PREFIX="${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/installed/x64-windows" ..
+    - msbuild /maxcpucount /verbosity:minimal /property:Configuration=RelWithDebInfo falcosecurity-libs.sln
+    - msbuild /maxcpucount INSTALL.vcxproj
     - copy uthash-prefix\src\uthash\src\uthash.h "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws\installed\x64-windows\include\falcosecurity\"
+    - cd ..
+    - mkdir build-x64-debug
+    - cd build-x64-debug
+    - cmake -A arm64 -G "Visual Studio 17 2022"
+      $env:COMMON_CMAKE_FLAGS.split()
+      -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDebugDLL
+      -DCMAKE_BUILD_TYPE=Debug
+      -DCMAKE_INSTALL_PREFIX="${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/installed/x64-windows/debug" ..
+    - msbuild /maxcpucount /verbosity:minimal /property:Configuration=Debug falcosecurity-libs.sln
+    - msbuild /maxcpucount INSTALL.vcxproj
     - cd "${CI_PROJECT_DIR}"
     - cmake -E tar cf "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws.7z" --format=7zip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws"
     - cmake -E tar cf "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws.7z" --format=7zip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws"
