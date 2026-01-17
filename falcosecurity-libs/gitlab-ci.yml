@@ -18,6 +18,7 @@ windows-falcosecurity-libs-bundle:
       - falcosecurity-libs
     when: always
   script:
+    # This should be a vcpkg port. For now, install into a layout that conforms to vcpkg / Nuget.
     # .build-vcpkg leaves us in C:\vcpkg
     - cd "${CI_PROJECT_DIR}"
     - git clone https://github.com/falcosecurity/libs falcosecurity-libs-build
@@ -47,6 +48,7 @@ windows-falcosecurity-libs-bundle:
       -DCMAKE_INSTALL_PREFIX="${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/installed/arm64-windows/debug" ..
     - msbuild /maxcpucount /verbosity:minimal /property:Configuration=Debug falcosecurity-libs.sln
     - msbuild /maxcpucount INSTALL.vcxproj
+    - Remove-Item -Recurse -Force "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws/installed/arm64-windows/debug/include"
     - cd ..
     - cmd.exe /c "call `"C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvarsall.bat`" x64 && set > %temp%\vcvars.txt"
     - Get-Content "$env:temp\vcvars.txt" | Foreach-Object { if ($_ -match "^(.*?)=(.*)$") { Set-Content "env:\$($matches[1])" $matches[2] } }
@@ -70,6 +72,7 @@ windows-falcosecurity-libs-bundle:
       -DCMAKE_INSTALL_PREFIX="${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/installed/x64-windows/debug" ..
     - msbuild /maxcpucount /verbosity:minimal /property:Configuration=Debug falcosecurity-libs.sln
     - msbuild /maxcpucount INSTALL.vcxproj
+    - Remove-Item -Recurse -Force "${CI_PROJECT_DIR}/${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws/installed/x64-windows/debug/include"
     - cd "${CI_PROJECT_DIR}"
     - cmake -E tar cf "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws.7z" --format=7zip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-arm64-ws"
     - cmake -E tar cf "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws.7z" --format=7zip "${PORT_NAME}-${PKG_VERSION}-${WS_REVISION}-x64-ws"
