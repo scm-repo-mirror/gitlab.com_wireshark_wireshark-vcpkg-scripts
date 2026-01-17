@@ -63,7 +63,7 @@ windows-falcosecurity-libs-bundle:
     - cd ..
     - mkdir build-x64-debug
     - cd build-x64-debug
-    - cmake -A arm64 -G "Visual Studio 17 2022"
+    - cmake -A x64 -G "Visual Studio 17 2022"
       $env:COMMON_CMAKE_FLAGS.split()
       -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDebugDLL
       -DCMAKE_BUILD_TYPE=Debug
