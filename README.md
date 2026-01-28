@@ -8,8 +8,13 @@ These scripts are used to build some of the packages at
 https://dev-libs.wireshark.org/windows/packages/
 which are required to build Wireshark.
 They in turn are downloaded by
-[win-setup.ps1](https://gitlab.com/wireshark/wireshark/-/blob/master/tools/win-setup.ps1)
-as part of the build process on Windows.
+[FetchArtifacts.cmake](https://gitlab.com/wireshark/wireshark/-/blob/master/cmake/modules/FetchArtifacts.cmake)
+as part of the build process on Windows and macOS.
+
+# This Repository Shouldn't Exist
+
+If you read the previous section and thought "You build your own package management system. That's a terrible idea!" you are correct.
+Unfortunately there is currently no package management system that provides pre-built development libraries that we need for the versions of Windows and macOS and architectures that we support, so here we are.
 
 # Adding A New Package
 
