@@ -64,7 +64,7 @@ macos-glib-bundle:
   - CFLAGS="$CFLAGS $VERSION_MIN_FLAGS $UNIVERSAL_FLAGS"
     CXXFLAGS="$CXXFLAGS $VERSION_MIN_FLAGS $UNIVERSAL_FLAGS"
     LDLAGS="$LDLAGS $VERSION_MIN_FLAGS $UNIVERSAL_FLAGS"
-    ../configure "${CONFIGURE_OPTS[@]}" --without-python --without-lzma --disable-static --enable-silent-rules
+    ../configure "${CONFIGURE_OPTS[@]}" --without-python --disable-static --enable-silent-rules
   - make V=0
   - make check
   - make install
@@ -101,7 +101,8 @@ macos-glib-bundle:
   - fixup_pkg_config
   - cd $CI_PROJECT_DIR
   - brew install meson
-  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://download.gnome.org/sources/glib/2.84/glib-${MACOS_GLIB_VERSION}.tar.xz
+  - major_minor_version="$( IFS=. ; set -- $MACOS_GLIB_VERSION ; printf "%d.%d\n" "$1" "$2" )"
+  - curl "${CURL_REMOTE_NAME_OPTS[@]}" https://download.gnome.org/sources/glib/${major_minor_version}/glib-${MACOS_GLIB_VERSION}.tar.xz
   - echo "$MACOS_GLIB_SHA256  glib-${MACOS_GLIB_VERSION}.tar.xz" | shasum --algorithm 256 --check
   - tar -xf glib-${MACOS_GLIB_VERSION}.tar.xz
   - echo "${MACOS_GLIB_SHA256}  glib-${MACOS_GLIB_VERSION}.tar.xz" | shasum --algorithm 256 --check
