@@ -8,7 +8,7 @@ windows-libssh:
   image: mstorsjo/llvm-mingw
   stage: build
   variables:
-    PKG_VERSION: "0.11.3"
+    PKG_VERSION: "0.11.4"
     WS_REVISION: "1"
   rules:
   - if: '$CI_PIPELINE_SOURCE == "push"'
